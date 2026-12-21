@@ -3,7 +3,7 @@
 _Last updated: 2026-12-21_
 
 Phase 1 (Foundation, PWA & Arabic Typography) is scaffolded and verified. The app lives at the
-root of this folder; `README.md` is the PRD / source of truth.
+root of this folder; `PRD.md` is the PRD / source of truth, and `README.md` is the project overview.
 
 ## Run it
 

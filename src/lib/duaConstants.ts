@@ -30,7 +30,7 @@ export const CATEGORY_LABELS: Record<DuaCategory, string> = {
   ummah: 'Ummah',
 };
 
-/** Every LocationPin in ritual order (matches README Section 5). */
+/** Every LocationPin in ritual order (matches PRD Section 5). */
 export const ALL_LOCATIONS: LocationPin[] = [
   'miqat',
   'first_sight_kaaba',
