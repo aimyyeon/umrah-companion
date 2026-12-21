@@ -34,6 +34,11 @@ jobs:
       - name: Build for GitHub Pages
         run: npm run build
 
+      # GitHub Pages has no SPA rewrite. Serving a copy of index.html as 404.html
+      # lets the client-side router handle deep links like /umrah-companion/ritual.
+      - name: Add SPA fallback page
+        run: cp dist/index.html dist/404.html
+
       - name: Configure Pages
         uses: actions/configure-pages@v6
 
