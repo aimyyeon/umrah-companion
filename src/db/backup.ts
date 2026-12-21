@@ -1,0 +1,251 @@
+import { db } from './dexieDb';
+import { ALL_LOCATIONS, hasDuaContent, isDuaCategory, LOCATION_LABELS } from '../lib/duaConstants';
+import { SEED_META_KEY, SEED_VERSION } from './seed';
+import type { LocationPin, SalamRequest, UnifiedDuaItem } from '../types/umrah';
+
+export const BACKUP_FORMAT = 'umrah-companion-backup';
+export const BACKUP_VERSION = 1;
+
+export interface BackupPayload {
+  format: typeof BACKUP_FORMAT;
+  version: typeof BACKUP_VERSION;
+  app: string;
+  exportedAt: string;
+  settingsNote?: string;
+  duas: UnifiedDuaItem[];
+  salamRequests: SalamRequest[];
+}
+
+export interface BackupCounts {
+  duas: number;
+  salamRequests: number;
+}
+
+export class BackupValidationError extends Error {}
+
+/* ------------------------------------------------------------------ */
+/* Export                                                              */
+/* ------------------------------------------------------------------ */
+
+function dateStamp(d = new Date()): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export function buildBackupPayload(
+  duas: UnifiedDuaItem[],
+  salamRequests: SalamRequest[],
+): BackupPayload {
+  return {
+    format: BACKUP_FORMAT,
+    version: BACKUP_VERSION,
+    app: 'Umrah Companion',
+    exportedAt: new Date().toISOString(),
+    duas,
+    salamRequests,
+  };
+}
+
+/**
+ * Downloads the entire vault (duas + salam requests) as
+ * `my-umrah-duas-YYYY-MM-DD.json`.
+ */
+export async function exportBackupFile(): Promise<string> {
+  const [duas, salamRequests] = await Promise.all([
+    db.duas.orderBy('sortOrder').toArray(),
+    db.salamRequests.orderBy('createdAt').toArray(),
+  ]);
+  const payload = buildBackupPayload(duas, salamRequests);
+  const filename = `my-umrah-duas-${dateStamp()}.json`;
+
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  try {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  } finally {
+    // Revoke once the browser has had time to start the download.
+    window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+  return filename;
+}
+
+/* ------------------------------------------------------------------ */
+/* Import                                                              */
+/* ------------------------------------------------------------------ */
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+function optionalString(v: unknown): string | undefined {
+  return typeof v === 'string' && v.length > 0 ? v : undefined;
+}
+
+function finiteNumber(v: unknown, fallback: number): number {
+  return typeof v === 'number' && Number.isFinite(v) ? v : fallback;
+}
+
+/**
+ * Validates and normalises an imported backup. Throws BackupValidationError
+ * with a human-readable message when the file is not a recognised backup.
+ */
+export function parseBackup(text: string): {
+  duas: UnifiedDuaItem[];
+  salamRequests: SalamRequest[];
+} {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new BackupValidationError('That file is not valid JSON.');
+  }
+
+  if (!isRecord(parsed)) {
+    throw new BackupValidationError('Backup must be a JSON object.');
+  }
+  if (parsed.format !== BACKUP_FORMAT) {
+    throw new BackupValidationError('This is not an Umrah Companion backup file.');
+  }
+  if (parsed.version !== BACKUP_VERSION) {
+    throw new BackupValidationError(
+      `Unsupported backup version: ${String(parsed.version)} (expected ${BACKUP_VERSION}).`,
+    );
+  }
+  if (!Array.isArray(parsed.duas) || !Array.isArray(parsed.salamRequests)) {
+    throw new BackupValidationError('Backup is missing the duas or salamRequests list.');
+  }
+
+  const now = Date.now();
+  const seen = new Set<string>();
+  const validLocations = new Set<string>(ALL_LOCATIONS);
+
+  const duas: UnifiedDuaItem[] = parsed.duas.map((raw, index) => {
+    if (!isRecord(raw)) throw new BackupValidationError(`Dua #${index + 1} is not an object.`);
+    const id = optionalString(raw.id);
+    const title = typeof raw.title === 'string' ? raw.title : '';
+    if (!id) throw new BackupValidationError(`Dua #${index + 1} is missing its id.`);
+    if (seen.has(id)) throw new BackupValidationError(`Duplicate dua id in backup: ${id}`);
+    seen.add(id);
+
+    const category = raw.category;
+    if (!isDuaCategory(category)) {
+      throw new BackupValidationError(
+        `Dua "${title || id}" has an unknown category: ${String(category)}`,
+      );
+    }
+
+    const pinnedLocations: LocationPin[] = Array.isArray(raw.pinnedLocations)
+      ? raw.pinnedLocations.filter(
+          (p): p is LocationPin => typeof p === 'string' && validLocations.has(p),
+        )
+      : [];
+
+    const item: UnifiedDuaItem = {
+      id,
+      title,
+      category,
+      pinnedLocations: Array.from(new Set(pinnedLocations)),
+      isCustom: raw.isCustom !== false,
+      isCompleted: raw.isCompleted === true,
+      sortOrder: finiteNumber(raw.sortOrder, index),
+      createdAt: finiteNumber(raw.createdAt, now),
+      updatedAt: finiteNumber(raw.updatedAt, now),
+    };
+
+    const arabic = optionalString(raw.arabic);
+    if (arabic !== undefined) item.arabic = arabic;
+    const backup = optionalString(raw.originalArabicBackup);
+    if (backup !== undefined) item.originalArabicBackup = backup;
+    const transliteration = optionalString(raw.transliteration);
+    if (transliteration !== undefined) item.transliteration = transliteration;
+    const translation = optionalString(raw.translation);
+    if (translation !== undefined) item.translation = translation;
+    const body = optionalString(raw.body);
+    if (body !== undefined) item.body = body;
+    const requesterName = optionalString(raw.requesterName);
+    if (requesterName !== undefined) item.requesterName = requesterName;
+    const personalNotes = optionalString(raw.personalNotes);
+    if (personalNotes !== undefined) item.personalNotes = personalNotes;
+    const sourceCitation = optionalString(raw.sourceCitation);
+    if (sourceCitation !== undefined) item.sourceCitation = sourceCitation;
+    if (typeof raw.isSunnahSpecific === 'boolean') item.isSunnahSpecific = raw.isSunnahSpecific;
+
+    return item;
+  });
+
+  const salamSeen = new Set<string>();
+  const salamRequests: SalamRequest[] = parsed.salamRequests.map((raw, index) => {
+    if (!isRecord(raw)) {
+      throw new BackupValidationError(`Salam request #${index + 1} is not an object.`);
+    }
+    const id = optionalString(raw.id);
+    if (!id) throw new BackupValidationError(`Salam request #${index + 1} is missing its id.`);
+    if (salamSeen.has(id)) {
+      throw new BackupValidationError(`Duplicate salam request id in backup: ${id}`);
+    }
+    salamSeen.add(id);
+    const senderName = typeof raw.senderName === 'string' ? raw.senderName.trim() : '';
+    if (!senderName) {
+      throw new BackupValidationError(`Salam request #${index + 1} is missing a sender name.`);
+    }
+    const request: SalamRequest = {
+      id,
+      senderName,
+      isConveyed: raw.isConveyed === true,
+      createdAt: finiteNumber(raw.createdAt, now),
+    };
+    const note = optionalString(raw.note);
+    if (note !== undefined) request.note = note;
+    return request;
+  });
+
+  return { duas, salamRequests };
+}
+
+/**
+ * Replaces the entire vault with the contents of a validated backup, in a
+ * single IndexedDB transaction. Nothing is touched if parsing fails.
+ */
+export async function importBackupText(text: string): Promise<BackupCounts> {
+  const { duas, salamRequests } = parseBackup(text);
+
+  await db.transaction('rw', db.duas, db.salamRequests, db.meta, async () => {
+    await db.duas.clear();
+    await db.salamRequests.clear();
+    if (duas.length > 0) await db.duas.bulkAdd(duas);
+    if (salamRequests.length > 0) await db.salamRequests.bulkAdd(salamRequests);
+    // A restored backup is authoritative: mark the current seed version as
+    // done so verified entries the backup intentionally lacks are not re-added.
+    // A future app update that bumps SEED_VERSION can still add new entries.
+    await db.meta.put({ key: SEED_META_KEY, value: SEED_VERSION });
+  });
+
+  return { duas: duas.length, salamRequests: salamRequests.length };
+}
+
+/** Diagnostics for the backup panel: counts that will be exported. */
+export async function getVaultCounts(): Promise<BackupCounts & { withContent: number }> {
+  const [duas, salamCount] = await Promise.all([
+    db.duas.toArray(),
+    db.salamRequests.count(),
+  ]);
+  return {
+    duas: duas.length,
+    salamRequests: salamCount,
+    withContent: duas.filter(hasDuaContent).length,
+  };
+}
+
+/** Human-readable location list for previews/diagnostics. */
+export function describeLocations(locations: LocationPin[]): string {
+  return locations.map((l) => LOCATION_LABELS[l]).join(', ');
+}

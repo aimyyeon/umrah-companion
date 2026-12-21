@@ -1,0 +1,154 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------ */
+/* Local Arabic font (Amiri, Arabic subset, SIL OFL 1.1)              */
+/* Bundled in /public/fonts so tashkeel renders accurately offline.   */
+/* ------------------------------------------------------------------ */
+@font-face {
+  font-family: 'Amiri';
+  src: url('/fonts/amiri-regular-arabic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E,
+    U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+@font-face {
+  font-family: 'Amiri';
+  src: url('/fonts/amiri-bold-arabic.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E,
+    U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+/* ------------------------------------------------------------------ */
+/* Theme tokens                                                        */
+/* ------------------------------------------------------------------ */
+@layer base {
+  :root {
+    /* Sunlight mode: high-contrast for marble glare */
+    --c-bg: 255 255 255;
+    --c-fg: 10 10 10;
+    --c-surface: 247 247 246;
+    --c-surface-2: 240 239 237;
+    --c-muted: 82 82 82;
+    --c-line: 226 224 221;
+    --c-accent: 217 119 6; /* #D97706 */
+    --c-accent-fg: 255 255 255;
+    --c-accent-soft: 254 243 199;
+    --c-danger: 185 28 28;
+
+    /* Independent type scales (0.8 – 1.5) */
+    --arabic-scale: 1;
+    --text-scale: 1;
+    --arabic-size: 26px;
+
+    color-scheme: light;
+  }
+
+  [data-theme='night'] {
+    /* OLED night mode: true black */
+    --c-bg: 0 0 0;
+    --c-fg: 234 234 234;
+    --c-surface: 14 14 14;
+    --c-surface-2: 24 24 24;
+    --c-muted: 163 163 163;
+    --c-line: 38 38 38;
+    --c-accent: 16 185 129; /* #10B981 */
+    --c-accent-fg: 0 0 0;
+    --c-accent-soft: 6 45 34;
+    --c-danger: 248 113 113;
+
+    color-scheme: dark;
+  }
+
+  html {
+    /* Translation / UI text scale. rem-based sizing follows along. */
+    font-size: calc(100% * var(--text-scale));
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    background-color: rgb(var(--c-bg));
+  }
+
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+    min-height: 100dvh;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #root {
+    min-height: 100dvh;
+  }
+
+  ::selection {
+    background-color: rgb(var(--c-accent) / 0.28);
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--c-accent));
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Components                                                          */
+/* ------------------------------------------------------------------ */
+@layer components {
+  /* Arabic text: RTL, Amiri, generous line-height for tashkeel. */
+  .arabic-text {
+    font-family: 'Amiri', 'Scheherazade New', 'Times New Roman', serif;
+    font-size: calc(var(--arabic-size) * var(--arabic-scale));
+    line-height: 2.1;
+    font-feature-settings: 'kern' 1, 'liga' 1;
+    text-rendering: optimizeLegibility;
+    overflow-wrap: break-word;
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  /* Hide scrollbars on horizontal chip rows without losing scroll. */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* The search field has its own clear button. */
+  input[type='search']::-webkit-search-cancel-button,
+  input[type='search']::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+}
+
+@layer utilities {
+  .tap-target {
+    min-height: 48px;
+    min-width: 48px;
+  }
+}

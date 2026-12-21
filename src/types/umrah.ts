@@ -1,0 +1,94 @@
+export type RuleLevel = 'RUKUN' | 'WAJIB' | 'SYARAT_SAH' | 'SUNNAH' | 'PROHIBITION';
+
+export type ProhibitionType = 'ITLAF' | 'TAROFFUH' | 'NIKAH_HUNTING';
+
+export type LocationPin =
+  | 'miqat'
+  | 'first_sight_kaaba'
+  | 'tawaf'
+  | 'multazam'
+  | 'zamzam'
+  | 'safa_marwa'
+  | 'end_of_marwa'
+  | 'tawaf_wada'
+  | 'rawdah'
+  | 'taif';
+
+export interface FiqhRule {
+  id: string;
+  madhhab: 'shafii';
+  stage: 'pre_ihram' | 'ihram' | 'tawaf' | 'sai' | 'tahallul' | 'tawaf_wada' | 'women_specific';
+  title: string;
+  level: RuleLevel;
+  prohibitionType?: ProhibitionType; // Distinguishes Itlaf (forgetting still incurs Dam) vs Taroffuh
+  summary: string;
+  details: string;
+  penaltyIfViolated?: string; // e.g., "Invalidates Umrah", "Dam Takhyir & Taqdir", "None if forgotten"
+  sourceCitation: string; // e.g., "Pejabat Mufti WP - Al-Kafi #421"
+  sourceUrl?: string; // Official muftiwp.gov.my or tabunghaji.gov.my URL
+  keywords: string[];
+}
+
+export interface UnifiedDuaItem {
+  id: string;
+  title: string;
+  body?: string; // Personal reflections, notes from Mutawif, or dua text
+  arabic?: string;
+  originalArabicBackup?: string; // Immutable baseline for seeded duas; enables 1-click restore
+  transliteration?: string;
+  translation?: string;
+  category: 'verified_sunnah' | 'self_akhirah' | 'self_dunia' | 'family' | 'others_requests' | 'ummah';
+  pinnedLocations: LocationPin[];
+  requesterName?: string;
+  personalNotes?: string; // On-the-fly notes from live tazkirah or personal reflections
+  isCustom: boolean; // true if user-created, false if seeded from verifiedDuas.json
+  isSunnahSpecific?: boolean; // Distinguishes fixed Sunnah formulas from general recommended duas
+  sourceCitation?: string; // Malaysian Mufti WP / TH citation for verified duas
+  sortOrder: number; // Order within location/category views (for drag & drop)
+  isCompleted: boolean;
+  createdAt: number;
+  updatedAt: number; // Timestamp updated on every keystroke auto-save
+}
+
+export interface SalamRequest {
+  id: string;
+  senderName: string; // e.g., "Mak Teh", "Ahmad"
+  note?: string; // e.g., "Minta doakan kesihatan & zuriat"
+  isConveyed: boolean; // Checkbox for completed salam at Maqam Rasulullah SAW
+  createdAt: number;
+}
+
+export interface SeerahEntry {
+  id: string;
+  city: 'mecca' | 'madinah' | 'taif';
+  title: string;
+  umrahConnection: string;
+  onSiteCard: {
+    summary: string;
+    recommendedAdab: string[];
+    avoidMisconceptions: string[];
+  };
+  studyDeepDive: string;
+  relatedDuaIds?: string[];
+  relatedRuleIds?: string[]; // e.g., Taif entry links to Tawaf Wada' Shafi'i ruling
+  isRead?: boolean;
+}
+
+export interface RitualProgressState {
+  currentStage:
+    | 'miqat'
+    | 'haram_entry'
+    | 'tawaf'
+    | 'post_tawaf'
+    | 'sai'
+    | 'tahallul'
+    | 'tawaf_wada'
+    | 'rawdah';
+  tawafLap: number; // 1..7
+  tawafPausedForWudu: boolean; // Shafi'i wudu-renewal pause state
+  tawafPauseNote?: string; // Optional note on exact stopping point
+  saiLap: number; // 1..7
+  saiTopCounter: number; // 0..3 for 3x Sunnah repetition at Safa/Marwa
+  usedNiatBersyarat: boolean;
+  lastUpdated: number;
+}

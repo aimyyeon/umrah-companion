@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0"
+    />
+    <meta name="description" content="Offline-first Umrah companion (Mazhab Syafi'i): ritual guide, dua vault, fiqh rules and seerah." />
+    <meta name="theme-color" content="#0A0A0A" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Umrah" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/amiri-regular-arabic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/amiri-bold-arabic.woff2" as="font" type="font/woff2" crossorigin />
+    <title>Umrah Companion</title>
+    <script>
+      // Apply saved theme/scales before first paint to avoid a flash.
+      (function () {
+        try {
+          var s = JSON.parse(localStorage.getItem('umrah.settings.v1') || 'null') || {};
+          var theme =
+            s.theme === 'sunlight' || s.theme === 'night'
+              ? s.theme
+              : window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'night'
+                : 'sunlight';
+          document.documentElement.dataset.theme = theme;
+          if (typeof s.arabicScale === 'number') {
+            document.documentElement.style.setProperty('--arabic-scale', String(s.arabicScale));
+          }
+          if (typeof s.textScale === 'number') {
+            document.documentElement.style.setProperty('--text-scale', String(s.textScale));
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Umrah Companion needs JavaScript enabled to run offline.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
