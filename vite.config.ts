@@ -15,6 +15,14 @@ export default defineConfig(() => {
       VitePWA({
         registerType: 'prompt',
         injectRegister: null,
+        includeAssets: [
+          'favicon.svg',
+          'umrah-companion-logo.jpeg',
+          'icons/favicon-32x32.png',
+          'icons/apple-touch-icon.png',
+          'icons/pwa-192x192.png',
+          'icons/pwa-512x512.png',
+        ],
         manifest: {
           name: 'Umrah Companion',
           short_name: 'Umrah',
@@ -31,22 +39,16 @@ export default defineConfig(() => {
           categories: ['lifestyle', 'travel', 'education'],
           icons: [
             {
-              src: 'icons/icon-192.png',
+              src: 'icons/pwa-192x192.png',
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: 'icons/icon-512.png',
+              src: 'icons/pwa-512x512.png',
               sizes: '512x512',
               type: 'image/png',
-              purpose: 'any',
-            },
-            {
-              src: 'icons/icon-maskable-512.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'maskable',
+              purpose: 'any maskable',
             },
           ],
         },

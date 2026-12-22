@@ -423,13 +423,30 @@ export function SettingsSheet({ open, onClose }: SettingsSheetProps) {
         </section>
 
         {/* About */}
-        <section className="space-y-1.5 pb-2 text-xs leading-relaxed text-muted">
+        <section className="space-y-2 pb-2 text-xs leading-relaxed text-muted">
           <h3 className="text-xs font-bold uppercase tracking-wider text-muted">
             {t('About', 'Perihal')}
           </h3>
-          <p className="font-semibold text-fg">
-            {t('Umrah Companion · v0.4.0', 'Teman Umrah · v0.4.0')}
-          </p>
+          <div className="flex items-center gap-3">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white p-1 ring-1 ring-line">
+              <img
+                src={`${import.meta.env.BASE_URL}icons/pwa-192x192.png`}
+                alt={t('Umrah Companion logo', 'Logo Teman Umrah')}
+                width={48}
+                height={48}
+                decoding="async"
+                className="h-full w-full object-contain"
+              />
+            </span>
+            <div className="min-w-0">
+              <p className="font-semibold text-fg">
+                {t('Umrah Companion · v0.4.0', 'Teman Umrah · v0.4.0')}
+              </p>
+              <p className="text-[11px] text-muted">
+                {t("Shafi'i · Offline-first PWA", "Mazhab Syafi'i · PWA Luar Talian")}
+              </p>
+            </div>
+          </div>
           <p>
             {t(
               "Shafi'i baseline (Pejabat Mufti Wilayah Persekutuan & Lembaga Tabung Haji). 100% local: no account, no server, no analytics.",

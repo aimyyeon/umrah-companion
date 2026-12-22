@@ -3,17 +3,22 @@ import { useEmergencyDrawer } from '../context/EmergencyDrawerContext';
 import { useSettings } from '../context/SettingsContext';
 import { useT } from '../lib/i18n';
 
+const APP_LOGO_SRC = `${import.meta.env.BASE_URL}icons/pwa-192x192.png`;
+
 function BrandMark() {
   return (
     <span
       aria-hidden="true"
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface-2 ring-1 ring-line"
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 ring-1 ring-line"
     >
-      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none">
-        <rect x="6.5" y="5" width="11" height="14" rx="1.2" fill="#D9A441" />
-        <rect x="6.5" y="8.2" width="11" height="1.6" fill="#1C1917" />
-        <rect x="13.2" y="12.2" width="2.6" height="4.4" rx="0.4" fill="#1C1917" />
-      </svg>
+      <img
+        src={APP_LOGO_SRC}
+        alt=""
+        width={36}
+        height={36}
+        decoding="async"
+        className="h-full w-full object-contain"
+      />
     </span>
   );
 }
