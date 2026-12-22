@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   ArrowUpDown,
   Check,
   ClipboardPaste,
   Heart,
+  LockKeyhole,
   Plus,
   RotateCcw,
   Search,
+  Send,
   X,
 } from 'lucide-react';
 import { db } from '../db/dexieDb';
@@ -24,15 +26,21 @@ import {
   type DuaCategory,
 } from '../lib/duaConstants';
 import { useT } from '../lib/i18n';
+import {
+  decryptKirimToken,
+  extractKirimToken,
+  importDecryptedKirim,
+} from '../lib/kirimCrypto';
 import { DuaCard } from '../components/duas/DuaCard';
 import { DuaEditorSheet } from '../components/duas/DuaEditorSheet';
 import { BulkPasteSheet } from '../components/duas/BulkPasteSheet';
+import { KirimDoaPanel } from '../components/duas/KirimDoaPanel';
 import { SalamPanel } from '../components/duas/SalamPanel';
 import { BackupPanel } from '../components/duas/BackupPanel';
 import { PageHeader } from '../components/ui';
 import type { LocationPin, UnifiedDuaItem } from '../types/umrah';
 
-type VaultTab = 'duas' | 'salam';
+type VaultTab = 'duas' | 'salam' | 'kirim';
 type CategoryFilter = 'all' | DuaCategory;
 
 /** Locations whose verified duas & zikr are already displayed on `/ritual` and `/ritual/rawdah`. */
@@ -54,6 +62,8 @@ function isSeededRitualDua(dua: UnifiedDuaItem): boolean {
 
 export default function DuaVaultPage() {
   const { lang, t } = useT();
+  const location = useLocation();
+  const navigate = useNavigate();
   const duas = useLiveQuery(() => db.duas.orderBy('sortOrder').toArray(), []);
   const salamCount = useLiveQuery(() => db.salamRequests.count(), []);
 
@@ -65,7 +75,58 @@ export default function DuaVaultPage() {
   const [bulkOpen, setBulkOpen] = useState(false);
   const [resetArmed, setResetArmed] = useState(false);
   const [announcement, setAnnouncement] = useState('');
+  const [kirimBanner, setKirimBanner] = useState<{ kind: 'ok' | 'error'; text: string } | null>(
+    null,
+  );
   const resetTimer = useRef<number | null>(null);
+
+  // Auto-decrypt incoming encrypted Kirim Doa return link (#kirim=KD1... or ?kirim=KD1...)
+  useEffect(() => {
+    const raw = `${location.hash} ${location.search}`;
+    const token = extractKirimToken(raw);
+    if (!token) return;
+
+    let cancelled = false;
+    void decryptKirimToken(token)
+      .then((payload) => importDecryptedKirim(payload))
+      .then((outcome) => {
+        if (cancelled) return;
+        const parts: string[] = [];
+        if (outcome.addedDua) parts.push(t('My Duas', 'Doa Saya'));
+        if (outcome.addedSalam) parts.push(t('Salam list', 'senarai Salam'));
+        setKirimBanner({
+          kind: 'ok',
+          text:
+            parts.length > 0
+              ? t(
+                  `Private Kirim Doa from ${outcome.senderName} unlocked and added to ${parts.join(' & ')}!`,
+                  `Kirim Doa peribadi daripada ${outcome.senderName} berjaya dibuka dan ditambah ke ${parts.join(' & ')}!`,
+                )
+              : t(
+                  `Kirim Doa from ${outcome.senderName} was already imported.`,
+                  `Kirim Doa daripada ${outcome.senderName} telah pun diimport sebelum ini.`,
+                ),
+        });
+        setTab('duas');
+        navigate('/duas', { replace: true });
+      })
+      .catch((err) => {
+        console.error('[kirim] URL auto-import failed:', err);
+        if (cancelled) return;
+        setKirimBanner({
+          kind: 'error',
+          text: t(
+            'This encrypted Kirim Doa link could not be unlocked on this device. Only the pilgrim whose phone created the original link can read it.',
+            'Pautan Kirim Doa berkunci ini tidak dapat dibuka pada peranti ini. Hanya telefon jemaah yang mencipta pautan asal dapat membacanya.',
+          ),
+        });
+        navigate('/duas', { replace: true });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [location.hash, location.search, navigate, t]);
 
   useEffect(() => {
     return () => {
@@ -159,11 +220,36 @@ export default function DuaVaultPage() {
         )}
       />
 
-      {/* Duas / Salam switch */}
+      {kirimBanner && (
+        <div
+          role={kirimBanner.kind === 'error' ? 'alert' : 'status'}
+          className={[
+            'mb-4 flex items-start justify-between gap-2.5 rounded-2xl border px-4 py-3 text-sm leading-relaxed',
+            kirimBanner.kind === 'error'
+              ? 'border-danger/40 bg-danger/10 text-danger'
+              : 'border-accent/50 bg-accent-soft/60 text-fg',
+          ].join(' ')}
+        >
+          <span className="flex items-start gap-2">
+            <LockKeyhole aria-hidden="true" size={17} className="mt-0.5 shrink-0 text-accent" />
+            <span>{kirimBanner.text}</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => setKirimBanner(null)}
+            aria-label={t('Dismiss', 'Tutup')}
+            className="shrink-0 rounded-lg p-1 text-muted hover:text-fg"
+          >
+            <X aria-hidden="true" size={16} />
+          </button>
+        </div>
+      )}
+
+      {/* Duas / Salam / Kirim Doa switch */}
       <div
         role="tablist"
         aria-label={t('Vault view', 'Paparan koleksi')}
-        className="mb-4 grid grid-cols-2 gap-1.5 rounded-2xl border border-line bg-surface p-1.5"
+        className="mb-4 grid grid-cols-3 gap-1.5 rounded-2xl border border-line bg-surface p-1.5"
       >
         <button
           type="button"
@@ -173,15 +259,15 @@ export default function DuaVaultPage() {
           aria-controls="vault-panel-duas"
           onClick={() => setTab('duas')}
           className={[
-            'tap-target flex items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold transition-colors',
+            'tap-target flex items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-bold transition-colors sm:text-sm',
             tab === 'duas' ? 'bg-accent text-accent-fg shadow-sm' : 'text-muted hover:text-fg',
           ].join(' ')}
         >
-          <Heart aria-hidden="true" size={17} />
+          <Heart aria-hidden="true" size={15} />
           {t('Duas', 'Doa')}
           <span
             className={[
-              'rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums',
+              'rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums',
               tab === 'duas' ? 'bg-black/15 text-accent-fg' : 'bg-surface-2 text-muted',
             ].join(' ')}
           >
@@ -196,25 +282,44 @@ export default function DuaVaultPage() {
           aria-controls="vault-panel-salam"
           onClick={() => setTab('salam')}
           className={[
-            'tap-target flex items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold transition-colors',
+            'tap-target flex items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-bold transition-colors sm:text-sm',
             tab === 'salam' ? 'bg-accent text-accent-fg shadow-sm' : 'text-muted hover:text-fg',
           ].join(' ')}
         >
           {t('Salam', 'Salam')}
           <span
             className={[
-              'rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums',
+              'rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums',
               tab === 'salam' ? 'bg-black/15 text-accent-fg' : 'bg-surface-2 text-muted',
             ].join(' ')}
           >
             {salamCount ?? 0}
           </span>
         </button>
+        <button
+          type="button"
+          role="tab"
+          id="vault-tab-kirim"
+          aria-selected={tab === 'kirim'}
+          aria-controls="vault-panel-kirim"
+          onClick={() => setTab('kirim')}
+          className={[
+            'tap-target flex items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-bold transition-colors sm:text-sm',
+            tab === 'kirim' ? 'bg-accent text-accent-fg shadow-sm' : 'text-muted hover:text-fg',
+          ].join(' ')}
+        >
+          <Send aria-hidden="true" size={14} />
+          Kirim Doa
+        </button>
       </div>
 
       {tab === 'salam' ? (
         <div id="vault-panel-salam" role="tabpanel" aria-labelledby="vault-tab-salam">
           <SalamPanel />
+        </div>
+      ) : tab === 'kirim' ? (
+        <div id="vault-panel-kirim" role="tabpanel" aria-labelledby="vault-tab-kirim">
+          <KirimDoaPanel />
         </div>
       ) : (
         <div

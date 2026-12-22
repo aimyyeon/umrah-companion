@@ -81,18 +81,17 @@ HTTPS) and tap **Add to Home Screen**. Service workers require a secure context.
 
 - `npm run typecheck` (`tsc --noEmit`): clean, 0 errors.
 - `npm run build` (`vite build` with `base: '/umrah-companion/'`):
-  - **15 precache entries, 780.02 KiB** (well within the 5 MB budget).
-  - Main JS `483.38 kB` (`142.27 kB` gzip), CSS `28.73 kB` (`6.20 kB` gzip).
+  - **15 precache entries, 1003.56 KiB** (well within the 5 MB budget).
   - Verified font URLs in built CSS & `index.html` are properly prefixed with `/umrah-companion/fonts/amiri-*.woff2`.
 
-### Phase 3 & Phase 4 end-to-end run — 22/22 checks passed
+### End-to-end Chrome verification — 28/28 checks passed
 
 Headless Chrome (Windows Chrome via CDP, fresh profile, 390×844 @ 2x, production `dist/` served by
 `vite preview` at `/umrah-companion/`):
 
 1. App loads & Service Worker activates and controls the page.
 2. `FocusUtilitiesBar` renders on `/ritual` (wake lock, font steppers, theme toggle).
-3. Stage 1 Miqat: Female profile shows `Niat Bersyarat` switch and toggles cleanly.
+3. Stage 1 Miqat: Female profile shows `Niat Bersyarat` switch and toggles cleanly; recommended verified duas & trusted sources auto-surface in Tawaf pinned panel.
 4. Stage 3 Tawaf: tapping bottom tap zone advances to circuit 2 and engages the 2-second debounce lock.
 5. Tawaf Undo returns to circuit 1 cleanly.
 6. **Pause / Renew Wudu** locks the tap bar at circuit 2 and persists both paused state and stopping note across reload.
@@ -101,17 +100,20 @@ Headless Chrome (Windows Chrome via CDP, fresh profile, 390×844 @ 2x, productio
 9. Stage 5 Sa'ie: 3× Takbir/Tahlil top counter completes `3 of 3`; completing lap 1 switches direction from `Safa → Marwa` to `Marwa → Safa` and resets the top counter.
 10. `/ritual/rawdah` renders the Al-Kafi #906 Haid reminder and all 3 Al-Kafi #462 Ziarah Maqam greeting slots.
 11. Rawdah Salam Requests checklist adds an entrustment and ticks it off (`1 of 1 conveyed`).
-12. `/rules` renders the fixed `Mazhab Syafi'i (Rujukan: Pejabat Mufti WP & Tabung Haji)` header.
-13. `/rules` 13 Larangan instant search for `"pelitup muka"` returns the `TAROFFUH`-tagged card.
+12. `/rules` renders English on top with Bahasa Melayu translation at the bottom (0 placeholders).
+13. `/rules` 13 Larangan instant search for `"pelitup muka"` returns the English-top / BM-bottom `TAROFFUH`-tagged card.
 14. `/rules` 13 Larangan instant search for `"rambut"` returns the `ITLAF`-tagged hair removal card.
 15. `/rules` Travel Logistics tab seeds and renders the editable offline checklist.
-16. `/history` per-entry Dual Reading Mode (`On-Site Card` ↔ `Pre-Trip Study`) and persistent Read Progress (`1 / 14 read`) work.
+16. `/history` per-entry Dual Reading Mode (`On-Site Card` ↔ `Pre-Trip Study`), Bahasa Melayu translation, persistent Read Progress (`1 / 14 read`), and `/duas` filtering of ritual-page duas all work.
 17. Taif `Qarn al-Manazil` Seerah card cross-links directly to `/rules?rule=tawaf-wada-taif` and highlights/expands the Al-Kafi #1789 Tawaf Wada' card.
 18. Emergency Drawer Full-Screen Arabic Taxi Card renders oversized RTL Arabic (`dir="rtl"`, `lang="ar"`) alongside English.
 19. Emergency Contacts tab provides tap-to-call `tel:911` and `tel:997` links.
 20. Offline Document Vault stores a PNG image Blob in IndexedDB (`travelDocs`) and renders its preview.
 21. **Airplane Mode**: navigating to `/ritual/rawdah` offline shows `1 permit screenshot saved offline` and tapping `Open Nusuk Rawdah permit` opens the Emergency Drawer with the saved image loaded from IndexedDB.
-22. **Zero console errors and zero uncaught page errors** across the entire run.
+22. **Full-app Bahasa Melayu toggle (offline):** switches every tab (Ritual, Rawdah, My Duas, Rules, Seerah) cleanly while preserving all Arabic text & tashkeel.
+23. **Kirim Doa (`/kirim`) isolation & E2E encryption:** standalone friend form hides all personal vault data/navigation and encrypts name + dua + salam into `KD1.<base64url>` ciphertext (no plaintext leaked).
+24. **Kirim Doa auto-decryption:** opening the encrypted return link (`#kirim=KD1...`) on the pilgrim's device automatically unlocks and saves the request into **My Duas** (`Friends & family`) and **Salam**.
+25. **Zero console errors and zero uncaught page errors** across the entire run.
 
 ## Populated content datasets (Phase 5 — proofread on device before travel)
 

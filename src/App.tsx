@@ -11,6 +11,7 @@ import verifiedDuaSeeds from './data/verifiedDuas.json';
 import { seedVerifiedDuas } from './db/seed';
 import { useT } from './lib/i18n';
 import DuaVaultPage from './pages/DuaVaultPage';
+import KirimDoaPage from './pages/KirimDoaPage';
 import RawdahPage from './pages/RawdahPage';
 import RitualPage from './pages/RitualPage';
 import RulesPage from './pages/RulesPage';
@@ -24,17 +25,23 @@ export default function App() {
   const openSettings = useCallback(() => setSettingsOpen(true), []);
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
 
-  // Seed vetted duas (currently an empty array) into IndexedDB on first load.
+  // Standalone friend-facing Kirim Doa route: completely isolated from personal app chrome.
+  const isKirimRoute = location.pathname === '/kirim';
+
   useEffect(() => {
+    if (isKirimRoute) return;
     void seedVerifiedDuas(verifiedDuaSeeds).catch((error) => {
       console.error('[seed] verified duas failed:', error);
     });
-  }, []);
+  }, [isKirimRoute]);
 
-  // Each tab starts at the top of its page.
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }, [location.pathname]);
+
+  if (isKirimRoute) {
+    return <KirimDoaPage />;
+  }
 
   return (
     <EmergencyDrawerProvider>
@@ -61,6 +68,7 @@ export default function App() {
             <Route path="/duas" element={<DuaVaultPage />} />
             <Route path="/rules" element={<RulesPage />} />
             <Route path="/history" element={<SeerahPage />} />
+            <Route path="/kirim" element={<KirimDoaPage />} />
             <Route path="*" element={<Navigate to="/ritual" replace />} />
           </Routes>
         </main>
