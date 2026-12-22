@@ -1,4 +1,5 @@
 import { mutateRitual } from '../../../db/ritualRepository';
+import { useT } from '../../../lib/i18n';
 import type { StageProps } from './stageTypes';
 
 function ToggleSwitch({
@@ -37,22 +38,31 @@ function ToggleSwitch({
   );
 }
 
-const MIQAT_PROMPTS = [
-  'Make your Ihram intention (Niyyah) for Umrah at the miqat.',
-  'Recite the Talbiyah after entering Ihram.',
-  'Verified Niyyah and Talbiyah wording appears in the pinned duas below once added from official sources.',
-];
-
 /** Stage 1 — Miqat & Niyyah. */
 export function MiqatStage({ record, profile }: StageProps) {
+  const { isMs, t } = useT();
   const usingBersyarat = record.usedNiatBersyarat;
+
+  const prompts = isMs
+    ? [
+        'Niatkan Ihram Umrah di dalam hati sebelum atau ketika melintasi Miqat.',
+        'Perbanyakkan bacaan Talbiyah selepas memasuki Ihram.',
+        'Lafaz Niat Umrah, Niat Bersyarat dan Talbiyah tersedia pada kad doa di bawah.',
+      ]
+    : [
+        'Make your Ihram intention (Niyyah) for Umrah at the miqat.',
+        'Recite the Talbiyah after entering Ihram.',
+        'Verified Niyyah, Niat Bersyarat, and Talbiyah wording are pinned right below.',
+      ];
 
   return (
     <div className="space-y-3.5">
       <section className="rounded-2xl border border-line bg-surface p-4">
-        <p className="text-xs font-bold uppercase tracking-wider text-muted">At the miqat</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-muted">
+          {t('At the miqat', 'Di Miqat')}
+        </p>
         <ul className="mt-2.5 space-y-2.5">
-          {MIQAT_PROMPTS.map((prompt) => (
+          {prompts.map((prompt) => (
             <li key={prompt} className="flex gap-2.5 text-sm leading-relaxed text-fg/90">
               <span
                 aria-hidden="true"
@@ -70,9 +80,10 @@ export function MiqatStage({ record, profile }: StageProps) {
             <div className="min-w-0">
               <h3 className="text-sm font-bold">Niat Bersyarat</h3>
               <p className="mt-1 text-sm leading-relaxed text-muted">
-                Optional conditional intention for women expecting menses with a tight return
-                flight. The vetted wording and strict conditions are shown here once added from
-                official sources.
+                {t(
+                  'Optional conditional intention for women expecting menses with a tight return flight (Irsyad Hukum Siri 32).',
+                  'Pilihan niat bersyarat (Isytirat) bagi wanita yang bimbang didatangi haid dengan jadual pulang yang ketat (Irsyad Hukum Siri 32).',
+                )}
               </p>
             </div>
             <ToggleSwitch
@@ -86,8 +97,14 @@ export function MiqatStage({ record, profile }: StageProps) {
             className="mt-3 rounded-xl bg-surface-2 px-3 py-2 text-xs leading-relaxed text-muted"
           >
             {usingBersyarat
-              ? 'Niat Bersyarat is ON for this Umrah. You can change this any time.'
-              : 'Niat Bersyarat is off (standard Niyyah).'}
+              ? t(
+                  'Niat Bersyarat is ON for this Umrah. You can change this any time.',
+                  'Niat Bersyarat DIAKTIFKAN untuk Umrah ini. Anda boleh menukarnya bila-bila masa.',
+                )
+              : t(
+                  'Niat Bersyarat is off (standard Niyyah).',
+                  'Niat Bersyarat tidak aktif (Niat Umrah biasa).',
+                )}
           </p>
         </section>
       )}

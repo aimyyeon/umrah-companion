@@ -6,6 +6,7 @@ import {
   TEXT_SCALE_MIN,
   useSettings,
 } from '../../context/SettingsContext';
+import { useT } from '../../lib/i18n';
 import { useWakeLock } from '../../lib/wakeLock';
 
 function StepperGroup({
@@ -16,6 +17,8 @@ function StepperGroup({
   canIncrease,
   onDecrease,
   onIncrease,
+  decreaseAria,
+  increaseAria,
 }: {
   shortLabel: string;
   longLabel: string;
@@ -24,19 +27,21 @@ function StepperGroup({
   canIncrease: boolean;
   onDecrease: () => void;
   onIncrease: () => void;
+  decreaseAria: string;
+  increaseAria: string;
 }) {
   return (
     <div
       role="group"
-      aria-label={`${longLabel} text size`}
+      aria-label={longLabel}
       className="flex shrink-0 items-center rounded-xl border border-line bg-surface p-0.5"
     >
       <button
         type="button"
         onClick={onDecrease}
         disabled={!canDecrease}
-        aria-label={`Decrease ${longLabel.toLowerCase()} text size`}
-        title={`Decrease ${longLabel.toLowerCase()} text size`}
+        aria-label={decreaseAria}
+        title={decreaseAria}
         className="tap-target flex items-center justify-center rounded-lg text-fg transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-35"
       >
         <Minus aria-hidden="true" size={16} />
@@ -52,8 +57,8 @@ function StepperGroup({
         type="button"
         onClick={onIncrease}
         disabled={!canIncrease}
-        aria-label={`Increase ${longLabel.toLowerCase()} text size`}
-        title={`Increase ${longLabel.toLowerCase()} text size`}
+        aria-label={increaseAria}
+        title={increaseAria}
         className="tap-target flex items-center justify-center rounded-lg text-fg transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-35"
       >
         <Plus aria-hidden="true" size={16} />
@@ -62,24 +67,22 @@ function StepperGroup({
   );
 }
 
-/**
- * Pinned top utility bar for the ritual guide (PRD Module 2 Focus Utilities):
- * wake lock toggle, independent Arabic / translation font steppers, and an
- * instant Sunlight ↔ OLED Night switch. Sits directly under the app TopBar.
- */
 export function FocusUtilitiesBar() {
   const { settings, toggleTheme, adjustArabicScale, adjustTextScale } = useSettings();
+  const { t } = useT();
   const wake = useWakeLock();
 
   const arabicPercent = Math.round(settings.arabicScale * 100);
   const textPercent = Math.round(settings.textScale * 100);
   const themeLabel =
-    settings.theme === 'night' ? 'Switch to Sunlight mode' : 'Switch to OLED Night mode';
+    settings.theme === 'night'
+      ? t('Switch to Sunlight mode', 'Tukar ke mod Siang')
+      : t('Switch to OLED Night mode', 'Tukar ke mod Malam OLED');
   const wakeLabel = wake.enabled
-    ? 'Turn off screen wake lock'
+    ? t('Turn off screen wake lock', 'Matikan kekal skrin menyala')
     : wake.supported
-      ? 'Keep the screen awake (screen wake lock)'
-      : 'Screen wake lock unavailable in this browser';
+      ? t('Keep the screen awake (screen wake lock)', 'Kekalkan skrin menyala (wake lock)')
+      : t('Screen wake lock unavailable in this browser', 'Kekal skrin tidak tersedia pada pelayar ini');
 
   return (
     <div className="sticky top-[calc(64px+env(safe-area-inset-top,0px))] z-20 -mx-4 mb-4 border-b border-line bg-bg/95 px-2.5 py-1.5 backdrop-blur supports-[backdrop-filter]:bg-bg/85">
@@ -100,22 +103,26 @@ export function FocusUtilitiesBar() {
 
         <StepperGroup
           shortLabel="AR"
-          longLabel="Arabic"
+          longLabel={t('Arabic text size', 'Saiz teks Arab')}
           percent={arabicPercent}
           canDecrease={settings.arabicScale > ARABIC_SCALE_MIN}
           canIncrease={settings.arabicScale < ARABIC_SCALE_MAX}
           onDecrease={() => adjustArabicScale(-1)}
           onIncrease={() => adjustArabicScale(1)}
+          decreaseAria={t('Decrease arabic text size', 'Kecilkan saiz teks Arab')}
+          increaseAria={t('Increase arabic text size', 'Besarkan saiz teks Arab')}
         />
 
         <StepperGroup
           shortLabel="Aa"
-          longLabel="Translation"
+          longLabel={t('Translation text size', 'Saiz teks terjemahan')}
           percent={textPercent}
           canDecrease={settings.textScale > TEXT_SCALE_MIN}
           canIncrease={settings.textScale < TEXT_SCALE_MAX}
           onDecrease={() => adjustTextScale(-1)}
           onIncrease={() => adjustTextScale(1)}
+          decreaseAria={t('Decrease translation text size', 'Kecilkan saiz teks terjemahan')}
+          increaseAria={t('Increase translation text size', 'Besarkan saiz teks terjemahan')}
         />
 
         <button
@@ -145,7 +152,10 @@ export function FocusUtilitiesBar() {
           aria-live="polite"
           className="mx-auto mt-1.5 max-w-lg rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[11px] leading-relaxed text-muted"
         >
-          {wake.message}
+          {t(
+            wake.message,
+            'Ciri kekal skrin (Wake Lock) tidak disokong pelayar ini. Pastikan skrin kekal hidup secara manual.',
+          )}
         </p>
       )}
     </div>

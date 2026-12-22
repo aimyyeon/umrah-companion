@@ -19,16 +19,16 @@ import {
   mutateRitual,
 } from '../db/ritualRepository';
 import type { RitualRecord } from '../db/dexieDb';
+import { useT } from '../lib/i18n';
 import {
   RITUAL_STAGES,
-  STAGE_META,
   TOTAL_STAGES,
+  getStageMeta,
   isRitualStage,
   stageIndex,
   type RitualStage,
 } from '../lib/ritualConstants';
 
-/** True once the current stage's own checks are satisfied. */
 function isStageDone(stage: RitualStage, record: RitualRecord): boolean {
   switch (stage) {
     case 'tawaf':
@@ -42,17 +42,12 @@ function isStageDone(stage: RitualStage, record: RitualRecord): boolean {
   }
 }
 
-/**
- * Context-aware ritual companion: a 7-stage linear flow from Miqat to Tawaf
- * Wada' with a persisted current stage, Tawaf and Sa'ie counters, and pinned
- * duas at every step. The Rawdah companion lives on `/ritual/rawdah`.
- */
 export default function RitualPage() {
   const { settings } = useSettings();
+  const { lang, t } = useT();
   const profile = settings.profile;
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Allow cross-links (e.g. Taif Seerah → Tawaf Wada') to jump directly to a stage.
   const requestedStage = searchParams.get('stage');
   useEffect(() => {
     if (requestedStage && isRitualStage(requestedStage)) {
@@ -63,7 +58,6 @@ export default function RitualPage() {
     }
   }, [requestedStage, searchParams, setSearchParams]);
 
-  // Wrapped so `undefined` means "still loading" (no row is also a valid state).
   const loaded = useLiveQuery(async () => ({ record: await loadRitualRecord() }), []);
   const isLoading = loaded === undefined;
   const record = useMemo(() => loaded?.record ?? defaultRitualRecord(), [loaded]);
@@ -71,7 +65,7 @@ export default function RitualPage() {
   const stage: RitualStage = isRitualStage(record.currentStage)
     ? record.currentStage
     : RITUAL_STAGES[0];
-  const meta = STAGE_META[stage];
+  const meta = getStageMeta(stage, lang);
   const index = stageIndex(stage);
   const prevStage = index > 0 ? RITUAL_STAGES[index - 1] : null;
   const nextStage = index < TOTAL_STAGES - 1 ? RITUAL_STAGES[index + 1] : null;
@@ -85,9 +79,16 @@ export default function RitualPage() {
   return (
     <div>
       <PageHeader
-        title="Ritual Companion"
-        badge={`${profile === 'female' ? 'Female' : 'Male'} profile`}
-        subtitle="One-handed guide from Miqat to Tawaf Wada'. Every tap and tick is saved on this device."
+        title={t('Ritual Companion', 'Panduan Ibadah')}
+        badge={
+          profile === 'female'
+            ? t('Female profile', 'Profil wanita')
+            : t('Male profile', 'Profil lelaki')
+        }
+        subtitle={t(
+          "One-handed guide from Miqat to Tawaf Wada'. Every tap and tick is saved on this device.",
+          "Panduan sebelah tangan dari Miqat hingga Tawaf Wada'. Setiap ketikan disimpan di peranti ini.",
+        )}
       />
 
       <div className="mb-4">
@@ -96,14 +97,14 @@ export default function RitualPage() {
 
       {isLoading ? (
         <p className="rounded-2xl border border-line bg-surface px-4 py-8 text-center text-sm text-muted">
-          Loading your ritual progress&hellip;
+          {t('Loading your ritual progress…', 'Memuatkan kemajuan ibadah…')}
         </p>
       ) : (
         <>
           <section aria-labelledby="stage-heading">
             <div className="mb-3">
               <p className="text-xs font-bold uppercase tracking-wider text-accent">
-                Stage {meta.step} of {TOTAL_STAGES}
+                {t(`Stage ${meta.step} of ${TOTAL_STAGES}`, `Tahap ${meta.step} daripada ${TOTAL_STAGES}`)}
               </p>
               <h2 id="stage-heading" className="mt-0.5 text-xl font-bold leading-snug">
                 {meta.title}
@@ -116,9 +117,12 @@ export default function RitualPage() {
                 <>
                   <MiqatStage record={record} profile={profile} />
                   <PinnedDuas
-                    title="Duas at the Miqat"
-                    hint="Talbiyah and Niyyah wording from vetted sources appears here once added, alongside your own Miqat duas."
-                    locations={STAGE_META.miqat.locations}
+                    title={t('Duas at the Miqat', 'Doa & lafaz di Miqat')}
+                    hint={t(
+                      'Niat Umrah, Niat Bersyarat, Talbiyah, and your own Miqat duas.',
+                      'Niat Umrah, Niat Bersyarat, Talbiyah dan doa peribadi Miqat anda.',
+                    )}
+                    locations={meta.locations}
                     defaultPin="miqat"
                   />
                 </>
@@ -128,9 +132,12 @@ export default function RitualPage() {
                 <>
                   <HaramEntryStage />
                   <PinnedDuas
-                    title="At the first sight of the Kaaba"
-                    hint="Duas pinned to First sight of Kaaba — verified and personal."
-                    locations={STAGE_META.haram_entry.locations}
+                    title={t('At the first sight of the Kaaba', 'Doa masuk masjid & melihat Kaabah')}
+                    hint={t(
+                      'Duas pinned to First sight of Kaaba — verified and personal.',
+                      'Doa sahih dan peribadi untuk pandangan pertama Kaabah.',
+                    )}
+                    locations={meta.locations}
                     defaultPin="first_sight_kaaba"
                   />
                 </>
@@ -142,9 +149,12 @@ export default function RitualPage() {
                 <>
                   <PostTawafStage />
                   <PinnedDuas
-                    title="Multazam & Zamzam duas"
-                    hint="Duas pinned to Multazam or Zamzam."
-                    locations={STAGE_META.post_tawaf.locations}
+                    title={t('Multazam & Zamzam duas', 'Doa Multazam & Zamzam')}
+                    hint={t(
+                      'Duas pinned to Multazam or Zamzam.',
+                      'Doa sahih dan peribadi untuk Multazam dan air Zamzam.',
+                    )}
+                    locations={meta.locations}
                     defaultPin="multazam"
                   />
                 </>
@@ -156,9 +166,9 @@ export default function RitualPage() {
                 <>
                   <TahallulStage record={record} profile={profile} />
                   <PinnedDuas
-                    title="Duas at the end of Marwa"
-                    hint="Duas pinned to End of Marwa."
-                    locations={STAGE_META.tahallul.locations}
+                    title={t('Duas at the end of Marwa', 'Doa di hujung Marwa')}
+                    hint={t('Duas pinned to End of Marwa.', 'Doa yang dipin untuk hujung Marwa.')}
+                    locations={meta.locations}
                     defaultPin="end_of_marwa"
                   />
                 </>
@@ -168,9 +178,9 @@ export default function RitualPage() {
                 <>
                   <TawafWadaStage />
                   <PinnedDuas
-                    title="Duas for Tawaf Wada'"
-                    hint="Duas pinned to Tawaf Wada'."
-                    locations={STAGE_META.tawaf_wada.locations}
+                    title={t("Duas for Tawaf Wada'", "Doa untuk Tawaf Wada'")}
+                    hint={t("Duas pinned to Tawaf Wada'.", "Doa yang dipin untuk Tawaf Wada'.")}
+                    locations={meta.locations}
                     defaultPin="tawaf_wada"
                   />
                 </>
@@ -183,11 +193,11 @@ export default function RitualPage() {
                 <button
                   type="button"
                   onClick={() => goToStage(prevStage)}
-                  aria-label={`Previous stage: ${STAGE_META[prevStage].title}`}
+                  aria-label={`${t('Previous stage', 'Tahap sebelum')}: ${getStageMeta(prevStage, lang).title}`}
                   className="tap-target inline-flex shrink-0 items-center justify-center gap-1 rounded-xl border border-line bg-surface px-3.5 text-sm font-bold text-fg transition-colors hover:border-accent"
                 >
                   <ChevronLeft aria-hidden="true" size={18} />
-                  Back
+                  {t('Back', 'Kembali')}
                 </button>
               )}
               {nextStage ? (
@@ -203,7 +213,7 @@ export default function RitualPage() {
                 >
                   <span className="min-w-0">
                     <span className="block text-[10px] font-bold uppercase tracking-wide opacity-80">
-                      Next stage
+                      {t('Next stage', 'Tahap seterusnya')}
                     </span>
                     <span className="block truncate text-sm font-bold">{meta.nextLabel}</span>
                   </span>
@@ -211,19 +221,22 @@ export default function RitualPage() {
                 </button>
               ) : (
                 <p className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-line px-4 py-3 text-center text-xs leading-relaxed text-muted">
-                  Final stage of the 7-step Umrah flow.
+                  {t(
+                    'Final stage of the 7-step Umrah flow.',
+                    'Tahap akhir aliran 7 langkah Umrah.',
+                  )}
                 </p>
               )}
             </div>
           </section>
 
           <GuardrailNote>
-            Counters and checklist ticks save automatically on this device. Religious wording is
-            never generated by the app &mdash; vetted duas and rulings come from the official
-            Malaysian sources in <span className="font-mono">src/data/*.json</span>.
+            {t(
+              'Counters, checklist ticks, and personal duas save automatically on this device and work in Airplane Mode.',
+              'Pengira pusingan, semakan dan doa peribadi disimpan automatik di peranti ini dan berfungsi dalam Mod Pesawat.',
+            )}
           </GuardrailNote>
 
-          {/* Large thumb-zone tap bars stay pinned above the BottomNav. */}
           {stage === 'tawaf' && <TawafTapBar record={record} />}
           {stage === 'sai' && <SaiTapBar record={record} />}
         </>

@@ -19,10 +19,11 @@ import {
 } from '../db/duaRepository';
 import {
   ALL_CATEGORIES,
-  CATEGORY_LABELS,
+  getCategoryLabel,
   matchesDuaQuery,
   type DuaCategory,
 } from '../lib/duaConstants';
+import { useT } from '../lib/i18n';
 import { DuaCard } from '../components/duas/DuaCard';
 import { DuaEditorSheet } from '../components/duas/DuaEditorSheet';
 import { BulkPasteSheet } from '../components/duas/BulkPasteSheet';
@@ -52,6 +53,7 @@ function isSeededRitualDua(dua: UnifiedDuaItem): boolean {
 }
 
 export default function DuaVaultPage() {
+  const { lang, t } = useT();
   const duas = useLiveQuery(() => db.duas.orderBy('sortOrder').toArray(), []);
   const salamCount = useLiveQuery(() => db.salamRequests.count(), []);
 
@@ -132,7 +134,12 @@ export default function DuaVaultPage() {
     resetTimer.current = null;
     setResetArmed(false);
     void resetAllDuaCompletions().then(() => {
-      setAnnouncement(`Unticked ${completedCount} ${completedCount === 1 ? 'dua' : 'duas'}.`);
+      setAnnouncement(
+        t(
+          `Unticked ${completedCount} ${completedCount === 1 ? 'dua' : 'duas'}.`,
+          `Menyahtanda ${completedCount} doa.`,
+        ),
+      );
     });
   };
 
@@ -144,17 +151,18 @@ export default function DuaVaultPage() {
   return (
     <div>
       <PageHeader
-        title="My Duas"
-        badge="Local only"
-        subtitle={
-          'Your private prayer vault \u2014 auto-saved on this device and available offline.'
-        }
+        title={t('My Duas', 'Doa Saya')}
+        badge={t('Local only', 'Peranti sahaja')}
+        subtitle={t(
+          'Your private prayer vault — auto-saved on this device and available offline.',
+          'Koleksi doa peribadi anda — disimpan automatik di peranti ini dan sedia luar talian.',
+        )}
       />
 
       {/* Duas / Salam switch */}
       <div
         role="tablist"
-        aria-label="Vault view"
+        aria-label={t('Vault view', 'Paparan koleksi')}
         className="mb-4 grid grid-cols-2 gap-1.5 rounded-2xl border border-line bg-surface p-1.5"
       >
         <button
@@ -170,7 +178,7 @@ export default function DuaVaultPage() {
           ].join(' ')}
         >
           <Heart aria-hidden="true" size={17} />
-          Duas
+          {t('Duas', 'Doa')}
           <span
             className={[
               'rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums',
@@ -192,7 +200,7 @@ export default function DuaVaultPage() {
             tab === 'salam' ? 'bg-accent text-accent-fg shadow-sm' : 'text-muted hover:text-fg',
           ].join(' ')}
         >
-          Salam
+          {t('Salam', 'Salam')}
           <span
             className={[
               'rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums',
@@ -209,18 +217,29 @@ export default function DuaVaultPage() {
           <SalamPanel />
         </div>
       ) : (
-        <div id="vault-panel-duas" role="tabpanel" aria-labelledby="vault-tab-duas" className="space-y-4">
+        <div
+          id="vault-panel-duas"
+          role="tabpanel"
+          aria-labelledby="vault-tab-duas"
+          className="space-y-4"
+        >
           {isLoading ? (
-            <p className="px-1 py-8 text-center text-sm text-muted">Loading your vault&hellip;</p>
+            <p className="px-1 py-8 text-center text-sm text-muted">
+              {t('Loading your vault…', 'Memuatkan koleksi doa…')}
+            </p>
           ) : all.length === 0 ? (
             <div className="flex flex-col items-center rounded-2xl border border-line bg-surface px-5 py-8 text-center">
               <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
                 <Heart aria-hidden="true" size={26} />
               </span>
-              <h2 className="text-base font-bold">Your Dua Vault is empty</h2>
+              <h2 className="text-base font-bold">
+                {t('Your Dua Vault is empty', 'Koleksi Doa anda masih kosong')}
+              </h2>
               <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-muted">
-                Write your own duas, or paste a list from WhatsApp and Notes. Everything you add is
-                saved on this device straight away. Already have a backup file? Restore it below.
+                {t(
+                  'Write your own duas, or paste a list from WhatsApp and Notes. Everything you add is saved on this device straight away.',
+                  'Tulis doa peribadi anda atau tampal senarai daripada WhatsApp dan Nota. Semua yang ditambah terus disimpan di peranti ini.',
+                )}
               </p>
               <div className="mt-4 flex flex-wrap justify-center gap-2">
                 <button
@@ -229,7 +248,7 @@ export default function DuaVaultPage() {
                   className="tap-target inline-flex items-center gap-2 rounded-xl bg-accent px-4 text-sm font-bold text-accent-fg transition-opacity hover:opacity-90"
                 >
                   <Plus aria-hidden="true" size={18} />
-                  Add your first dua
+                  {t('Add your first dua', 'Tambah doa pertama')}
                 </button>
                 <button
                   type="button"
@@ -237,7 +256,7 @@ export default function DuaVaultPage() {
                   className="tap-target inline-flex items-center gap-2 rounded-xl border border-line bg-bg px-4 text-sm font-semibold text-fg transition-colors hover:border-accent"
                 >
                   <ClipboardPaste aria-hidden="true" size={17} />
-                  Bulk paste
+                  {t('Bulk paste', 'Tampal pukal')}
                 </button>
               </div>
             </div>
@@ -246,153 +265,186 @@ export default function DuaVaultPage() {
               {/* Search */}
               <div className="relative">
                 <Search
-              aria-hidden="true"
-              size={18}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
-            />
-            <label htmlFor="dua-search" className="sr-only">
-              Search duas
-            </label>
-            <input
-              id="dua-search"
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search title, text, requester, location"
-              autoComplete="off"
-              className="w-full rounded-xl border border-line bg-bg py-3 pl-11 pr-11 text-base text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery('')}
-                aria-label="Clear search"
-                className="tap-target absolute right-1 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-xl text-muted hover:text-fg"
-              >
-                <X aria-hidden="true" size={18} />
-              </button>
-            )}
-          </div>
-
-          {/* Category chips */}
-          {presentCategories.length > 0 && (
-            <div
-              role="group"
-              aria-label="Filter by category"
-              className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5"
-            >
-              <FilterChip
-                label="All"
-                count={all.length}
-                selected={effectiveCategory === 'all'}
-                onClick={() => setCategory('all')}
-              />
-              {presentCategories.map(({ category: c, count }) => (
-                <FilterChip
-                  key={c}
-                  label={CATEGORY_LABELS[c]}
-                  count={count}
-                  selected={effectiveCategory === c}
-                  onClick={() => setCategory(c)}
+                  aria-hidden="true"
+                  size={18}
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
                 />
-              ))}
-            </div>
-          )}
+                <label htmlFor="dua-search" className="sr-only">
+                  {t('Search duas', 'Cari doa')}
+                </label>
+                <input
+                  id="dua-search"
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={t(
+                    'Search title, text, requester, location',
+                    'Cari tajuk, teks, pengirim, lokasi',
+                  )}
+                  autoComplete="off"
+                  className="w-full rounded-xl border border-line bg-bg py-3 pl-11 pr-11 text-base text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => setQuery('')}
+                    aria-label={t('Clear search', 'Kosongkan carian')}
+                    className="tap-target absolute right-1 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-xl text-muted hover:text-fg"
+                  >
+                    <X aria-hidden="true" size={18} />
+                  </button>
+                )}
+              </div>
 
-          {/* Actions */}
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setEditor({ initial: null })}
-              className="tap-target inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-bold text-accent-fg transition-opacity hover:opacity-90"
-            >
-              <Plus aria-hidden="true" size={19} />
-              Add dua
-            </button>
-            <button
-              type="button"
-              onClick={() => setBulkOpen(true)}
-              className="tap-target inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-bg px-3.5 text-sm font-semibold text-fg transition-colors hover:border-accent"
-            >
-              <ClipboardPaste aria-hidden="true" size={17} />
-              <span className="hidden min-[380px]:inline">Bulk paste</span>
-              <span className="sr-only min-[380px]:hidden">Bulk paste</span>
-            </button>
-            {filtered.length > 1 && (
-              <button
-                type="button"
-                onClick={() => setReorderMode((v) => !v)}
-                aria-pressed={reorderMode}
-                aria-label={reorderMode ? 'Finish reordering' : 'Reorder duas'}
-                title={reorderMode ? 'Finish reordering' : 'Reorder duas'}
-                className={[
-                  'tap-target flex items-center justify-center rounded-xl border px-3 transition-colors',
-                  reorderMode
-                    ? 'border-accent bg-accent-soft text-accent'
-                    : 'border-line bg-bg text-muted hover:text-fg',
-                ].join(' ')}
-              >
-                {reorderMode ? <Check aria-hidden="true" size={19} /> : <ArrowUpDown aria-hidden="true" size={18} />}
-              </button>
-            )}
-          </div>
-
-          {reorderMode && (
-            <p className="rounded-xl border border-line bg-surface px-3.5 py-2.5 text-xs leading-relaxed text-muted">
-              Use the arrows to move duas up or down in this list. Their new order is saved.
-            </p>
-          )}
-
-          {/* Completion summary */}
-          {completedCount > 0 && (
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface px-3.5 py-2">
-              <p aria-live="polite" className="text-xs font-medium text-muted">
-                {announcement || `${completedCount} of ${all.length} marked as prayed`}
-              </p>
-              <button
-                type="button"
-                onClick={handleResetClick}
-                className={[
-                  'tap-target inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold transition-colors',
-                  resetArmed ? 'bg-danger text-white' : 'text-accent hover:underline',
-                ].join(' ')}
-              >
-                <RotateCcw aria-hidden="true" size={14} />
-                {resetArmed ? 'Tap again to reset all' : 'Reset all'}
-              </button>
-            </div>
-          )}
-
-          {/* List */}
-          {filtered.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-line px-5 py-8 text-center">
-              <p className="text-sm font-semibold">No duas match {filtersActive ? 'your filters' : 'this view'}.</p>
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="tap-target mt-2 rounded-xl px-4 text-sm font-bold text-accent hover:underline"
-              >
-                Clear search and filters
-              </button>
-            </div>
-          ) : (
-            <ul className="space-y-2.5">
-              {filtered.map((dua, index) => (
-                <li key={dua.id}>
-                  <DuaCard
-                    dua={dua}
-                    reorderMode={reorderMode}
-                    canMoveUp={index > 0}
-                    canMoveDown={index < filtered.length - 1}
-                    onEdit={(d) => setEditor({ initial: d })}
-                    onToggleCompleted={handleToggleCompleted}
-                    onMoveUp={(d) => handleMove(d, -1)}
-                    onMoveDown={(d) => handleMove(d, 1)}
+              {/* Category chips */}
+              {presentCategories.length > 0 && (
+                <div
+                  role="group"
+                  aria-label={t('Filter by category', 'Tapis mengikut kategori')}
+                  className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5"
+                >
+                  <FilterChip
+                    label={t('All', 'Semua')}
+                    count={all.length}
+                    selected={effectiveCategory === 'all'}
+                    onClick={() => setCategory('all')}
                   />
-                </li>
-              ))}
-            </ul>
-          )}
+                  {presentCategories.map(({ category: c, count }) => (
+                    <FilterChip
+                      key={c}
+                      label={getCategoryLabel(c, lang)}
+                      count={count}
+                      selected={effectiveCategory === c}
+                      onClick={() => setCategory(c)}
+                    />
+                  ))}
+                </div>
+              )}
+
+              {/* Actions */}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditor({ initial: null })}
+                  className="tap-target inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-bold text-accent-fg transition-opacity hover:opacity-90"
+                >
+                  <Plus aria-hidden="true" size={19} />
+                  {t('Add dua', 'Tambah doa')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBulkOpen(true)}
+                  className="tap-target inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-bg px-3.5 text-sm font-semibold text-fg transition-colors hover:border-accent"
+                >
+                  <ClipboardPaste aria-hidden="true" size={17} />
+                  <span className="hidden min-[380px]:inline">
+                    {t('Bulk paste', 'Tampal pukal')}
+                  </span>
+                  <span className="sr-only min-[380px]:hidden">
+                    {t('Bulk paste', 'Tampal pukal')}
+                  </span>
+                </button>
+                {filtered.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setReorderMode((v) => !v)}
+                    aria-pressed={reorderMode}
+                    aria-label={
+                      reorderMode
+                        ? t('Finish reordering', 'Selesai menyusun')
+                        : t('Reorder duas', 'Susun semula doa')
+                    }
+                    title={
+                      reorderMode
+                        ? t('Finish reordering', 'Selesai menyusun')
+                        : t('Reorder duas', 'Susun semula doa')
+                    }
+                    className={[
+                      'tap-target flex items-center justify-center rounded-xl border px-3 transition-colors',
+                      reorderMode
+                        ? 'border-accent bg-accent-soft text-accent'
+                        : 'border-line bg-bg text-muted hover:text-fg',
+                    ].join(' ')}
+                  >
+                    {reorderMode ? (
+                      <Check aria-hidden="true" size={19} />
+                    ) : (
+                      <ArrowUpDown aria-hidden="true" size={18} />
+                    )}
+                  </button>
+                )}
+              </div>
+
+              {reorderMode && (
+                <p className="rounded-xl border border-line bg-surface px-3.5 py-2.5 text-xs leading-relaxed text-muted">
+                  {t(
+                    'Use the arrows to move duas up or down in this list. Their new order is saved.',
+                    'Gunakan anak panah untuk menaikkan atau menurunkan susunan doa. Susunan baharu disimpan automatik.',
+                  )}
+                </p>
+              )}
+
+              {/* Completion summary */}
+              {completedCount > 0 && (
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface px-3.5 py-2">
+                  <p aria-live="polite" className="text-xs font-medium text-muted">
+                    {announcement ||
+                      t(
+                        `${completedCount} of ${all.length} marked as prayed`,
+                        `${completedCount} daripada ${all.length} ditanda sudah dibaca`,
+                      )}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleResetClick}
+                    className={[
+                      'tap-target inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold transition-colors',
+                      resetArmed ? 'bg-danger text-white' : 'text-accent hover:underline',
+                    ].join(' ')}
+                  >
+                    <RotateCcw aria-hidden="true" size={14} />
+                    {resetArmed
+                      ? t('Tap again to reset all', 'Ketik lagi untuk set semula')
+                      : t('Reset all', 'Set semula semua')}
+                  </button>
+                </div>
+              )}
+
+              {/* List */}
+              {filtered.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-line px-5 py-8 text-center">
+                  <p className="text-sm font-semibold">
+                    {t(
+                      `No duas match ${filtersActive ? 'your filters' : 'this view'}.`,
+                      'Tiada doa yang sepadan dengan carian anda.',
+                    )}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="tap-target mt-2 rounded-xl px-4 text-sm font-bold text-accent hover:underline"
+                  >
+                    {t('Clear search and filters', 'Kosongkan carian dan tapisan')}
+                  </button>
+                </div>
+              ) : (
+                <ul className="space-y-2.5">
+                  {filtered.map((dua, index) => (
+                    <li key={dua.id}>
+                      <DuaCard
+                        dua={dua}
+                        reorderMode={reorderMode}
+                        canMoveUp={index > 0}
+                        canMoveDown={index < filtered.length - 1}
+                        onEdit={(d) => setEditor({ initial: d })}
+                        onToggleCompleted={handleToggleCompleted}
+                        onMoveUp={(d) => handleMove(d, -1)}
+                        onMoveDown={(d) => handleMove(d, 1)}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
             </>
           )}
 
@@ -400,16 +452,36 @@ export default function DuaVaultPage() {
 
           <p className="rounded-2xl border border-dashed border-line px-4 py-3 text-xs leading-relaxed text-muted">
             {ritualDuaCount > 0 ? (
-              <>
-                {ritualDuaCount} recommended ritual duas &amp; zikr (Miqat, Tawaf, Zamzam,
-                Sa&rsquo;ie, Tawaf Wada&rsquo; &amp; Rawdah) are shown directly inside the{' '}
-                <Link to="/ritual" className="font-semibold text-accent underline underline-offset-2">
-                  Ritual guide
-                </Link>{' '}
-                so My Duas stays focused on your personal prayers and requests.
-              </>
+              lang === 'ms' ? (
+                <>
+                  {ritualDuaCount} doa &amp; zikir ibadah (Miqat, Tawaf, Zamzam, Sa&rsquo;ie, Tawaf
+                  Wada&rsquo; &amp; Raudhah) dipaparkan terus di dalam{' '}
+                  <Link
+                    to="/ritual"
+                    className="font-semibold text-accent underline underline-offset-2"
+                  >
+                    Panduan Ibadah
+                  </Link>{' '}
+                  supaya Doa Saya kekal tertumpu pada hajat peribadi dan kiriman doa anda.
+                </>
+              ) : (
+                <>
+                  {ritualDuaCount} recommended ritual duas &amp; zikr (Miqat, Tawaf, Zamzam,
+                  Sa&rsquo;ie, Tawaf Wada&rsquo; &amp; Rawdah) are shown directly inside the{' '}
+                  <Link
+                    to="/ritual"
+                    className="font-semibold text-accent underline underline-offset-2"
+                  >
+                    Ritual guide
+                  </Link>{' '}
+                  so My Duas stays focused on your personal prayers and requests.
+                </>
+              )
             ) : (
-              'All personal duas and requests are saved locally on this device and work offline.'
+              t(
+                'All personal duas and requests are saved locally on this device and work offline.',
+                'Semua doa peribadi dan kiriman doa disimpan di peranti ini dan berfungsi luar talian.',
+              )
             )}
           </p>
         </div>

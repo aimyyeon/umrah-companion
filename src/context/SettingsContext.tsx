@@ -10,10 +10,12 @@ import {
 
 export type Theme = 'sunlight' | 'night';
 export type Profile = 'female' | 'male';
+export type Language = 'en' | 'ms';
 
 export interface Settings {
   theme: Theme;
   profile: Profile;
+  language: Language;
   /** Multiplier applied to Arabic text only (0.8 – 1.6, step 0.1). */
   arabicScale: number;
   /** Multiplier applied to UI / translation text (0.85 – 1.3, step 0.05). */
@@ -29,6 +31,7 @@ export const TEXT_SCALE_MAX = 1.3;
 export const TEXT_SCALE_STEP = 0.05;
 
 const STORAGE_KEY = 'umrah.settings.v1';
+const LEGACY_SEERAH_LANG_KEY = 'umrah.seerah.lang.v1';
 
 const THEME_COLORS: Record<Theme, string> = {
   sunlight: '#FFFFFF',
@@ -43,6 +46,7 @@ function prefersNight(): boolean {
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'night',
   profile: 'female',
+  language: 'en',
   arabicScale: 1,
   textScale: 1,
 };
@@ -64,6 +68,10 @@ function isProfile(v: unknown): v is Profile {
   return v === 'female' || v === 'male';
 }
 
+function isLanguage(v: unknown): v is Language {
+  return v === 'en' || v === 'ms';
+}
+
 function loadSettings(): Settings {
   const fallback: Settings = {
     ...DEFAULT_SETTINGS,
@@ -71,14 +79,17 @@ function loadSettings(): Settings {
   };
   if (typeof window === 'undefined') return fallback;
   try {
+    const legacyLang = window.localStorage.getItem(LEGACY_SEERAH_LANG_KEY);
+    const defaultLang: Language = isLanguage(legacyLang) ? legacyLang : 'en';
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return fallback;
+    if (!raw) return { ...fallback, language: defaultLang };
     const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') return fallback;
+    if (!parsed || typeof parsed !== 'object') return { ...fallback, language: defaultLang };
     const p = parsed as Partial<Record<keyof Settings, unknown>>;
     return {
       theme: isTheme(p.theme) ? p.theme : fallback.theme,
       profile: isProfile(p.profile) ? p.profile : fallback.profile,
+      language: isLanguage(p.language) ? p.language : defaultLang,
       arabicScale:
         typeof p.arabicScale === 'number' && Number.isFinite(p.arabicScale)
           ? clamp(roundTo(p.arabicScale, ARABIC_SCALE_STEP), ARABIC_SCALE_MIN, ARABIC_SCALE_MAX)
@@ -89,7 +100,6 @@ function loadSettings(): Settings {
           : DEFAULT_SETTINGS.textScale,
     };
   } catch {
-    // Corrupt or unavailable storage: fall back to safe defaults.
     return fallback;
   }
 }
@@ -98,6 +108,7 @@ function applySettings(settings: Settings): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
   root.dataset.theme = settings.theme;
+  root.lang = settings.language;
   root.style.setProperty('--arabic-scale', String(settings.arabicScale));
   root.style.setProperty('--text-scale', String(settings.textScale));
 
@@ -110,6 +121,8 @@ export interface SettingsContextValue {
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
   setProfile: (profile: Profile) => void;
+  setLanguage: (language: Language) => void;
+  toggleLanguage: () => void;
   adjustArabicScale: (direction: 1 | -1) => void;
   adjustTextScale: (direction: 1 | -1) => void;
   resetTypography: () => void;
@@ -120,14 +133,10 @@ const SettingsContext = createContext<SettingsContextValue | null>(null);
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Settings>(() => loadSettings());
 
-  // Apply to the DOM synchronously after each change (layout effect would
-  // also work; this runs before paint in practice for user-driven updates).
   useEffect(() => {
     applySettings(settings);
   }, [settings]);
 
-  // Persist. Settings are tiny and non-critical, so localStorage is fine;
-  // all user-authored content will live in IndexedDB (Dexie) from Phase 2.
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
@@ -136,7 +145,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     }
   }, [settings]);
 
-  // Follow OS theme changes only while the user has never chosen explicitly.
   useEffect(() => {
     if (!window.matchMedia) return;
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -162,6 +170,14 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   const setProfile = useCallback((profile: Profile) => {
     setSettings((prev) => (prev.profile === profile ? prev : { ...prev, profile }));
+  }, []);
+
+  const setLanguage = useCallback((language: Language) => {
+    setSettings((prev) => (prev.language === language ? prev : { ...prev, language }));
+  }, []);
+
+  const toggleLanguage = useCallback(() => {
+    setSettings((prev) => ({ ...prev, language: prev.language === 'en' ? 'ms' : 'en' }));
   }, []);
 
   const adjustArabicScale = useCallback((direction: 1 | -1) => {
@@ -196,11 +212,23 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       setTheme,
       toggleTheme,
       setProfile,
+      setLanguage,
+      toggleLanguage,
       adjustArabicScale,
       adjustTextScale,
       resetTypography,
     }),
-    [settings, setTheme, toggleTheme, setProfile, adjustArabicScale, adjustTextScale, resetTypography],
+    [
+      settings,
+      setTheme,
+      toggleTheme,
+      setProfile,
+      setLanguage,
+      toggleLanguage,
+      adjustArabicScale,
+      adjustTextScale,
+      resetTypography,
+    ],
   );
 
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;

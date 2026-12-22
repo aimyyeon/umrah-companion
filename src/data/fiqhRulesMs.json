@@ -1,0 +1,122 @@
+{
+  "rukun-niat-ihram": {
+    "details": "Dalam Mazhab Syafi'i, Niat Ihram berlaku di dalam hati (dan digalakkan dibantu dengan lafaz 'Nawaytul-'umrata wa ahramtu biha lillahi ta'ala'). Memakai kain ihram semata-mata tanpa niat belum memasukkan seseorang ke dalam Ihram. Sebaik berniat, kesemua 13 Larangan Ihram terus berkuat kuasa sehingga Tahallul.",
+    "penaltyIfViolated": "Umrah belum bermula / tidak sah tanpa Niat Ihram."
+  },
+  "rukun-tawaf": {
+    "details": "Setiap pusingan mesti bermula dan berakhir sejajar dengan sudut Hajar Aswad, dengan Kaabah sentiasa di sebelah kiri (bahu kiri sejajar), sepenuhnya di luar dinding Kaabah, Syazarwan dan Hijr Ismail, di dalam Masjidil Haram, dalam keadaan suci daripada hadas dan najis serta menutup aurat. Tiada bacaan wajib khusus pusingan 1–7 — baca al-Quran, zikir dan doa dengan tenang.",
+    "penaltyIfViolated": "Umrah tidak sah sehingga 7 pusingan sah disempurnakan."
+  },
+  "rukun-sai": {
+    "details": "Sa'ie mesti dilakukan selepas Tawaf yang sah. Pusingan 1 bermula di Safa dan berakhir di Marwa; Pusingan 2 dari Marwa ke Safa; dan Pusingan 7 berakhir di Marwa. Setiap pusingan mesti merangkumi jarak penuh antara kaki Bukit Safa dan Marwa. Berwuduk adalah sunat semasa Sa'ie, bukan syarat sah — maka batal wuduk tidak membatalkan Sa'ie.",
+    "penaltyIfViolated": "Umrah tidak sah sehingga 7 pusingan Sa'ie selesai selepas Tawaf sah."
+  },
+  "rukun-tahallul": {
+    "details": "Dalam Mazhab Syafi'i, Tahallul adalah rukun Umrah yang memerlukan pengguntingan sekurang-kurangnya 3 helai rambut kepala. Bagi lelaki, bercukur licin (halq) paling afdal dan bergunting (taqsir) sah. Bagi wanita, hanya bergunting (kira-kira seruas jari, min. 3 helai) sambil menjaga aurat daripada bukan mahram — wanita tidak bercukur. Selesai Tahallul, kesemua 13 Larangan Ihram tamat.",
+    "penaltyIfViolated": "Jemaah kekal dalam Ihram (Umrah belum selesai) sehingga rambut digunting."
+  },
+  "rukun-tertib": {
+    "details": "Sebagaimana ditegaskan Imam al-Nawawi dalam Mazhab Syafi'i, Tertib ialah rukun kelima Umrah. Jemaah tidak boleh mendahulukan Sa'ie sebelum Tawaf, atau bertahallul sebelum menyempurnakan kedua-dua Tawaf dan Sa'ie.",
+    "penaltyIfViolated": "Rukun yang tidak mengikut turutan tidak dikira dan mesti diulang mengikut tertib."
+  },
+  "wajib-miqat": {
+    "details": "Jemaah dari Madinah berniat Ihram di Bir Ali (Dhul Hulaifah); penerbangan dari Malaysia lazimnya melintasi Qarn al-Manazil (atau Yalamlam mengikut laluan — ikuti pengumuman kabin); jemaah yang sudah berada di Makkah dan ingin mengerjakan Umrah lagi keluar ke Tanah Halal terdekat seperti Masjid Aisyah (Tan'im) atau Ji'ranah.",
+    "penaltyIfViolated": "Dam (Umrah tetap sah)."
+  },
+  "wajib-larangan-ihram": {
+    "details": "Melanggar larangan Ihram tidak membatalkan Umrah (kecuali persetubuhan sebelum Tahallul yang mempunyai hukum khusus), tetapi mewajibkan Dam/Fidyah bergantung sama ada perbuatan itu kategori Itlaf (merosakkan — dikenakan fidyah walaupun terlupa) atau Taroffuh (keselesaan/perhiasan — dimaafkan jika benar-benar terlupa atau jahil sebaik dihentikan serta-merta).",
+    "penaltyIfViolated": "Dam / Fidyah bergantung pada kategori Itlaf atau Taroffuh."
+  },
+  "tawaf-purity-najis": {
+    "details": "Menurut Pejabat Mufti WP (Al-Kafi #1541), membawa beg atau uncang berisi kasut semasa Tawaf adalah sah dan dibolehkan dengan syarat kasut dan beg tersebut bersih daripada najis. Semak tapak kasut sebelum dimasukkan ke dalam beg. Jika batal wuduk di tengah Tawaf, jeda segera, ambil wuduk semula dan sambung dari tempat berhenti (atau Hajar Aswad).",
+    "penaltyIfViolated": "Pusingan Tawaf tanpa kesucian tidak sah."
+  },
+  "tawaf-skin-contact": {
+    "details": "1. Pandangan Muktamad Mazhab Syafi'i: Bersentuhan kulit tanpa lapik antara lelaki dan wanita bukan mahram membatalkan wuduk walaupun tanpa syahwat. Jika mudah tanpa kesukaran, gunakan butang 'Jeda / Perbaharui Wuduk' dan ambil wuduk semula.\n2. Kelonggaran Pejabat Mufti WP (Al-Kafi #421) & Muzakarah Haji Tabung Haji: Dalam kesesakan melampau (masyaqqah) di Mataf di mana sentuhan tidak sengaja sukar dielakkan, jemaah diberi kelonggaran berpegang pada pandangan yang menganggap sentuhan tanpa syahwat tidak membatalkan wuduk supaya Tawaf kekal sah.",
+    "penaltyIfViolated": "Perbaharui wuduk mengikut pandangan muktamad; sah tanpa syahwat mengikut kelonggaran kesesakan TH."
+  },
+  "tawaf-alignment-hijr": {
+    "details": "Dalam Mazhab Syafi'i, seluruh tubuh dan anggota mesti kekal di luar binaan condong Kaabah (Syazarwan) dan tembok separa bulat Hijr Ismail (yang merupakan sebahagian Kaabah). Elakkan menyentuh dinding Kaabah atau memalingkan dada ke arah Kaabah untuk bergambar semasa berjalan (Al-Kafi #1628). Menurut Irsyad Hukum Siri 79, bagi umrah lampau yang dilakukan tanpa mengetahui hukum ini, ia dimaafkan mengikut keluasan pandangan ulama.",
+    "penaltyIfViolated": "Pusingan terjejas perlu diulang jika dilakukan dengan sengaja."
+  },
+  "tawaf-wada-taif": {
+    "details": "Menurut Pejabat Mufti WP (Al-Kafi #1789) dan Muzakarah Haji Kebangsaan, keluar dari Makkah ke Taif, Madinah atau Jeddah melepasi jarak safar 2 marhalah (~81–91 km). Oleh itu, Tawaf Wada' (7 pusingan dengan pakaian biasa tanpa Ihram) adalah Wajib sebelum bertolak kecuali golongan uzur seperti wanita haid/nifas atau kecemasan berat.",
+    "penaltyIfViolated": "Dam (kecuali golongan uzur seperti wanita haid)."
+  },
+  "tawaf-wada-post-actions": {
+    "details": "Berdasarkan Bayan Li al-Haj Siri 37 (Pejabat Mufti WP):\n• Dibenarkan: solat sunat Tawaf 2 rakaat, berdoa di Multazam, solat fardu berjemaah, mengambil bagasi di hotel, makan, ke tandas atau menunggu bas/pengangkutan yang lewat.\n• Dilarang: berlengah untuk membeli-belah cenderamata, bersiar-siar atau menziarahi rakan — perbuatan tersebut mewajibkan Tawaf Wada' diulang sebelum bertolak.",
+    "penaltyIfViolated": "Ulang Tawaf Wada' jika berlengah untuk membeli-belah atau bersiar-siar."
+  },
+  "women-niat-bersyarat": {
+    "details": "Berdasarkan Hadis Duba'ah binti al-Zubair RA dan Pejabat Mufti WP (Irsyad Hukum Siri 32), sejurus selepas melafazkan Niat Umrah di Miqat, wanita yang menjangka haid berhampiran tarikh penerbangan pulang boleh menambah lafaz: 'Allahumma mahilli haythu habastani' agar terlepas daripada Dam Ihsar jika terhalang sepenuhnya.\nSyarat penting: Jangan terburu-buru bertahallul sebaik turun darah; tunggu jika masih ada masa munasabah untuk suci dan menyempurnakan Umrah sebelum pulang.",
+    "penaltyIfViolated": ""
+  },
+  "women-haid-istihadhah": {
+    "details": "Menurut Pejabat Mufti WP (Al-Kafi #894), tempoh minimum haid dalam Mazhab Syafi'i ialah 24 jam (sehari semalam) dalam lingkungan 15 hari. Tompokan singkat kurang daripada 24 jam BUKAN haid — ia darah istihadhah/fasad yang tidak membatalkan Tawaf atau menghalang masuk masjid (basuh bersih, pakai pad baharu dan ambil wuduk baharu untuk solat/Tawaf).\nJika haid sah berlaku sebelum keluar dari Makkah, wanita dikecualikan sepenuhnya daripada Tawaf Wada' tanpa Dam (Irsyad Hukum Siri 104).",
+    "penaltyIfViolated": ""
+  },
+  "women-rawdah-haid": {
+    "details": "Menurut Pejabat Mufti WP (Al-Kafi #906), kerana Raudhah terletak di dalam Masjid an-Nabawi, wanita yang sedang haid diharamkan dalam Mazhab Syafi'i daripada masuk atau duduk di dalam masjid walaupun mempunyai slot Raudhah Nusuk. Sebaliknya, berdirilah dengan tenang di perkarangan luar (sahan) Masjid an-Nabawi, perbanyakkan Selawat dan Salam kepada Rasulullah SAW serta berdoalah dari lubuk hati.",
+    "penaltyIfViolated": ""
+  },
+  "women-ihram-dress": {
+    "details": "Menurut Pejabat Mufti WP (Irsyad Hukum Siri 68), Rasulullah ﷺ melarang wanita dalam Ihram memakai niqab dan sarung tangan. Pakaian berjahit biasa, stokin dan tudung yang mendedahkan muka adalah harus sepenuhnya. Bagi pelitup muka (face mask) kerana keperluan kesihatan, alahan debu atau kawalan wabak, panduan fatwa semasa membenarkannya; jika dipakai kerana terlupa, tanggalkan segera tanpa fidyah (Taroffuh).",
+    "penaltyIfViolated": "Dam Takhyir & Taqdir jika disengajakan tanpa keuzuran; tiada dam jika terlupa dan ditanggalkan segera."
+  },
+  "women-tahallul": {
+    "details": "Dalam Mazhab Syafi'i (Bayan Li al-Haj Siri 17 & 22), wanita menyempurnakan Tahallul dengan menggunting sekurang-kurangnya 3 helai rambut kepala (kira-kira seruas jari). Wanita tidak bercukur. Guntinglah secara tertutup di bawah telekung atau ruang peribadi agar rambut tidak terlihat oleh lelaki bukan mahram. Mahram atau wanita lain boleh membantu menggunting selepas selesai Sa'ie.",
+    "penaltyIfViolated": "Umrah belum lengkap sehingga sekurang-kurangnya 3 helai rambut digunting."
+  },
+  "larangan-1-pakaian-berjahit": {
+    "details": "Khusus bagi lelaki sahaja (wanita memakai pakaian berjahit biasa yang menutup aurat). Lelaki memakai dua helai kain ihram tidak berjahit (izar dan rida') serta selipar terbuka yang menampakkan jari dan tumit. Tali pinggang, jam tangan, cermin mata dan beg pinggang dibenarkan. Kerana ia kategori Taroffuh, memakai kerana benar-benar terlupa tidak berdosa dan tiada Dam jika ditanggalkan serta-merta.",
+    "penaltyIfViolated": "Dam Takhyir & Taqdir jika sengaja; dimaafkan jika terlupa dan ditanggalkan segera."
+  },
+  "larangan-2-tutup-kepala": {
+    "details": "Khusus bagi lelaki sahaja. Teduhan yang tidak melekat pada kepala seperti payung, khemah atau bumbung bas adalah harus. Elakkan menarik selimut menutup kepala ketika tidur dalam pesawat. Sebagai kategori Taroffuh, terlupa tidak dikenakan Dam apabila dibuka serta-merta.",
+    "penaltyIfViolated": "Dam Takhyir & Taqdir jika sengaja; dimaafkan jika terlupa dan ditanggalkan segera."
+  },
+  "larangan-3-tutup-muka": {
+    "details": "Khusus bagi wanita sahaja (lelaki dibenarkan menutup muka dalam Mazhab Syafi'i menurut Irsyad Hukum Siri 68). Wanita boleh memakai topi berpelindung (visor) dengan kain yang tidak menyentuh kulit muka. Bagi pelitup muka perubatan kerana keperluan kesihatan/wabak, Pejabat Mufti WP menyebut keluasan fatwa semasa; jika dipakai kerana terlupa, tanggalkan segera tanpa fidyah (Taroffuh).",
+    "penaltyIfViolated": "Dam Takhyir & Taqdir jika sengaja tanpa keuzuran; dimaafkan jika terlupa dan ditanggalkan segera."
+  },
+  "larangan-4-sarung-tangan": {
+    "details": "Terpakai kepada lelaki dan wanita dalam Mazhab Syafi'i. Wanita boleh menutup belakang tangan dengan lengan baju atau telekung, manakala handsock pergelangan tangan yang tidak menyarung jari/tapak tangan adalah dibenarkan mengikut panduan Tabung Haji. Sebagai Taroffuh, terlupa dimaafkan apabila ditanggalkan segera.",
+    "penaltyIfViolated": "Dam Takhyir & Taqdir jika sengaja; dimaafkan jika terlupa dan ditanggalkan segera."
+  },
+  "larangan-5-wangi-wangian": {
+    "details": "Gunakan sabun, pelembap, lip balm dan tisu basah tanpa pewangi sepanjang berada dalam Ihram. Wangian yang disapu pada badan SEBELUM berniat Ihram adalah sunat dan baki baunya dimaafkan. Jika terpakai sabun atau tisu wangi kerana terlupa, basuh segera — sebagai Taroffuh, terlupa tidak berdosa dan tiada Dam (Irsyad Hukum Siri 109).",
+    "penaltyIfViolated": "Dam Takhyir & Taqdir jika sengaja; dimaafkan jika terlupa dan dibasuh segera."
+  },
+  "larangan-6-minyak-rambut": {
+    "details": "Dalam Mazhab Syafi'i, menyapu minyak pada rambut kepala atau janggut dilarang dalam Ihram walaupun tidak berbau wangi. Pelembap tanpa pewangi atau Vaseline pada kulit kering, bibir atau tumit pecah (tiada rambut/janggut) adalah dibenarkan. Sebagai Taroffuh, terlupa dimaafkan jika dibersihkan segera.",
+    "penaltyIfViolated": "Dam Takhyir & Taqdir jika sengaja; dimaafkan jika terlupa dan dibersihkan segera."
+  },
+  "larangan-7-rambut-bulu": {
+    "details": "Menurut Pejabat Mufti WP (Irsyad Hukum Siri 109), menanggalkan rambut termasuk kategori Itlaf: mencabut atau menyikat hingga rambut gugur (walaupun terlupa) dikenakan Fidyah (1 helai = 1 mud ~675g makanan; 2 helai = 2 mud; 3 helai ke atas = Dam penuh), namun tidak berdosa jika terlupa.\nKetenangan penting (Irsyad Hukum Siri 38): Rambut yang gugur sendiri secara semula jadi tanpa ditarik, ATAU sekadar rasa syak (ragu-ragu) sama ada rambut gugur ketika membuka serkup/tudung TIDAK dikenakan Dam.",
+    "penaltyIfViolated": "Itlaf: Fidyah walaupun terlupa (1–2 helai: 1–2 mud; 3+ helai: Dam penuh). Tiada Dam bagi syak atau gugur semula jadi."
+  },
+  "larangan-8-kuku": {
+    "details": "Potong kuku dengan kemas sebelum berniat Ihram di Miqat. Kerana mengerat kuku termasuk Itlaf, memotong atau menggigit kuku walaupun terlupa dikenakan Fidyah (1 kuku = 1 mud; 2 kuku = 2 mud; 3+ kuku = Dam penuh), tanpa dosa jika terlupa. Pengecualian: jika kuku patah sendiri dan menyakitkan, membuang bahagian yang sudah patah itu dimaafkan.",
+    "penaltyIfViolated": "Itlaf: Fidyah walaupun terlupa (1–2 kuku: 1–2 mud; 3+ kuku: Dam penuh)."
+  },
+  "larangan-9-pokok-tanah-haram": {
+    "details": "Terpakai kepada tumbuhan semula jadi di dalam sempadan Tanah Haram Makkah (termasuk bagi yang tidak berihram). Jangan memetik daun atau mematahkan ranting sebagai kenangan. Sebagai Itlaf, pelanggaran tetap dikenakan ganti rugi/Dam walaupun terlupa.",
+    "penaltyIfViolated": "Itlaf: Dam / ganti rugi mengikut saiz pokok atau tumbuhan."
+  },
+  "larangan-10-memburu": {
+    "details": "Jangan mengejar, mencabut bulu atau mencederakan burung (seperti merpati di sekitar Haram) atau haiwan darat liar. Haiwan perosak berbahaya (seperti kala jengking) dikecualikan, manakala hidupan laut/ikan dibenarkan. Termasuk Itlaf — ganti rugi/Dam terpakai walaupun tidak sengaja.",
+    "penaltyIfViolated": "Itlaf: Dam Takhyir & Ta'dil (nilai / ternakan yang setara)."
+  },
+  "larangan-11-nikah": {
+    "details": "Akad nikah yang dilakukan semasa berada dalam Ihram adalah tidak sah dalam Mazhab Syafi'i (dan berdosa jika dilakukan dengan sengaja), namun tidak dikenakan Dam dan tidak membatalkan Umrah tersebut. Tunggu sehingga selesai Tahallul.",
+    "penaltyIfViolated": "Akad nikah tidak sah (tiada Dam dikenakan)."
+  },
+  "larangan-12-pendahuluan-jimak": {
+    "details": "Berpegangan tangan secara biasa antara suami isteri untuk mengelakkan terpisah di tempat sesak tidak dilarang (namun ingat hukum batal wuduk bersentuhan kulit semasa Tawaf). Sentuhan disertai syahwat dikenakan Dam Takhyir & Taqdir jika dilakukan dengan sengaja.",
+    "penaltyIfViolated": "Dam Takhyir & Taqdir jika dilakukan dengan sengaja."
+  },
+  "larangan-13-jimak": {
+    "details": "Dalam Mazhab Syafi'i, persetubuhan dengan sengaja sebelum Tahallul merosakkan (fasid) ibadah Umrah. Pasangan tetap wajib menyempurnakan baki rukun Umrah itu, menggantikannya (qada' Umrah), dan membayar Dam Tertib & Taqdir. Rujuk segera Ustaz/Mutawif bertauliah jika perkara ini berlaku.",
+    "penaltyIfViolated": "Umrah fasid (wajib teruskan + qada' + Dam Tertib & Taqdir)."
+  }
+}

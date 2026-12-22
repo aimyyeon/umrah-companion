@@ -5,36 +5,17 @@ import { SeerahCard } from '../components/seerah/SeerahCard';
 import { GuardrailNote, PageHeader } from '../components/ui';
 import { db } from '../db/dexieDb';
 import { setSeerahRead } from '../db/travelRepository';
+import { useT } from '../lib/i18n';
 import {
   getSeerahEntries,
   SEERAH_CITIES,
   type SeerahCity,
-  type SeerahLang,
 } from '../lib/seerahConstants';
-
-const SEERAH_LANG_KEY = 'umrah.seerah.lang.v1';
-
-function loadSavedLang(): SeerahLang {
-  try {
-    return localStorage.getItem(SEERAH_LANG_KEY) === 'ms' ? 'ms' : 'en';
-  } catch {
-    return 'en';
-  }
-}
 
 export default function SeerahPage() {
   const [city, setCity] = useState<SeerahCity>('mecca');
-  const [lang, setLang] = useState<SeerahLang>(loadSavedLang);
+  const { lang, isMs, setLanguage } = useT();
   const readRecords = useLiveQuery(() => db.seerahRead.toArray(), []);
-
-  const handleLangChange = (next: SeerahLang) => {
-    setLang(next);
-    try {
-      localStorage.setItem(SEERAH_LANG_KEY, next);
-    } catch {
-      // Ignore storage errors
-    }
-  };
 
   const entries = useMemo(() => getSeerahEntries(lang), [lang]);
 
@@ -66,8 +47,6 @@ export default function SeerahPage() {
     return map;
   }, [entries, readIds]);
 
-  const isMs = lang === 'ms';
-
   return (
     <div>
       <PageHeader
@@ -80,16 +59,16 @@ export default function SeerahPage() {
         }
       />
 
-      {/* Language switcher (English / Bahasa Melayu) */}
+      {/* Global Language switcher (synced with TopBar & Settings) */}
       <div className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-line bg-surface p-1.5">
         <span className="flex items-center gap-1.5 pl-2.5 text-xs font-bold text-muted">
           <Languages aria-hidden="true" size={16} className="text-accent" />
           {isMs ? 'Bahasa' : 'Language'}
         </span>
-        <div role="group" aria-label="Seerah language" className="flex gap-1">
+        <div role="group" aria-label={isMs ? 'Bahasa aplikasi' : 'App language'} className="flex gap-1">
           <button
             type="button"
-            onClick={() => handleLangChange('en')}
+            onClick={() => setLanguage('en')}
             aria-pressed={lang === 'en'}
             className={[
               'min-h-[40px] rounded-xl px-3 text-xs font-bold transition-colors',
@@ -102,7 +81,7 @@ export default function SeerahPage() {
           </button>
           <button
             type="button"
-            onClick={() => handleLangChange('ms')}
+            onClick={() => setLanguage('ms')}
             aria-pressed={lang === 'ms'}
             className={[
               'min-h-[40px] rounded-xl px-3 text-xs font-bold transition-colors',

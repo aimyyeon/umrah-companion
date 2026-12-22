@@ -1,10 +1,7 @@
 import rawdahSalamData from '../data/rawdahSalam.json';
+import rawdahSalamMs from '../data/rawdahSalamMs.json';
+import type { Language } from '../context/SettingsContext';
 
-/**
- * Fixed Ziarah Maqam steps (UI labels only — no religious wording here).
- * The matching Arabic + translation cards live in `src/data/rawdahSalam.json`
- * and are populated manually from Al-Kafi #462 (Pejabat Mufti WP).
- */
 export interface RawdahSalamSlot {
   id: string;
   title: string;
@@ -29,15 +26,21 @@ export const RAWDAH_SALAM_SLOTS: RawdahSalamSlot[] = [
   },
 ];
 
-/** Shape of one vetted Ziarah Maqam salam card. */
 export interface RawdahSalamItem {
-  /** Must match one of the RAWDAH_SALAM_SLOTS ids. */
   id: string;
   arabic: string;
   transliteration?: string;
   translation: string;
   sourceCitation: string;
 }
+
+interface RawdahSalamMsEntry {
+  title: string;
+  cue: string;
+  translation: string;
+}
+
+const MS_MAP = rawdahSalamMs as Record<string, RawdahSalamMsEntry>;
 
 function isRawdahSalamItem(value: unknown): value is RawdahSalamItem {
   if (!value || typeof value !== 'object') return false;
@@ -54,11 +57,21 @@ function isRawdahSalamItem(value: unknown): value is RawdahSalamItem {
   );
 }
 
-/** Validated, vetted cards from the data file (empty until Phase 5). */
 export const RAWDAH_SALAM_CARDS: RawdahSalamItem[] = (
-  Array.isArray(rawdahSalamData) ? rawdahSalamData : []
+  Array.isArray(rawdahSalamData) ? (rawdahSalamData as unknown[]) : []
 ).filter(isRawdahSalamItem);
 
-export function getRawdahSalamCard(id: string): RawdahSalamItem | undefined {
-  return RAWDAH_SALAM_CARDS.find((card) => card.id === id);
+export function getRawdahSalamSlot(slot: RawdahSalamSlot, lang: Language): RawdahSalamSlot {
+  if (lang !== 'ms') return slot;
+  const ms = MS_MAP[slot.id];
+  if (!ms) return slot;
+  return { id: slot.id, title: ms.title, cue: ms.cue };
+}
+
+export function getRawdahSalamCard(id: string, lang: Language = 'en'): RawdahSalamItem | undefined {
+  const card = RAWDAH_SALAM_CARDS.find((c) => c.id === id);
+  if (!card) return undefined;
+  if (lang !== 'ms') return card;
+  const ms = MS_MAP[id];
+  return ms ? { ...card, translation: ms.translation } : card;
 }

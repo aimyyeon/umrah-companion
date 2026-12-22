@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { LockKeyhole, Pencil, Plus } from 'lucide-react';
 import { db } from '../../db/dexieDb';
+import { localizeDuaForDisplay } from '../../lib/duaConstants';
+import { useT } from '../../lib/i18n';
 import { ArabicText } from '../ArabicText';
 import { DuaEditorSheet } from '../duas/DuaEditorSheet';
 import type { LocationPin, UnifiedDuaItem } from '../../types/umrah';
@@ -10,15 +12,8 @@ export type PinnedDuasVariant = 'all' | 'verified' | 'personal';
 
 export interface PinnedDuasProps {
   title: string;
-  /** LocationPins that surface in this panel. */
   locations: LocationPin[];
-  /** Pin applied automatically to a dua created from this panel. */
   defaultPin: LocationPin;
-  /**
-   * - `all`: every dua pinned to any of `locations` (verified + personal).
-   * - `verified`: seeded verified duas pinned here or general (unpinned).
-   * - `personal`: user-created duas pinned to any of `locations`.
-   */
   variant?: PinnedDuasVariant;
   hint?: string;
   emptyText?: string;
@@ -26,24 +21,10 @@ export interface PinnedDuasProps {
   className?: string;
 }
 
-const DEFAULT_EMPTY: Record<PinnedDuasVariant, string> = {
-  verified:
-    'No verified duas for this moment yet. Vetted Sunnah duas from the official Malaysian sources appear here once content is added \u2014 the app never generates religious wording.',
-  personal:
-    'No personal duas pinned here yet. Tap + Add Dua to write one now \u2014 it is pinned here automatically.',
-  all: 'Nothing pinned here yet. Tap + Add Dua to write a dua for this moment \u2014 it is pinned here automatically. Vetted Sunnah duas appear here too once content is added.',
-};
-
 function isPinnedToAny(dua: UnifiedDuaItem, locations: LocationPin[]): boolean {
   return dua.pinnedLocations.some((loc) => locations.includes(loc));
 }
 
-/**
- * Inline pinned-duas panel used across every ritual screen. Shows the duas
- * pinned to the current moment with a compact `+ Add Dua` action and an edit
- * pencil on each card. New duas are auto-pinned to `defaultPin` and saved to
- * IndexedDB through the shared DuaEditorSheet (autosave + guardrails).
- */
 export function PinnedDuas({
   title,
   locations,
@@ -54,8 +35,24 @@ export function PinnedDuas({
   showAdd = variant !== 'verified',
   className = '',
 }: PinnedDuasProps) {
+  const { t } = useT();
   const allDuas = useLiveQuery(() => db.duas.toArray(), []);
   const [editor, setEditor] = useState<{ initial: UnifiedDuaItem | null } | null>(null);
+
+  const defaultEmpty: Record<PinnedDuasVariant, string> = {
+    verified: t(
+      'No verified duas for this moment yet.',
+      'Tiada doa sahih untuk tahap ini lagi.',
+    ),
+    personal: t(
+      'No personal duas pinned here yet. Tap + Add Dua to write one now — it is pinned here automatically.',
+      'Belum ada doa peribadi dipin di sini. Ketik + Tambah Doa untuk menulisnya sekarang — ia akan dipin secara automatik.',
+    ),
+    all: t(
+      'Nothing pinned here yet. Tap + Add Dua to write a dua for this moment — it is pinned here automatically.',
+      'Tiada doa dipin di sini lagi. Ketik + Tambah Doa untuk menulis doa bagi tahap ini.',
+    ),
+  };
 
   const list = useMemo(() => {
     const all = allDuas ?? [];
@@ -84,7 +81,7 @@ export function PinnedDuas({
   }, [allDuas]);
 
   const isLoading = allDuas === undefined;
-  const addLabel = `Add Dua${title ? ` \u2014 ${title}` : ''}`;
+  const addLabel = `${t('Add Dua', 'Tambah Doa')}${title ? ` — ${title}` : ''}`;
 
   return (
     <section
@@ -104,18 +101,18 @@ export function PinnedDuas({
             className="tap-target inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-accent bg-bg px-3 text-xs font-bold text-fg transition-colors hover:bg-accent hover:text-accent-fg"
           >
             <Plus aria-hidden="true" size={16} />
-            Add Dua
+            {t('Add Dua', 'Tambah Doa')}
           </button>
         )}
       </div>
 
       {isLoading ? (
         <p className="rounded-xl border border-dashed border-line px-3.5 py-4 text-center text-xs text-muted">
-          Loading pinned duas&hellip;
+          {t('Loading pinned duas…', 'Memuatkan doa yang dipin…')}
         </p>
       ) : list.length === 0 ? (
         <p className="rounded-xl border border-dashed border-line px-3.5 py-4 text-center text-xs leading-relaxed text-muted">
-          {emptyText ?? DEFAULT_EMPTY[variant]}
+          {emptyText ?? defaultEmpty[variant]}
         </p>
       ) : (
         <ul className="space-y-2.5">
@@ -145,7 +142,9 @@ function RitualDuaCard({
   dua: UnifiedDuaItem;
   onEdit: (dua: UnifiedDuaItem) => void;
 }) {
-  const title = dua.title.trim() || 'Untitled dua';
+  const { lang, t } = useT();
+  const display = localizeDuaForDisplay(dua, lang);
+  const title = display.title.trim() || t('Untitled dua', 'Doa tanpa tajuk');
   const isSeeded = !dua.isCustom;
 
   return (
@@ -153,25 +152,30 @@ function RitualDuaCard({
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <h4 className="text-sm font-bold leading-snug break-words">{title}</h4>
-          {dua.requesterName && (
-            <p className="mt-0.5 text-xs text-muted">Requested by {dua.requesterName}</p>
+          {display.requesterName && (
+            <p className="mt-0.5 text-xs text-muted">
+              {t('Requested by', 'Kiriman daripada')} {display.requesterName}
+            </p>
           )}
         </div>
         <div className="flex shrink-0 items-center gap-1">
           {isSeeded && (
             <span
-              title="Verified dua — original Arabic is protected"
+              title={t(
+                'Verified dua — original Arabic is protected',
+                'Doa sahih — teks Arab asal dilindungi',
+              )}
               className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent"
             >
               <LockKeyhole aria-hidden="true" size={11} />
-              Verified
+              {t('Verified', 'Sahih')}
             </span>
           )}
           <button
             type="button"
             onClick={() => onEdit(dua)}
-            aria-label={`Edit dua: ${title}`}
-            title="Edit dua"
+            aria-label={`${t('Edit dua', 'Sunting doa')}: ${title}`}
+            title={t('Edit dua', 'Sunting doa')}
             className="tap-target -my-2 -mr-2 flex items-center justify-center rounded-xl text-muted transition-colors hover:text-fg"
           >
             <Pencil aria-hidden="true" size={17} />
@@ -179,37 +183,38 @@ function RitualDuaCard({
         </div>
       </div>
 
-      {dua.arabic && (
+      {display.arabic && (
         <ArabicText as="p" className="mt-1.5">
-          {dua.arabic}
+          {display.arabic}
         </ArabicText>
       )}
 
-      {dua.transliteration && (
+      {display.transliteration && (
         <p className="mt-1 text-[13px] italic leading-relaxed text-muted">
-          {dua.transliteration}
+          {display.transliteration}
         </p>
       )}
 
-      {dua.translation && (
-        <p className="mt-1.5 text-sm leading-relaxed text-fg/90">{dua.translation}</p>
+      {display.translation && (
+        <p className="mt-1.5 text-sm leading-relaxed text-fg/90">{display.translation}</p>
       )}
 
-      {dua.body && (
+      {display.body && (
         <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-fg/90">
-          {dua.body}
+          {display.body}
         </p>
       )}
 
-      {dua.personalNotes && (
+      {display.personalNotes && (
         <p className="mt-2 rounded-lg bg-surface-2 px-2.5 py-1.5 text-xs leading-relaxed text-muted">
-          <span className="font-semibold text-fg">Note:</span> {dua.personalNotes}
+          <span className="font-semibold text-fg">{t('Note:', 'Nota:')}</span>{' '}
+          {display.personalNotes}
         </p>
       )}
 
-      {isSeeded && dua.sourceCitation && (
+      {isSeeded && display.sourceCitation && (
         <p className="mt-2 text-[11px] leading-relaxed text-muted">
-          Source: {dua.sourceCitation}
+          {t('Source:', 'Sumber:')} {display.sourceCitation}
         </p>
       )}
     </article>

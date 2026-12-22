@@ -1,3 +1,5 @@
+import verifiedDuasMs from '../data/verifiedDuasMs.json';
+import type { Language } from '../context/SettingsContext';
 import type { LocationPin, UnifiedDuaItem } from '../types/umrah';
 
 export type DuaCategory = UnifiedDuaItem['category'];
@@ -30,6 +32,19 @@ export const CATEGORY_LABELS: Record<DuaCategory, string> = {
   ummah: 'Ummah',
 };
 
+export const CATEGORY_LABELS_MS: Record<DuaCategory, string> = {
+  verified_sunnah: 'Sunnah Sahih',
+  self_akhirah: 'Diri \u00b7 Akhirat',
+  self_dunia: 'Diri \u00b7 Dunia',
+  family: 'Ibu Bapa & Keluarga',
+  others_requests: 'Kiriman Doa',
+  ummah: 'Ummah',
+};
+
+export function getCategoryLabel(category: DuaCategory, lang: Language = 'en'): string {
+  return lang === 'ms' ? CATEGORY_LABELS_MS[category] : CATEGORY_LABELS[category];
+}
+
 /** Every LocationPin in ritual order (matches PRD Section 5). */
 export const ALL_LOCATIONS: LocationPin[] = [
   'miqat',
@@ -57,6 +72,48 @@ export const LOCATION_LABELS: Record<LocationPin, string> = {
   taif: 'Taif',
 };
 
+export const LOCATION_LABELS_MS: Record<LocationPin, string> = {
+  miqat: 'Miqat',
+  first_sight_kaaba: 'Melihat Kaabah Kali Pertama',
+  tawaf: 'Tawaf',
+  multazam: 'Multazam',
+  zamzam: 'Zamzam',
+  safa_marwa: "Sa'ie (Safa \u2194 Marwa)",
+  end_of_marwa: 'Hujung Marwa',
+  tawaf_wada: "Tawaf Wada'",
+  rawdah: 'Raudhah',
+  taif: 'Taif',
+};
+
+export function getLocationLabel(location: LocationPin, lang: Language = 'en'): string {
+  return lang === 'ms' ? LOCATION_LABELS_MS[location] : LOCATION_LABELS[location];
+}
+
+interface DuaMsOverlay {
+  title?: string;
+  translation?: string;
+  body?: string;
+}
+
+const VERIFIED_DUAS_MS_MAP = verifiedDuasMs as Record<string, DuaMsOverlay>;
+
+/**
+ * Returns display-localized title/translation/body for seeded verified duas
+ * when Bahasa Melayu is active. Arabic & transliteration are never touched,
+ * and user-created custom duas always show the exact text the user typed.
+ */
+export function localizeDuaForDisplay(dua: UnifiedDuaItem, lang: Language): UnifiedDuaItem {
+  if (lang !== 'ms' || dua.isCustom) return dua;
+  const overlay = VERIFIED_DUAS_MS_MAP[dua.id];
+  if (!overlay) return dua;
+  return {
+    ...dua,
+    title: overlay.title ?? dua.title,
+    translation: overlay.translation ?? dua.translation,
+    body: overlay.body ?? dua.body,
+  };
+}
+
 export function isDuaCategory(value: unknown): value is DuaCategory {
   return typeof value === 'string' && (ALL_CATEGORIES as string[]).includes(value);
 }
@@ -83,21 +140,27 @@ export function hasDuaContent(item: UnifiedDuaItem): boolean {
   return fields.some((f) => typeof f === 'string' && f.trim().length > 0);
 }
 
-/** Case-insensitive search across every text field of a dua. */
+/** Case-insensitive search across every text field of a dua (EN & BM). */
 export function matchesDuaQuery(item: UnifiedDuaItem, query: string): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
+  const ms = !item.isCustom ? VERIFIED_DUAS_MS_MAP[item.id] : undefined;
   const haystack = [
     item.title,
+    ms?.title,
     item.arabic,
     item.transliteration,
     item.translation,
+    ms?.translation,
     item.body,
+    ms?.body,
     item.personalNotes,
     item.requesterName,
     item.sourceCitation,
     ...item.pinnedLocations.map((p) => LOCATION_LABELS[p]),
+    ...item.pinnedLocations.map((p) => LOCATION_LABELS_MS[p]),
     CATEGORY_LABELS[item.category],
+    CATEGORY_LABELS_MS[item.category],
   ]
     .filter(Boolean)
     .join(' ')

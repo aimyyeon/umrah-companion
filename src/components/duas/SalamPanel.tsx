@@ -7,26 +7,28 @@ import {
   deleteSalamRequest,
   setSalamConveyed,
 } from '../../db/duaRepository';
+import { useT } from '../../lib/i18n';
 
 export interface SalamPanelProps {
   title?: string;
   subtitle?: string;
 }
 
-/**
- * Editable Salam Entrustment list. Each entry is someone who asked you to
- * convey their salam to Rasulullah SAW. Shared by the Dua Vault (Salam tab)
- * and the Rawdah screen — both read the same `salamRequests` table.
- */
-export function SalamPanel({
-  title = 'Salam entrustments',
-  subtitle = 'Family and friends who asked you to convey their salam at the Rawdah. Tick each one off as you convey it.',
-}: SalamPanelProps = {}) {
+export function SalamPanel({ title, subtitle }: SalamPanelProps = {}) {
+  const { t } = useT();
   const requests = useLiveQuery(() => db.salamRequests.orderBy('createdAt').toArray(), []);
   const [name, setName] = useState('');
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+
+  const heading = title ?? t('Salam entrustments', 'Kiriman salam');
+  const desc =
+    subtitle ??
+    t(
+      'Family and friends who asked you to convey their salam at the Rawdah. Tick each one off as you convey it.',
+      'Keluarga dan rakan yang mengirim salam kepada Rasulullah SAW di Raudhah. Tandakan setiap satu selepas disampaikan.',
+    );
 
   const list = requests ?? [];
   const conveyed = list.filter((r) => r.isConveyed).length;
@@ -43,7 +45,7 @@ export function SalamPanel({
       setNote('');
     } catch (err) {
       console.error('[salam] add failed:', err);
-      setError('Could not save. Storage may be full.');
+      setError(t('Could not save. Storage may be full.', 'Gagal disimpan. Storan mungkin penuh.'));
     } finally {
       setSaving(false);
     }
@@ -57,36 +59,39 @@ export function SalamPanel({
             <UserRound aria-hidden="true" size={20} />
           </span>
           <div className="min-w-0">
-            <h2 className="text-base font-bold">{title}</h2>
-            <p className="mt-0.5 text-sm leading-relaxed text-muted">{subtitle}</p>
+            <h2 className="text-base font-bold">{heading}</h2>
+            <p className="mt-0.5 text-sm leading-relaxed text-muted">{desc}</p>
           </div>
         </div>
 
         <form onSubmit={(e) => void handleAdd(e)} className="space-y-2.5">
           <div>
             <label htmlFor="salam-name" className="sr-only">
-              Name
+              {t('Name', 'Nama')}
             </label>
             <input
               id="salam-name"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Name (e.g. Mak Teh)"
+              placeholder={t('Name (e.g. Mak Teh)', 'Nama (cth. Mak Teh)')}
               autoComplete="off"
               className="w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-base text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none"
             />
           </div>
           <div>
             <label htmlFor="salam-note" className="sr-only">
-              Note
+              {t('Note', 'Nota')}
             </label>
             <input
               id="salam-note"
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Note (optional, e.g. minta doakan zuriat)"
+              placeholder={t(
+                'Note (optional, e.g. pray for good health)',
+                'Nota (pilihan, cth. minta doakan zuriat)',
+              )}
               autoComplete="off"
               className="w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-base text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none"
             />
@@ -97,7 +102,7 @@ export function SalamPanel({
             className="tap-target flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-bold text-accent-fg transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Plus aria-hidden="true" size={18} />
-            Add to list
+            {t('Add to list', 'Tambah ke senarai')}
           </button>
           {error && (
             <p role="alert" className="text-sm text-danger">
@@ -109,13 +114,18 @@ export function SalamPanel({
 
       {list.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line px-4 py-6 text-center text-sm leading-relaxed text-muted">
-          Nobody on the list yet. Add the names as they come in, even while offline &mdash; they
-          will be ready here and on the Rawdah screen.
+          {t(
+            'Nobody on the list yet. Add names as they come in, even offline — they will be ready here and on the Rawdah screen.',
+            'Tiada nama dalam senarai lagi. Tambah nama yang mengirim salam walaupun luar talian — ia disegerakkan di sini dan di skrin Raudhah.',
+          )}
         </div>
       ) : (
         <div className="space-y-2">
-          <p aria-live="polite" className="px-1 text-xs font-semibold uppercase tracking-wider text-muted">
-            {conveyed} of {list.length} conveyed
+          <p
+            aria-live="polite"
+            className="px-1 text-xs font-semibold uppercase tracking-wider text-muted"
+          >
+            {t(`${conveyed} of ${list.length} conveyed`, `${conveyed} daripada ${list.length} disampaikan`)}
           </p>
           <ul className="space-y-2">
             {list.map((req) => (
@@ -130,7 +140,11 @@ export function SalamPanel({
                   type="button"
                   role="checkbox"
                   aria-checked={req.isConveyed}
-                  aria-label={`${req.isConveyed ? 'Mark as not conveyed' : 'Mark as conveyed'}: ${req.senderName}`}
+                  aria-label={`${
+                    req.isConveyed
+                      ? t('Mark as not conveyed', 'Tanda belum disampaikan')
+                      : t('Mark as conveyed', 'Tanda sudah disampaikan')
+                  }: ${req.senderName}`}
                   onClick={() => void setSalamConveyed(req.id, !req.isConveyed)}
                   className={[
                     'tap-target flex shrink-0 items-center justify-center rounded-full border-2 transition-colors',
@@ -159,7 +173,7 @@ export function SalamPanel({
                 <button
                   type="button"
                   onClick={() => void deleteSalamRequest(req.id)}
-                  aria-label={`Delete salam request from ${req.senderName}`}
+                  aria-label={`${t('Delete salam request from', 'Padam kiriman salam daripada')} ${req.senderName}`}
                   className="tap-target -mr-1.5 flex shrink-0 items-center justify-center rounded-xl text-muted transition-colors hover:text-danger"
                 >
                   <Trash2 aria-hidden="true" size={18} />
@@ -171,7 +185,10 @@ export function SalamPanel({
       )}
 
       <p className="rounded-2xl border border-dashed border-line px-4 py-3 text-xs leading-relaxed text-muted">
-        Stored only on this device and shared between My Duas and the Rawdah screen.
+        {t(
+          'Stored only on this device and shared between My Duas and the Rawdah screen.',
+          'Disimpan hanya pada peranti ini dan dikongsi antara Doa Saya dan skrin Raudhah.',
+        )}
       </p>
     </div>
   );

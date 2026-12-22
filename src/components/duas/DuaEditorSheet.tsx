@@ -3,21 +3,18 @@ import { Info, LockKeyhole, LockKeyholeOpen, RotateCcw, Trash2 } from 'lucide-re
 import { Sheet } from '../Sheet';
 import { ArabicText } from '../ArabicText';
 import {
-  CATEGORY_LABELS,
-  LOCATION_LABELS,
   ALL_LOCATIONS,
   PERSONAL_CATEGORIES,
+  getCategoryLabel,
+  getLocationLabel,
   hasDuaContent,
   isPersonalCategory,
 } from '../../lib/duaConstants';
+import { useT } from '../../lib/i18n';
 import { uid } from '../../lib/id';
 import { deleteDua, restoreOriginalArabic, saveDua } from '../../db/duaRepository';
 import type { DuaCategory } from '../../lib/duaConstants';
 import type { LocationPin, UnifiedDuaItem } from '../../types/umrah';
-
-/* ------------------------------------------------------------------ */
-/* Helpers                                                             */
-/* ------------------------------------------------------------------ */
 
 function createNewDua(sortOrder: number, pinnedLocations: LocationPin[] = []): UnifiedDuaItem {
   const now = Date.now();
@@ -60,10 +57,6 @@ function Field({
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Editor body (mounted fresh each time the sheet opens)               */
-/* ------------------------------------------------------------------ */
-
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
 function DuaEditorBody({
@@ -77,6 +70,7 @@ function DuaEditorBody({
   defaultPinnedLocations?: LocationPin[];
   onClose: () => void;
 }) {
+  const { lang, t } = useT();
   const [draft, setDraft] = useState<UnifiedDuaItem>(
     () => initial ?? createNewDua(sortOrder, defaultPinnedLocations),
   );
@@ -102,9 +96,6 @@ function DuaEditorBody({
     }
   }, []);
 
-  // Flush the latest draft when the sheet closes or unmounts, no matter how
-  // it was closed (Done button, X, overlay, Escape). This guarantees a phone
-  // locked mid-edit never loses text.
   useEffect(() => {
     mountedRef.current = true;
     return () => {
@@ -122,19 +113,22 @@ function DuaEditorBody({
     };
   }, []);
 
-  const patch = useCallback((changes: Partial<UnifiedDuaItem>) => {
-    dirtyRef.current = true;
-    setDraft((prev) => {
-      const next: UnifiedDuaItem = { ...prev, ...changes, updatedAt: Date.now() };
-      draftRef.current = next;
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-      timerRef.current = window.setTimeout(() => {
-        timerRef.current = null;
-        void persistNow(next);
-      }, 400);
-      return next;
-    });
-  }, [persistNow]);
+  const patch = useCallback(
+    (changes: Partial<UnifiedDuaItem>) => {
+      dirtyRef.current = true;
+      setDraft((prev) => {
+        const next: UnifiedDuaItem = { ...prev, ...changes, updatedAt: Date.now() };
+        draftRef.current = next;
+        if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+        timerRef.current = window.setTimeout(() => {
+          timerRef.current = null;
+          void persistNow(next);
+        }, 400);
+        return next;
+      });
+    },
+    [persistNow],
+  );
 
   const toggleLocation = (loc: LocationPin) => {
     const has = draftRef.current.pinnedLocations.includes(loc);
@@ -147,7 +141,9 @@ function DuaEditorBody({
 
   const isSeeded = !draft.isCustom;
   const hasOriginal =
-    isSeeded && typeof draft.originalArabicBackup === 'string' && draft.originalArabicBackup.length > 0;
+    isSeeded &&
+    typeof draft.originalArabicBackup === 'string' &&
+    draft.originalArabicBackup.length > 0;
   const arabicLocked = hasOriginal && !unlocked;
   const arabicChanged = hasOriginal && draft.arabic !== draft.originalArabicBackup;
 
@@ -155,9 +151,7 @@ function DuaEditorBody({
     ? PERSONAL_CATEGORIES
     : [draft.category, ...PERSONAL_CATEGORIES.filter((c) => c !== draft.category)];
 
-  const handleUnlock = () => {
-    setUnlocked(true);
-  };
+  const handleUnlock = () => setUnlocked(true);
 
   const handleRestore = async () => {
     if (timerRef.current !== null) {
@@ -167,7 +161,6 @@ function DuaEditorBody({
     const restored = await restoreOriginalArabic(draftRef.current.id);
     if (restored !== null) {
       dirtyRef.current = false;
-      // Keep the in-memory draft in sync with the restored value.
       draftRef.current = { ...draftRef.current, arabic: restored, updatedAt: Date.now() };
       setDraft((prev) => ({ ...prev, arabic: restored, updatedAt: Date.now() }));
       setUnlocked(false);
@@ -194,42 +187,40 @@ function DuaEditorBody({
     }
   };
 
-  const handleDone = () => {
-    // The unmount cleanup flushes the latest draft immediately.
-    onClose();
-  };
-
   const statusText =
     status === 'saving'
-      ? 'Saving\u2026'
+      ? t('Saving…', 'Menyimpan…')
       : status === 'saved'
-        ? 'Saved on this device'
+        ? t('Saved on this device', 'Disimpan di peranti ini')
         : status === 'error'
-          ? 'Could not save. Storage may be full.'
+          ? t('Could not save. Storage may be full.', 'Gagal disimpan. Storan mungkin penuh.')
           : existingRef.current
-            ? 'Changes save automatically as you type'
-            : 'Start typing \u2014 your draft is saved automatically';
+            ? t('Changes save automatically as you type', 'Perubahan disimpan secara automatik semasa menaip')
+            : t('Start typing — your draft is saved automatically', 'Mula menaip — draf anda disimpan secara automatik');
 
   return (
     <div className="space-y-5">
-      <Field label="Title" htmlFor="dua-title">
+      <Field label={t('Title', 'Tajuk')} htmlFor="dua-title">
         <input
           id="dua-title"
           type="text"
           value={draft.title}
           onChange={(e) => patch({ title: e.target.value })}
-          placeholder="e.g. Doa untuk kedua ibu bapa"
+          placeholder={t('e.g. Dua for my parents', 'cth. Doa untuk kedua ibu bapa')}
           autoComplete="off"
           className={inputClass}
         />
       </Field>
 
       <Field
-        label="Category"
+        label={t('Category', 'Kategori')}
         htmlFor="dua-category"
         hint={
           isSeeded
-            ? 'Verified Sunnah duas keep their source category.'
+            ? t(
+                'Verified Sunnah duas keep their source category.',
+                'Doa Sunnah sahih mengekalkan kategori asalnya.',
+              )
             : undefined
         }
       >
@@ -242,20 +233,24 @@ function DuaEditorBody({
         >
           {categoryOptions.map((c) => (
             <option key={c} value={c}>
-              {CATEGORY_LABELS[c]}
+              {getCategoryLabel(c, lang)}
             </option>
           ))}
         </select>
       </Field>
 
       {(draft.category === 'others_requests' || (draft.requesterName ?? '') !== '') && (
-        <Field label="Requester name" htmlFor="dua-requester" hint="Who asked you to make this dua.">
+        <Field
+          label={t('Requester name', 'Nama pengirim doa')}
+          htmlFor="dua-requester"
+          hint={t('Who asked you to make this dua.', 'Siapa yang memohon doa ini.')}
+        >
           <input
             id="dua-requester"
             type="text"
             value={draft.requesterName ?? ''}
             onChange={(e) => patch({ requesterName: e.target.value || undefined })}
-            placeholder="e.g. Mak Teh"
+            placeholder={t('e.g. Mak Teh', 'cth. Mak Teh')}
             autoComplete="off"
             className={inputClass}
           />
@@ -266,7 +261,8 @@ function DuaEditorBody({
       <div>
         <div className="mb-1.5 flex items-center justify-between gap-2">
           <label htmlFor="dua-arabic" className="text-sm font-semibold">
-            Arabic text <span className="font-normal text-muted">(optional)</span>
+            {t('Arabic text', 'Teks Arab')}{' '}
+            <span className="font-normal text-muted">{t('(optional)', '(pilihan)')}</span>
           </label>
           {hasOriginal && (
             <button
@@ -280,7 +276,7 @@ function DuaEditorBody({
               }
             >
               <LockKeyholeOpen aria-hidden="true" size={14} />
-              Unlock to edit
+              {t('Unlock to edit', 'Buka kunci untuk sunting')}
             </button>
           )}
         </div>
@@ -292,7 +288,10 @@ function DuaEditorBody({
             </ArabicText>
             <p className="mt-2 flex items-center gap-1.5 border-t border-line pt-2 text-xs text-muted">
               <LockKeyhole aria-hidden="true" size={13} className="shrink-0 text-accent" />
-              Original verified Arabic is locked. Unlock only if you need to correct it.
+              {t(
+                'Original verified Arabic is locked. Unlock only if you need to correct it.',
+                'Teks Arab asal dikunci. Buka kunci hanya jika perlu membuat pembetulan.',
+              )}
             </p>
           </div>
         ) : (
@@ -316,7 +315,10 @@ function DuaEditorBody({
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-accent/40 bg-accent-soft px-3 py-2">
             <p className="flex min-w-0 flex-1 items-center gap-1.5 text-xs leading-relaxed text-fg">
               <Info aria-hidden="true" size={14} className="shrink-0 text-accent" />
-              You are editing verified Arabic. The original is kept safe.
+              {t(
+                'You are editing verified Arabic. The original is kept safe.',
+                'Anda sedang menyunting teks Arab asal. Salinan asal disimpan selamat.',
+              )}
             </p>
             {arabicChanged && (
               <button
@@ -325,7 +327,7 @@ function DuaEditorBody({
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-accent bg-bg px-3 text-xs font-bold text-fg transition-colors hover:bg-accent hover:text-accent-fg"
               >
                 <RotateCcw aria-hidden="true" size={14} />
-                Restore original text
+                {t('Restore original text', 'Pulihkan teks asal')}
               </button>
             )}
           </div>
@@ -334,7 +336,10 @@ function DuaEditorBody({
         {hasOriginal && arabicLocked && arabicChanged && (
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-bg px-3 py-2">
             <p className="min-w-0 flex-1 text-xs leading-relaxed text-muted">
-              This text differs from the vetted original saved with this dua.
+              {t(
+                'This text differs from the vetted original saved with this dua.',
+                'Teks ini berbeza daripada teks asal sahih yang disimpan.',
+              )}
             </p>
             <button
               type="button"
@@ -342,61 +347,73 @@ function DuaEditorBody({
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-accent bg-bg px-3 text-xs font-bold text-fg transition-colors hover:bg-accent hover:text-accent-fg"
             >
               <RotateCcw aria-hidden="true" size={14} />
-              Restore original text
+              {t('Restore original text', 'Pulihkan teks asal')}
             </button>
           </div>
         )}
       </div>
 
-      <Field label="Transliteration" htmlFor="dua-translit">
+      <Field label={t('Transliteration', 'Sebutan Rumi')} htmlFor="dua-translit">
         <textarea
           id="dua-translit"
           rows={2}
           value={draft.transliteration ?? ''}
           onChange={(e) => patch({ transliteration: e.target.value || undefined })}
-          placeholder="Optional romanised reading"
+          placeholder={t('Optional romanised reading', 'Bacaan rumi (pilihan)')}
           className={`${inputClass} resize-y`}
         />
       </Field>
 
-      <Field label="Translation" htmlFor="dua-translation">
+      <Field label={t('Translation', 'Maksud / Terjemahan')} htmlFor="dua-translation">
         <textarea
           id="dua-translation"
           rows={3}
           value={draft.translation ?? ''}
           onChange={(e) => patch({ translation: e.target.value || undefined })}
-          placeholder="Meaning in Malay or English"
+          placeholder={t('Meaning in Malay or English', 'Maksud dalam Bahasa Melayu atau Inggeris')}
           className={`${inputClass} resize-y`}
         />
       </Field>
 
-      <Field label="Dua text / body" htmlFor="dua-body" hint="Your own words, or notes from the Mutawif's tazkirah.">
+      <Field
+        label={t('Dua text / body', 'Teks doa / hajat')}
+        htmlFor="dua-body"
+        hint={t(
+          "Your own words, or notes from the Mutawif's tazkirah.",
+          'Kata-kata doa anda sendiri atau nota tazkirah Mutawif.',
+        )}
+      >
         <textarea
           id="dua-body"
           rows={4}
           value={draft.body ?? ''}
           onChange={(e) => patch({ body: e.target.value || undefined })}
-          placeholder={'Write your dua here\u2026'}
+          placeholder={t('Write your dua here…', 'Tulis doa anda di sini…')}
           className={`${inputClass} resize-y`}
         />
       </Field>
 
-      <Field label="Personal notes" htmlFor="dua-notes">
+      <Field label={t('Personal notes', 'Nota peribadi')} htmlFor="dua-notes">
         <textarea
           id="dua-notes"
           rows={2}
           value={draft.personalNotes ?? ''}
           onChange={(e) => patch({ personalNotes: e.target.value || undefined })}
-          placeholder="Reminders for when you are there"
+          placeholder={t('Reminders for when you are there', 'Peringatan ketika berada di sana')}
           className={`${inputClass} resize-y`}
         />
       </Field>
 
       {/* Location pinning */}
       <fieldset>
-        <legend className="mb-1 text-sm font-semibold">Pin to ritual moments</legend>
+        <legend className="mb-1 text-sm font-semibold">
+          {t('Pin to ritual moments', 'Pin pada lokasi ibadah')}
+        </legend>
         <p className="mb-2.5 text-xs leading-relaxed text-muted">
-          Pinned duas surface automatically inside the ritual guide at these moments.
+          {t(
+            'Pinned duas surface automatically inside the ritual guide at these moments.',
+            'Doa yang dipin akan muncul secara automatik di panduan ibadah pada tempat ini.',
+          )}
         </p>
         <div className="flex flex-wrap gap-2">
           {ALL_LOCATIONS.map((loc) => {
@@ -414,7 +431,7 @@ function DuaEditorBody({
                     : 'border-line bg-bg text-muted hover:text-fg',
                 ].join(' ')}
               >
-                {LOCATION_LABELS[loc]}
+                {getLocationLabel(loc, lang)}
               </button>
             );
           })}
@@ -423,7 +440,8 @@ function DuaEditorBody({
 
       {isSeeded && draft.sourceCitation && (
         <p className="rounded-xl border border-line bg-bg px-3.5 py-2.5 text-xs leading-relaxed text-muted">
-          <span className="font-semibold text-fg">Source:</span> {draft.sourceCitation}
+          <span className="font-semibold text-fg">{t('Source:', 'Sumber:')}</span>{' '}
+          {draft.sourceCitation}
         </p>
       )}
 
@@ -452,17 +470,17 @@ function DuaEditorBody({
               ].join(' ')}
             >
               <Trash2 aria-hidden="true" size={17} />
-              {confirmDelete ? 'Tap again to delete' : 'Delete'}
+              {confirmDelete ? t('Tap again to delete', 'Ketik lagi untuk padam') : t('Delete', 'Padam')}
             </button>
           ) : (
             <span />
           )}
           <button
             type="button"
-            onClick={handleDone}
+            onClick={onClose}
             className="tap-target ml-auto inline-flex items-center justify-center rounded-xl bg-accent px-6 text-sm font-bold text-accent-fg transition-opacity hover:opacity-90"
           >
-            Done
+            {t('Done', 'Selesai')}
           </button>
         </div>
       </div>
@@ -470,20 +488,10 @@ function DuaEditorBody({
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Sheet wrapper                                                       */
-/* ------------------------------------------------------------------ */
-
 export interface DuaEditorSheetProps {
   open: boolean;
-  /** Snapshot of the dua being edited, or null to create a new one. */
   initial: UnifiedDuaItem | null;
-  /** sortOrder to assign if a new dua is created. */
   sortOrder: number;
-  /**
-   * Location pins pre-selected on a newly created dua. Ritual screens pass the
-   * moment the user is standing in so the dua surfaces there automatically.
-   */
   defaultPinnedLocations?: LocationPin[];
   onClose: () => void;
 }
@@ -495,15 +503,23 @@ export function DuaEditorSheet({
   defaultPinnedLocations,
   onClose,
 }: DuaEditorSheetProps) {
+  const { t } = useT();
+
   return (
     <Sheet
       open={open}
       onClose={onClose}
-      title={initial ? 'Edit dua' : 'New dua'}
+      title={initial ? t('Edit dua', 'Sunting doa') : t('New dua', 'Doa baharu')}
       subtitle={
         initial && !initial.isCustom
-          ? 'Verified dua \u2014 you can edit the translation, notes and pins. Arabic is protected.'
-          : 'Auto-saved to this device on every keystroke.'
+          ? t(
+              'Verified dua — you can edit the translation, notes and pins. Arabic is protected.',
+              'Doa sahih — anda boleh menyunting terjemahan, nota dan pin. Teks Arab dilindungi.',
+            )
+          : t(
+              'Auto-saved to this device on every keystroke.',
+              'Disimpan secara automatik di peranti ini setiap kali menaip.',
+            )
       }
     >
       {open && (

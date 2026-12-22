@@ -1,17 +1,19 @@
 import { NavLink } from 'react-router-dom';
 import { Footprints, Heart, Landmark, ScrollText, type LucideIcon } from 'lucide-react';
+import { useT } from '../lib/i18n';
 
 interface NavItem {
   to: string;
-  label: string;
+  labelEn: string;
+  labelMs: string;
   icon: LucideIcon;
 }
 
 const ITEMS: NavItem[] = [
-  { to: '/ritual', label: 'Ritual', icon: Footprints },
-  { to: '/duas', label: 'My Duas', icon: Heart },
-  { to: '/rules', label: 'Rules', icon: ScrollText },
-  { to: '/history', label: 'Seerah', icon: Landmark },
+  { to: '/ritual', labelEn: 'Ritual', labelMs: 'Ibadah', icon: Footprints },
+  { to: '/duas', labelEn: 'My Duas', labelMs: 'Doa Saya', icon: Heart },
+  { to: '/rules', labelEn: 'Rules', labelMs: 'Hukum', icon: ScrollText },
+  { to: '/history', labelEn: 'Seerah', labelMs: 'Sirah', icon: Landmark },
 ];
 
 /**
@@ -19,13 +21,15 @@ const ITEMS: NavItem[] = [
  * within thumb reach for one-handed use inside the mosque.
  */
 export function BottomNav() {
+  const { isMs, t } = useT();
+
   return (
     <nav
-      aria-label="Primary"
+      aria-label={t('Primary', 'Navigasi utama')}
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/95 backdrop-blur supports-[backdrop-filter]:bg-bg/85"
     >
       <ul className="safe-bottom mx-auto grid max-w-lg grid-cols-4">
-        {ITEMS.map(({ to, label, icon: Icon }) => (
+        {ITEMS.map(({ to, labelEn, labelMs, icon: Icon }) => (
           <li key={to}>
             <NavLink
               to={to}
@@ -46,7 +50,7 @@ export function BottomNav() {
                     ].join(' ')}
                   />
                   <Icon aria-hidden="true" size={22} strokeWidth={isActive ? 2.4 : 1.9} />
-                  <span>{label}</span>
+                  <span>{isMs ? labelMs : labelEn}</span>
                 </>
               )}
             </NavLink>

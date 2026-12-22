@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import {
   Check,
   Download,
+  Languages,
   Minus,
   Moon,
   Plus,
@@ -17,9 +18,11 @@ import {
   TEXT_SCALE_MAX,
   TEXT_SCALE_MIN,
   useSettings,
+  type Language,
   type Profile,
   type Theme,
 } from '../context/SettingsContext';
+import { useT } from '../lib/i18n';
 import { isStandalone, useInstallPrompt, useOnlineStatus } from '../lib/pwa';
 import { ArabicText } from './ArabicText';
 import { Sheet } from './Sheet';
@@ -81,6 +84,8 @@ function FontStepper({
   canIncrease,
   onDecrease,
   onIncrease,
+  decreaseAria,
+  increaseAria,
 }: {
   label: string;
   hint?: string;
@@ -89,6 +94,8 @@ function FontStepper({
   canIncrease: boolean;
   onDecrease: () => void;
   onIncrease: () => void;
+  decreaseAria: string;
+  increaseAria: string;
 }) {
   return (
     <div className="flex items-center justify-between gap-3">
@@ -101,7 +108,7 @@ function FontStepper({
           type="button"
           onClick={onDecrease}
           disabled={!canDecrease}
-          aria-label={`Decrease ${label}`}
+          aria-label={decreaseAria}
           className="tap-target flex items-center justify-center rounded-xl border border-line bg-bg text-fg transition-colors hover:border-accent disabled:cursor-not-allowed disabled:opacity-35"
         >
           <Minus aria-hidden="true" size={18} />
@@ -116,7 +123,7 @@ function FontStepper({
           type="button"
           onClick={onIncrease}
           disabled={!canIncrease}
-          aria-label={`Increase ${label}`}
+          aria-label={increaseAria}
           className="tap-target flex items-center justify-center rounded-xl border border-line bg-bg text-fg transition-colors hover:border-accent disabled:cursor-not-allowed disabled:opacity-35"
         >
           <Plus aria-hidden="true" size={18} />
@@ -127,18 +134,37 @@ function FontStepper({
 }
 
 export function SettingsSheet({ open, onClose }: SettingsSheetProps) {
-  const { settings, setTheme, setProfile, adjustArabicScale, adjustTextScale, resetTypography } =
-    useSettings();
+  const {
+    settings,
+    setTheme,
+    setProfile,
+    setLanguage,
+    adjustArabicScale,
+    adjustTextScale,
+    resetTypography,
+  } = useSettings();
+  const { t } = useT();
   const { canInstall, promptInstall } = useInstallPrompt();
   const online = useOnlineStatus();
   const [installMessage, setInstallMessage] = useState<string | null>(null);
 
   const handleInstall = async () => {
     const outcome = await promptInstall();
-    if (outcome === 'accepted') setInstallMessage('Installing\u2026');
+    if (outcome === 'accepted') setInstallMessage(t('Installing…', 'Sedang memasang…'));
     else if (outcome === 'dismissed')
-      setInstallMessage('Install dismissed. You can try again from your browser menu.');
-    else setInstallMessage('Install prompt is not available right now.');
+      setInstallMessage(
+        t(
+          'Install dismissed. You can try again from your browser menu.',
+          'Pemasangan dibatalkan. Anda boleh cuba lagi dari menu pelayar.',
+        ),
+      );
+    else
+      setInstallMessage(
+        t(
+          'Install prompt is not available right now.',
+          'Gesaan pemasangan tidak tersedia buat masa ini.',
+        ),
+      );
   };
 
   const standalone = isStandalone();
@@ -146,29 +172,66 @@ export function SettingsSheet({ open, onClose }: SettingsSheetProps) {
   const textPct = Math.round(settings.textScale * 100);
 
   return (
-    <Sheet open={open} onClose={onClose} title="Settings">
+    <Sheet open={open} onClose={onClose} title={t('Settings', 'Tetapan')}>
       <div className="space-y-7">
+        {/* Language */}
+        <section className="space-y-3">
+          <div>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-muted">
+              {t('App language', 'Bahasa aplikasi')}
+            </h3>
+            <p className="mt-0.5 text-xs text-muted">
+              {t(
+                'Translates menus, guides, rules & Seerah. Arabic duas and zikr stay untouched.',
+                'Menterjemah menu, panduan, hukum & Sirah. Teks Arab doa dan zikir kekal asli.',
+              )}
+            </p>
+          </div>
+          <Segmented<Language>
+            label={t('App language', 'Bahasa aplikasi')}
+            value={settings.language}
+            onChange={setLanguage}
+            options={[
+              {
+                value: 'en',
+                label: 'English',
+                icon: <Languages aria-hidden="true" size={17} />,
+              },
+              {
+                value: 'ms',
+                label: 'Bahasa Melayu',
+                icon: <Languages aria-hidden="true" size={17} />,
+              },
+            ]}
+          />
+        </section>
+
         {/* Appearance */}
         <section className="space-y-3">
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-muted">Display mode</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-muted">
+              {t('Display mode', 'Mod paparan')}
+            </h3>
             <p className="mt-0.5 text-xs text-muted">
-              Sunlight for marble glare, OLED Night for true-black battery saving.
+              {t(
+                'Sunlight for marble glare, OLED Night for true-black battery saving.',
+                'Siang (Sunlight) untuk silau marmar, Malam OLED untuk jimat bateri hitam pekat.',
+              )}
             </p>
           </div>
           <Segmented<Theme>
-            label="Display mode"
+            label={t('Display mode', 'Mod paparan')}
             value={settings.theme}
             onChange={setTheme}
             options={[
               {
                 value: 'sunlight',
-                label: 'Sunlight',
+                label: t('Sunlight', 'Siang'),
                 icon: <Sun aria-hidden="true" size={17} />,
               },
               {
                 value: 'night',
-                label: 'OLED Night',
+                label: t('OLED Night', 'Malam OLED'),
                 icon: <Moon aria-hidden="true" size={17} />,
               },
             ]}
@@ -178,25 +241,29 @@ export function SettingsSheet({ open, onClose }: SettingsSheetProps) {
         {/* Ritual profile */}
         <section className="space-y-3">
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-muted">Ritual profile</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-muted">
+              {t('Ritual profile', 'Profil ibadah')}
+            </h3>
             <p className="mt-0.5 text-xs text-muted">
-              Tailors the ritual guide to you. Men-only cues (Raml, Idtiba&rsquo;) stay hidden unless
-              you choose Male.
+              {t(
+                "Tailors the ritual guide to you. Men-only cues (Raml, Idtiba') stay hidden unless you choose Male.",
+                "Menyesuaikan panduan ibadah untuk anda. Panduan khusus lelaki (Raml, Idtiba') disembunyikan kecuali anda memilih Lelaki.",
+              )}
             </p>
           </div>
           <Segmented<Profile>
-            label="Ritual profile"
+            label={t('Ritual profile', 'Profil ibadah')}
             value={settings.profile}
             onChange={setProfile}
             options={[
               {
                 value: 'female',
-                label: 'Female',
+                label: t('Female', 'Wanita'),
                 icon: <UserRound aria-hidden="true" size={17} />,
               },
               {
                 value: 'male',
-                label: 'Male',
+                label: t('Male', 'Lelaki'),
                 icon: <UserRound aria-hidden="true" size={17} />,
               },
             ]}
@@ -204,14 +271,23 @@ export function SettingsSheet({ open, onClose }: SettingsSheetProps) {
           <p className="rounded-xl border border-line bg-bg px-3.5 py-2.5 text-xs leading-relaxed text-muted">
             {settings.profile === 'female' ? (
               <>
-                <span className="font-semibold text-fg">Female profile:</span> women&rsquo;s rulings
-                (Niat Bersyarat, haid guidance, Rawdah entry) are surfaced first; men&rsquo;s Raml
-                and Idtiba&rsquo; cues are hidden.
+                <span className="font-semibold text-fg">
+                  {t('Female profile:', 'Profil wanita:')}
+                </span>{' '}
+                {t(
+                  "women's rulings (Niat Bersyarat, haid guidance, Rawdah entry) are surfaced first; men's Raml and Idtiba' cues are hidden.",
+                  "hukum wanita (Niat Bersyarat, panduan haid, kemasukan Raudhah) diutamakan; panduan Raml dan Idtiba' lelaki disembunyikan.",
+                )}
               </>
             ) : (
               <>
-                <span className="font-semibold text-fg">Male profile:</span> Raml and Idtiba&rsquo;
-                cues become available in Tawaf; women&rsquo;s rulings remain readable under Rules.
+                <span className="font-semibold text-fg">
+                  {t('Male profile:', 'Profil lelaki:')}
+                </span>{' '}
+                {t(
+                  "Raml and Idtiba' cues become available in Tawaf; women's rulings remain readable under Rules.",
+                  "panduan Raml dan Idtiba' dipaparkan semasa Tawaf; hukum wanita masih boleh dibaca di halaman Hukum.",
+                )}
               </>
             )}
           </p>
@@ -220,25 +296,32 @@ export function SettingsSheet({ open, onClose }: SettingsSheetProps) {
         {/* Typography */}
         <section className="space-y-4">
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-muted">Text size</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-muted">
+              {t('Text size', 'Saiz teks')}
+            </h3>
             <p className="mt-0.5 text-xs text-muted">
-              Arabic and translation sizes adjust independently.
+              {t(
+                'Arabic and translation sizes adjust independently.',
+                'Saiz teks Arab dan terjemahan boleh dilaraskan secara berasingan.',
+              )}
             </p>
           </div>
 
           <FontStepper
-            label="Arabic text"
-            hint="Amiri, line-height 2.1"
+            label={t('Arabic text', 'Teks Arab')}
+            hint={t('Amiri, line-height 2.1', 'Amiri, jarak baris 2.1')}
             display={`${arabicPct}%`}
             canDecrease={settings.arabicScale > ARABIC_SCALE_MIN}
             canIncrease={settings.arabicScale < ARABIC_SCALE_MAX}
             onDecrease={() => adjustArabicScale(-1)}
             onIncrease={() => adjustArabicScale(1)}
+            decreaseAria={t('Decrease Arabic text', 'Kecilkan teks Arab')}
+            increaseAria={t('Increase Arabic text', 'Besarkan teks Arab')}
           />
 
           <div className="rounded-2xl border border-line bg-bg px-4 py-3">
             <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted">
-              Arabic type specimen
+              {t('Arabic type specimen', 'Contoh tulisan Arab')}
             </p>
             <ArabicText className="text-center">
               بَ تَ ثَ جَ حَ خَ&nbsp;&nbsp;بُ بِ بْ بَّ
@@ -246,13 +329,15 @@ export function SettingsSheet({ open, onClose }: SettingsSheetProps) {
           </div>
 
           <FontStepper
-            label="Translation & UI text"
-            hint="Malay / English body copy"
+            label={t('Translation & UI text', 'Teks terjemahan & antaramuka')}
+            hint={t('Malay / English body copy', 'Teks Bahasa Melayu / Inggeris')}
             display={`${textPct}%`}
             canDecrease={settings.textScale > TEXT_SCALE_MIN}
             canIncrease={settings.textScale < TEXT_SCALE_MAX}
             onDecrease={() => adjustTextScale(-1)}
             onIncrease={() => adjustTextScale(1)}
+            decreaseAria={t('Decrease UI text', 'Kecilkan teks antaramuka')}
+            increaseAria={t('Increase UI text', 'Besarkan teks antaramuka')}
           />
 
           {(settings.arabicScale !== 1 || settings.textScale !== 1) && (
@@ -261,14 +346,16 @@ export function SettingsSheet({ open, onClose }: SettingsSheetProps) {
               onClick={resetTypography}
               className="tap-target w-full rounded-xl border border-line bg-bg px-3 text-sm font-semibold text-muted transition-colors hover:border-accent hover:text-fg"
             >
-              Reset text sizes to 100%
+              {t('Reset text sizes to 100%', 'Tetapkan semula saiz teks ke 100%')}
             </button>
           )}
         </section>
 
         {/* Offline & install */}
         <section className="space-y-3">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-muted">Offline &amp; install</h3>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-muted">
+            {t('Offline & install', 'Luar talian & pemasangan')}
+          </h3>
           <div className="space-y-3 rounded-2xl border border-line bg-bg p-4">
             <div className="flex items-center gap-2.5 text-sm">
               {online ? (
@@ -276,22 +363,35 @@ export function SettingsSheet({ open, onClose }: SettingsSheetProps) {
               ) : (
                 <WifiOff aria-hidden="true" size={18} className="text-accent" />
               )}
-              <span className="font-semibold">{online ? 'Online' : 'Offline'}</span>
+              <span className="font-semibold">
+                {online ? t('Online', 'Dalam talian') : t('Offline', 'Luar talian')}
+              </span>
               <span className="text-muted">
                 {online
-                  ? 'The app shell is cached for Airplane Mode after first load.'
-                  : 'Running from the local cache. Everything you need is on this device.'}
+                  ? t(
+                      'The app shell is cached for Airplane Mode after first load.',
+                      'Aplikasi disimpan dalam cache untuk Mod Pesawat selepas muatan pertama.',
+                    )
+                  : t(
+                      'Running from the local cache. Everything you need is on this device.',
+                      'Beroperasi daripada cache tempatan. Semua data berada di peranti ini.',
+                    )}
               </span>
             </div>
             <div className="flex items-center gap-2.5 text-sm">
               <Smartphone aria-hidden="true" size={18} className="text-accent" />
               <span className="font-semibold">
-                {standalone ? 'Installed app' : 'Browser tab'}
+                {standalone
+                  ? t('Installed app', 'Aplikasi dipasang')
+                  : t('Browser tab', 'Tab pelayar')}
               </span>
               <span className="text-muted">
                 {standalone
-                  ? 'Running in standalone mode.'
-                  : 'Add to Home Screen to launch full-screen.'}
+                  ? t('Running in standalone mode.', 'Berjalan dalam mod aplikasi penuh.')
+                  : t(
+                      'Add to Home Screen to launch full-screen.',
+                      'Tambah ke Skrin Utama untuk paparan skrin penuh.',
+                    )}
               </span>
             </div>
             {!standalone && (
@@ -303,12 +403,15 @@ export function SettingsSheet({ open, onClose }: SettingsSheetProps) {
                   className="tap-target flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-bold text-accent-fg transition-opacity disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   <Download aria-hidden="true" size={18} />
-                  Install app
+                  {t('Install app', 'Pasang aplikasi')}
                 </button>
                 {!canInstall && (
                   <p className="text-xs leading-relaxed text-muted">
                     {installMessage ??
-                      'On iPhone/iPad: tap Share \u2192 Add to Home Screen. On Android/desktop: use the browser menu or the install icon in the address bar.'}
+                      t(
+                        'On iPhone/iPad: tap Share → Add to Home Screen. On Android/desktop: use the browser menu or the install icon in the address bar.',
+                        'Di iPhone/iPad: ketik Kongsi → Tambah ke Skrin Utama. Di Android/komputer: guna menu pelayar atau ikon pasang di bar alamat.',
+                      )}
                   </p>
                 )}
                 {canInstall && installMessage && (
@@ -321,15 +424,17 @@ export function SettingsSheet({ open, onClose }: SettingsSheetProps) {
 
         {/* About */}
         <section className="space-y-1.5 pb-2 text-xs leading-relaxed text-muted">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-muted">About</h3>
-          <p className="font-semibold text-fg">Umrah Companion · v0.2.0 · Phase 2</p>
-          <p>
-            Mazhab Syafi&rsquo;i baseline (Pejabat Mufti Wilayah Persekutuan &amp; Lembaga Tabung
-            Haji). 100% local: no account, no server, no analytics.
+          <h3 className="text-xs font-bold uppercase tracking-wider text-muted">
+            {t('About', 'Perihal')}
+          </h3>
+          <p className="font-semibold text-fg">
+            {t('Umrah Companion · v0.4.0', 'Teman Umrah · v0.4.0')}
           </p>
           <p>
-            Religious text is never generated by the app. It is added manually from vetted official
-            sources.
+            {t(
+              "Shafi'i baseline (Pejabat Mufti Wilayah Persekutuan & Lembaga Tabung Haji). 100% local: no account, no server, no analytics.",
+              "Berpandukan Mazhab Syafi'i (Pejabat Mufti Wilayah Persekutuan & Lembaga Tabung Haji). 100% luar talian: tiada akaun, tiada pelayan, tiada penjejakan.",
+            )}
           </p>
         </section>
       </div>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import { mutateRitual } from '../../../db/ritualRepository';
+import { useT } from '../../../lib/i18n';
 import { AutoSaveInput } from '../AutoSaveInput';
 import { PinnedDuas, type PinnedDuasVariant } from '../PinnedDuas';
 import { TapCounterBar } from '../TapCounterBar';
@@ -19,6 +20,7 @@ const tabClass = (active: boolean) =>
 
 /** Stage 3 — Tawaf (7 circuits) interactive view. */
 export function TawafStage({ record, profile }: StageProps) {
+  const { isMs, t } = useT();
   const [bodyTab, setBodyTab] = useState<BodyTab>('verified');
 
   const lap = record.tawafLap;
@@ -33,7 +35,7 @@ export function TawafStage({ record, profile }: StageProps) {
         <div className="flex items-end justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-bold uppercase tracking-wider text-muted">
-              Circuit counter
+              {t('Circuit counter', 'Pengira pusingan')}
             </p>
             <p className="mt-1 flex items-baseline gap-1.5">
               <span className="text-4xl font-extrabold leading-none tabular-nums">
@@ -43,15 +45,15 @@ export function TawafStage({ record, profile }: StageProps) {
             </p>
             <p className="mt-1.5 text-sm text-muted">
               {completed
-                ? 'Tawaf complete — 7 circuits done.'
+                ? t('Tawaf complete — 7 circuits done.', 'Tawaf selesai — 7 pusingan sempurna.')
                 : paused
-                  ? `Paused at circuit ${lap}.`
-                  : `On circuit ${lap} of 7`}
+                  ? t(`Paused at circuit ${lap}.`, `Dijeda pada pusingan ${lap}.`)
+                  : t(`On circuit ${lap} of 7`, `Sedang pusingan ${lap} daripada 7`)}
             </p>
           </div>
           {completed && (
             <span className="shrink-0 rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold text-accent-fg">
-              Complete
+              {t('Complete', 'Selesai')}
             </span>
           )}
         </div>
@@ -83,17 +85,19 @@ export function TawafStage({ record, profile }: StageProps) {
           <div className="mt-3 rounded-xl border border-accent/50 bg-accent-soft/50 p-3.5">
             <p className="flex items-center gap-2 text-sm font-bold text-fg">
               <Pause aria-hidden="true" size={15} className="text-accent" />
-              Paused for wudu renewal
+              {t('Paused for wudu renewal', 'Dijeda untuk memperbaharui wuduk')}
             </p>
             <p className="mt-1 text-sm leading-relaxed text-fg/90">
-              Your count is locked at circuit {lap}. Renew your wudu, then resume from this exact
-              stopping point (or from Rukun Hajar Aswad).
+              {t(
+                `Your count is locked at circuit ${lap}. Renew your wudu, then resume from this exact stopping point (or from Rukun Hajar Aswad).`,
+                `Kiraan dikunci pada pusingan ${lap}. Perbaharui wuduk anda, kemudian sambung semula dari tempat berhenti ini (atau dari sudut Hajar Aswad).`,
+              )}
             </p>
             <label
               htmlFor="tawaf-pause-note"
               className="mt-3 block text-xs font-semibold text-fg"
             >
-              Optional note: where did you stop?
+              {t('Optional note: where did you stop?', 'Nota pilihan: di mana anda berhenti?')}
             </label>
             <AutoSaveInput
               id="tawaf-pause-note"
@@ -101,11 +105,13 @@ export function TawafStage({ record, profile }: StageProps) {
               onSave={(next) =>
                 mutateRitual(() => ({ tawafPauseNote: next.trim() ? next : undefined }))
               }
-              placeholder="e.g. Just after Rukun Yamani"
+              placeholder={t('e.g. Just after Rukun Yamani', 'cth. Selepas Rukun Yamani')}
               maxLength={120}
               className="mt-1 w-full rounded-xl border border-line bg-bg px-3 py-2.5 text-base text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none"
             />
-            <p className="mt-1 text-[11px] text-muted">Saved automatically on this device.</p>
+            <p className="mt-1 text-[11px] text-muted">
+              {t('Saved automatically on this device.', 'Disimpan automatik di peranti ini.')}
+            </p>
           </div>
         )}
 
@@ -127,14 +133,18 @@ export function TawafStage({ record, profile }: StageProps) {
             ) : (
               <Pause aria-hidden="true" size={17} />
             )}
-            {paused ? `Resume from circuit ${lap}` : 'Pause / Renew Wudu'}
+            {paused
+              ? t(`Resume from circuit ${lap}`, `Sambung dari pusingan ${lap}`)
+              : t('Pause / Renew Wudu', 'Jeda / Perbaharui Wuduk')}
           </button>
         )}
       </section>
 
       {/* Stage cues */}
       <section className="rounded-2xl border border-line bg-surface p-4">
-        <p className="text-xs font-bold uppercase tracking-wider text-muted">Stage cues</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-muted">
+          {t('Stage cues', 'Panduan pusingan')}
+        </p>
         <ul className="mt-2 space-y-2">
           <li className="flex gap-2.5 text-sm leading-relaxed text-fg/90">
             <span
@@ -142,8 +152,13 @@ export function TawafStage({ record, profile }: StageProps) {
               className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
             />
             <span>
-              <span className="font-semibold">Starting point (Hajar Aswad):</span> Istilam cue
-              &mdash; &ldquo;Bismillahi Allahu Akbar&rdquo;.
+              <span className="font-semibold">
+                {t('Starting point (Hajar Aswad):', 'Permulaan (Hajar Aswad):')}
+              </span>{' '}
+              {t(
+                'Istilam cue — “Bismillahi Allahu Akbar”.',
+                'Isyarat Istilam — “Bismillahi Allahu Akbar”.',
+              )}
             </span>
           </li>
           <li className="flex gap-2.5 text-sm leading-relaxed text-fg/90">
@@ -152,8 +167,16 @@ export function TawafStage({ record, profile }: StageProps) {
               className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
             />
             <span>
-              <span className="font-semibold">Between Rukun Yamani and Hajar Aswad:</span> the
-              highlighted Sunnah dua appears in the Verified tab below from the vetted data file.
+              <span className="font-semibold">
+                {t(
+                  'Between Rukun Yamani and Hajar Aswad:',
+                  'Antara Rukun Yamani dan Hajar Aswad:',
+                )}
+              </span>{' '}
+              {t(
+                'Recite the Sunnah dua Rabbana Atina in the Verified tab below.',
+                'Baca doa sunnah Rabbana Atina pada tab Sahih di bawah.',
+              )}
             </span>
           </li>
         </ul>
@@ -167,10 +190,15 @@ export function TawafStage({ record, profile }: StageProps) {
               <span className="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-bold text-accent-fg">
                 Idtiba&rsquo;
               </span>
-              <span className="text-xs font-semibold text-fg">Rounds 1&ndash;3</span>
+              <span className="text-xs font-semibold text-fg">
+                {t('Rounds 1–3', 'Pusingan 1–3')}
+              </span>
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-muted">
-              Men&rsquo;s cue for the first three circuits. Hidden on the Female profile.
+              {t(
+                "Men's cue for the first three circuits. Hidden on the Female profile.",
+                'Sunat bagi lelaki pada 3 pusingan pertama. Disembunyikan pada profil Wanita.',
+              )}
             </p>
           </div>
         )}
@@ -180,7 +208,7 @@ export function TawafStage({ record, profile }: StageProps) {
       <div className="space-y-2.5">
         <div
           role="tablist"
-          aria-label="Tawaf duas source"
+          aria-label={t('Tawaf duas source', 'Sumber doa Tawaf')}
           className="grid grid-cols-2 gap-1.5 rounded-2xl border border-line bg-surface p-1.5"
         >
           <button
@@ -192,7 +220,7 @@ export function TawafStage({ record, profile }: StageProps) {
             onClick={() => setBodyTab('verified')}
             className={tabClass(bodyTab === 'verified')}
           >
-            Verified
+            {t('Verified', 'Sahih')}
           </button>
           <button
             type="button"
@@ -203,33 +231,32 @@ export function TawafStage({ record, profile }: StageProps) {
             onClick={() => setBodyTab('personal')}
             className={tabClass(bodyTab === 'personal')}
           >
-            My pinned
+            {t('My pinned', 'Doa dipin')}
           </button>
         </div>
 
         {bodyTab === 'verified' ? (
-          <div
-            id="tawaf-panel-verified"
-            role="tabpanel"
-            aria-labelledby="tawaf-tab-verified"
-          >
+          <div id="tawaf-panel-verified" role="tabpanel" aria-labelledby="tawaf-tab-verified">
             <PinnedDuas
-              title="Verified general duas"
-              hint="Quranic and Prophetic duas from the vetted data file, including the Sunnah dua between Rukun Yamani and Hajar Aswad."
+              title={t('Verified general duas & zikr', 'Doa & zikir umum yang sahih')}
+              hint={
+                isMs
+                  ? 'Doa al-Quran & Nabawi yang sahih termasuk doa antara Rukun Yamani dan Hajar Aswad.'
+                  : 'Quranic and Prophetic duas with trusted sources, including the Sunnah dua between Rukun Yamani and Hajar Aswad.'
+              }
               locations={TAWAF_LOCATIONS}
               defaultPin="tawaf"
               variant="verified"
             />
           </div>
         ) : (
-          <div
-            id="tawaf-panel-personal"
-            role="tabpanel"
-            aria-labelledby="tawaf-tab-personal"
-          >
+          <div id="tawaf-panel-personal" role="tabpanel" aria-labelledby="tawaf-tab-personal">
             <PinnedDuas
-              title="My pinned personal duas"
-              hint="Your own duas pinned to Tawaf. Edit or add one right here while you queue."
+              title={t('My pinned personal duas', 'Doa peribadi saya untuk Tawaf')}
+              hint={t(
+                'Your own duas pinned to Tawaf. Edit or add one right here while you queue.',
+                'Doa peribadi anda yang dipin untuk Tawaf. Tambah atau sunting terus di sini.',
+              )}
               locations={TAWAF_LOCATIONS}
               defaultPin="tawaf"
               variant="personal"
@@ -241,21 +268,20 @@ export function TawafStage({ record, profile }: StageProps) {
   );
 }
 
-/**
- * Sticky bottom tap zone for Tawaf. Rendered as the last page element so it
- * stays above the BottomNav while scrolling.
- */
 export function TawafTapBar({ record }: { record: StageProps['record'] }) {
+  const { t } = useT();
   const lap = record.tawafLap;
   const completed = record.tawafCompleted;
   const paused = record.tawafPausedForWudu;
 
   const actionLabel =
-    lap >= 7 ? 'Circuit 7 done — finish Tawaf' : `Circuit ${lap} done — tap here`;
-  const recordedLabel = `Circuit ${lap} recorded`;
+    lap >= 7
+      ? t('Circuit 7 done — finish Tawaf', 'Pusingan 7 selesai — tamatkan Tawaf')
+      : t(`Circuit ${lap} done — tap here`, `Pusingan ${lap} selesai — ketik sini`);
+  const recordedLabel = t(`Circuit ${lap} recorded`, `Pusingan ${lap} direkod`);
   const disabledLabel = paused
-    ? `Paused — count locked at circuit ${lap}`
-    : 'Tawaf complete \u00b7 7 circuits';
+    ? t(`Paused — count locked at circuit ${lap}`, `Dijeda — kiraan dikunci pada pusingan ${lap}`)
+    : t('Tawaf complete · 7 circuits', 'Tawaf selesai · 7 pusingan');
   const canUndo = !paused && (completed || lap > 1);
 
   const handleTap = async () => {

@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { Check } from 'lucide-react';
+import { useT } from '../../lib/i18n';
 import {
   RITUAL_STAGES,
-  STAGE_META,
+  getStageMeta,
   type RitualStage,
 } from '../../lib/ritualConstants';
 
@@ -11,15 +12,11 @@ export interface StageStepperProps {
   onSelect: (stage: RitualStage) => void;
 }
 
-/**
- * Horizontal, thumb-scrollable 7-stage stepper. Stages before the current one
- * show a tick; any stage can be tapped to jump straight to it.
- */
 export function StageStepper({ stage, onSelect }: StageStepperProps) {
+  const { lang, t } = useT();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const currentIndex = (RITUAL_STAGES as readonly string[]).indexOf(stage);
 
-  // Keep the active pill in view when the stage changes or on first mount.
   useEffect(() => {
     const active = scrollerRef.current?.querySelector<HTMLElement>('[aria-current="step"]');
     if (!active) return;
@@ -34,11 +31,11 @@ export function StageStepper({ stage, onSelect }: StageStepperProps) {
   }, [stage]);
 
   return (
-    <nav aria-label="Ritual stages">
+    <nav aria-label={t('Ritual stages', 'Tahap ibadah')}>
       <div ref={scrollerRef} className="no-scrollbar -mx-4 overflow-x-auto px-4">
         <ol className="flex min-w-max items-center gap-1.5 pb-1">
           {RITUAL_STAGES.map((s, index) => {
-            const meta = STAGE_META[s];
+            const meta = getStageMeta(s, lang);
             const active = s === stage;
             const passed = index < currentIndex;
             return (
@@ -47,7 +44,7 @@ export function StageStepper({ stage, onSelect }: StageStepperProps) {
                   type="button"
                   onClick={() => onSelect(s)}
                   aria-current={active ? 'step' : undefined}
-                  aria-label={`Stage ${meta.step}: ${meta.title}${passed ? ' (passed)' : ''}`}
+                  aria-label={`${t('Stage', 'Tahap')} ${meta.step}: ${meta.title}${passed ? t(' (passed)', ' (selesai)') : ''}`}
                   className={[
                     'flex min-h-[48px] items-center gap-2 rounded-full border px-3 text-xs font-bold transition-colors',
                     active

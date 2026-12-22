@@ -15,20 +15,19 @@ import {
   ruleMatchesFrameworkSection,
   type FrameworkSectionId,
 } from '../lib/fiqhConstants';
+import { useT } from '../lib/i18n';
 import type { ProhibitionType } from '../types/umrah';
 
 type RulesTab = 'framework' | 'larangan' | 'logistics';
 
-const POST_WADA_ALLOWED = [
-  'Sunnah tawaf prayer',
-  'Multazam dua',
-  'Obligatory congregational prayer',
-  'Collecting hotel luggage',
-  'Eating',
-  'Waiting for delayed transport',
-];
-
-const POST_WADA_DISALLOWED = ['Lingering for shopping or sightseeing'];
+const SECTION_MS: Record<FrameworkSectionId, string> = {
+  all: 'Semua',
+  rukun: '5 Rukun',
+  wajib: '2 Wajib',
+  tawaf: 'Syarat Sah Tawaf',
+  tawaf_wada: "Tawaf Wada'",
+  women_specific: 'Wanita',
+};
 
 const tabBtnClass = (active: boolean) =>
   [
@@ -38,6 +37,7 @@ const tabBtnClass = (active: boolean) =>
 
 export default function RulesPage() {
   const { settings } = useSettings();
+  const { isMs, t } = useT();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const initialRuleParam = searchParams.get('rule');
@@ -57,7 +57,6 @@ export default function RulesPage() {
   const [laranganQuery, setLaranganQuery] = useState('');
   const [prohibFilter, setProhibFilter] = useState<'all' | ProhibitionType>('all');
 
-  // Respond to incoming deep links like /rules?rule=tawaf-wada-taif
   useEffect(() => {
     const ruleId = searchParams.get('rule');
     const tabParam = searchParams.get('tab');
@@ -97,29 +96,73 @@ export default function RulesPage() {
 
   const showPostWadaCard = section === 'all' || section === 'tawaf_wada';
 
+  const postWadaAllowed = isMs
+    ? [
+        'Solat sunat Tawaf',
+        'Berdoa di Multazam',
+        'Solat fardu berjemaah',
+        'Mengambil bagasi di hotel',
+        'Makan',
+        'Menunggu pengangkutan yang lewat',
+      ]
+    : [
+        'Sunnah tawaf prayer',
+        'Multazam dua',
+        'Obligatory congregational prayer',
+        'Collecting hotel luggage',
+        'Eating',
+        'Waiting for delayed transport',
+      ];
+
+  const postWadaDisallowed = isMs
+    ? ['Berlengah untuk membeli-belah atau bersiar-siar']
+    : ['Lingering for shopping or sightseeing'];
+
   return (
     <div>
       <PageHeader
-        title="Rules & Fiqh"
-        badge={settings.profile === 'female' ? 'Female profile' : 'Male profile'}
-        subtitle="Immutable Mazhab Syafi'i jurisprudence, kept strictly separate from dynamic Saudi travel logistics."
+        title={t('Rules & Fiqh', 'Hukum & Fiqh')}
+        badge={
+          settings.profile === 'female'
+            ? t('Female profile', 'Profil wanita')
+            : t('Male profile', 'Profil lelaki')
+        }
+        subtitle={t(
+          "Immutable Shafi'i jurisprudence, kept strictly separate from dynamic Saudi travel logistics.",
+          "Hukum Mazhab Syafi'i yang tetap, diasingkan daripada logistik perjalanan Arab Saudi yang berubah-ubah.",
+        )}
       />
 
-      {/* Fixed jurisdiction header (English on top, Bahasa Melayu at bottom) */}
+      {/* Fixed jurisdiction header */}
       <div className="mb-4 rounded-2xl border border-accent/40 bg-accent-soft px-4 py-3">
         <div className="flex items-start gap-3">
           <Scale aria-hidden="true" size={20} className="mt-0.5 shrink-0 text-accent" />
           <div className="min-w-0">
-            <p className="text-sm font-bold">
-              Shafi&rsquo;i School of Jurisprudence (Ref: Pejabat Mufti WP &amp; Tabung Haji)
-            </p>
-            <p className="mt-0.5 text-xs leading-relaxed text-muted">
-              Every fiqh entry is tagged by legal status and linked to official Malaysian references.
-            </p>
-            <p className="mt-1 text-[11px] leading-snug text-muted/85">
-              <span className="font-semibold">BM:</span> Mazhab Syafi&rsquo;i (Rujukan: Pejabat
-              Mufti Wilayah Persekutuan &amp; Lembaga Tabung Haji)
-            </p>
+            {isMs ? (
+              <>
+                <p className="text-sm font-bold">
+                  Mazhab Syafi&rsquo;i (Rujukan: Pejabat Mufti WP &amp; Tabung Haji)
+                </p>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted">
+                  Setiap hukum ditanda mengikut status syarak dan dipautkan kepada rujukan rasmi
+                  Malaysia.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="text-sm font-bold">
+                  Shafi&rsquo;i School of Jurisprudence (Ref: Pejabat Mufti WP &amp; Tabung Haji)
+                </p>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted">
+                  Every fiqh entry is tagged by legal status and linked to official Malaysian
+                  references.
+                </p>
+                <p className="mt-1 text-[11px] leading-snug text-muted/85">
+                  <span className="font-semibold">BM:</span> Mazhab Syafi&rsquo;i (Rujukan: Pejabat
+                  Mufti Wilayah Persekutuan &amp; Lembaga Tabung Haji)
+                </p>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -127,7 +170,7 @@ export default function RulesPage() {
       {/* 3-tab switcher */}
       <div
         role="tablist"
-        aria-label="Rules sections"
+        aria-label={t('Rules sections', 'Bahagian hukum')}
         className="mb-4 grid grid-cols-3 gap-1.5 rounded-2xl border border-line bg-surface p-1.5"
       >
         <button
@@ -137,7 +180,7 @@ export default function RulesPage() {
           onClick={() => setTab('framework')}
           className={tabBtnClass(tab === 'framework')}
         >
-          Fiqh Framework
+          {t('Fiqh Framework', 'Rangka Fiqh')}
         </button>
         <button
           type="button"
@@ -146,7 +189,7 @@ export default function RulesPage() {
           onClick={() => setTab('larangan')}
           className={tabBtnClass(tab === 'larangan')}
         >
-          13 Prohibitions
+          {t('13 Prohibitions', '13 Larangan')}
         </button>
         <button
           type="button"
@@ -155,11 +198,11 @@ export default function RulesPage() {
           onClick={() => setTab('logistics')}
           className={tabBtnClass(tab === 'logistics')}
         >
-          Travel Logistics
+          {t('Travel Logistics', 'Logistik')}
         </button>
       </div>
 
-      {/* TAB A — Mazhab Syafi'i Umrah Framework */}
+      {/* TAB A — Fiqh Framework */}
       {tab === 'framework' && (
         <div className="space-y-4">
           {settings.profile === 'female' && section !== 'women_specific' && (
@@ -171,9 +214,14 @@ export default function RulesPage() {
               <span className="flex min-w-0 items-center gap-2.5">
                 <Sparkles aria-hidden="true" size={18} className="shrink-0 text-accent" />
                 <span className="min-w-0">
-                  <span className="block text-sm font-bold">Women-Specific Shafi&rsquo;i Rulings</span>
+                  <span className="block text-sm font-bold">
+                    {t("Women-Specific Shafi'i Rulings", "Hukum Khusus Wanita (Mazhab Syafi'i)")}
+                  </span>
                   <span className="block text-xs text-muted">
-                    Niat Bersyarat, 24h Haid vs. Istihadhah, Rawdah entry &amp; Ihram dress
+                    {t(
+                      'Niat Bersyarat, 24h Haid vs. Istihadhah, Rawdah entry & Ihram dress',
+                      'Niat Bersyarat, Haid 24 jam vs. Istihadhah, masuk Raudhah & pakaian Ihram',
+                    )}
                   </span>
                 </span>
               </span>
@@ -198,7 +246,7 @@ export default function RulesPage() {
                       : 'border-line bg-surface text-muted hover:border-accent hover:text-fg',
                   ].join(' ')}
                 >
-                  {s.label}
+                  {isMs ? SECTION_MS[s.id] : s.label}
                 </button>
               );
             })}
@@ -214,7 +262,6 @@ export default function RulesPage() {
             ))}
           </div>
 
-          {/* Scannable Post-Tawaf Wada' Permissible Actions Card (PRD Module 1) */}
           {showPostWadaCard && (
             <section
               aria-labelledby="post-wada-card-heading"
@@ -223,7 +270,10 @@ export default function RulesPage() {
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h2 id="post-wada-card-heading" className="text-sm font-bold">
-                    Post-Tawaf Wada&rsquo; Permissible Actions
+                    {t(
+                      "Post-Tawaf Wada' Permissible Actions",
+                      "Perkara Dibenarkan Selepas Tawaf Wada'",
+                    )}
                   </h2>
                   <p className="mt-0.5 text-xs text-muted">
                     Pejabat Mufti WP &mdash; Bayan Li al-Haj Siri 37
@@ -233,27 +283,27 @@ export default function RulesPage() {
                   to="/ritual?stage=tawaf_wada"
                   className="shrink-0 text-xs font-bold text-accent underline underline-offset-2"
                 >
-                  Open stage &rarr;
+                  {t('Open stage →', 'Buka tahap →')}
                 </Link>
               </div>
 
               <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
                 <div className="rounded-xl border border-accent/40 bg-accent-soft/40 p-3">
                   <p className="text-[11px] font-bold uppercase tracking-wide text-accent">
-                    Allowed
+                    {t('Allowed', 'Dibenarkan')}
                   </p>
                   <ul className="mt-1.5 space-y-1 text-xs leading-relaxed text-fg/90">
-                    {POST_WADA_ALLOWED.map((item) => (
+                    {postWadaAllowed.map((item) => (
                       <li key={item}>&bull; {item}</li>
                     ))}
                   </ul>
                 </div>
                 <div className="rounded-xl border border-danger/40 bg-danger/10 p-3">
                   <p className="text-[11px] font-bold uppercase tracking-wide text-danger">
-                    Disallowed
+                    {t('Disallowed', 'Dilarang')}
                   </p>
                   <ul className="mt-1.5 space-y-1 text-xs leading-relaxed text-fg/90">
-                    {POST_WADA_DISALLOWED.map((item) => (
+                    {postWadaDisallowed.map((item) => (
                       <li key={item}>&bull; {item}</li>
                     ))}
                   </ul>
@@ -264,10 +314,9 @@ export default function RulesPage() {
         </div>
       )}
 
-      {/* TAB B — 13 Larangan Ihram & Dam Quick-Lookup */}
+      {/* TAB B — 13 Prohibitions */}
       {tab === 'larangan' && (
         <div className="space-y-4">
-          {/* Instant client-side search */}
           <div className="space-y-2">
             <div className="relative">
               <Search
@@ -279,15 +328,18 @@ export default function RulesPage() {
                 type="search"
                 value={laranganQuery}
                 onChange={(e) => setLaranganQuery(e.target.value)}
-                placeholder='Search e.g. "pelitup muka", "rambut", "sabun", "kuku"...'
-                aria-label="Search 13 Larangan Ihram"
+                placeholder={t(
+                  'Search e.g. "pelitup muka", "rambut", "sabun", "kuku"...',
+                  'Cari cth. "pelitup muka", "rambut", "sabun", "kuku"...',
+                )}
+                aria-label={t('Search 13 Prohibitions of Ihram', 'Cari 13 Larangan Ihram')}
                 className="w-full rounded-2xl border border-line bg-surface py-3 pl-10 pr-11 text-base text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none"
               />
               {laranganQuery && (
                 <button
                   type="button"
                   onClick={() => setLaranganQuery('')}
-                  aria-label="Clear search"
+                  aria-label={t('Clear search', 'Kosongkan carian')}
                   className="tap-target absolute right-1 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-xl text-muted hover:text-fg"
                 >
                   <X aria-hidden="true" size={18} />
@@ -295,7 +347,6 @@ export default function RulesPage() {
               )}
             </div>
 
-            {/* Quick-search chips */}
             <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5">
               {LARANGAN_QUICK_SEARCHES.map((term) => (
                 <button
@@ -310,37 +361,41 @@ export default function RulesPage() {
             </div>
           </div>
 
-          {/* Itlaf vs Taroffuh legend */}
           <section
-            aria-label="Itlaf vs Taroffuh penalty guide"
+            aria-label={t('Itlaf vs Taroffuh penalty guide', 'Panduan denda Itlaf vs Taroffuh')}
             className="grid gap-2 rounded-2xl border border-line bg-surface p-3.5 sm:grid-cols-2"
           >
             <div className="rounded-xl border border-danger/40 bg-danger/10 p-3">
               <p className="text-xs font-extrabold uppercase tracking-wide text-danger">
-                Itlaf (Destructive)
+                {t('Itlaf (Destructive)', 'Itlaf (Kerosakan)')}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-fg/90">
-                {PROHIBITION_TYPE_META.ITLAF.forgetRule}
+                {t(
+                  PROHIBITION_TYPE_META.ITLAF.forgetRule,
+                  'Tetap dikenakan Fidyah walaupun terlupa (namun sekadar syak tidak dikenakan Dam).',
+                )}
               </p>
             </div>
             <div className="rounded-xl border border-accent/40 bg-accent-soft/50 p-3">
               <p className="text-xs font-extrabold uppercase tracking-wide text-accent">
-                Taroffuh (Comfort / Adornment)
+                {t('Taroffuh (Comfort / Adornment)', 'Taroffuh (Keselesaan / Perhiasan)')}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-fg/90">
-                {PROHIBITION_TYPE_META.TAROFFUH.forgetRule}
+                {t(
+                  PROHIBITION_TYPE_META.TAROFFUH.forgetRule,
+                  'Dimaafkan jika benar-benar terlupa atau jahil — tanggalkan segera apabila sedar.',
+                )}
               </p>
             </div>
           </section>
 
-          {/* Prohibition type filter pills */}
           <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5">
             {(
               [
-                ['all', 'All (13)'],
+                ['all', t('All (13)', 'Semua (13)')],
                 ['ITLAF', 'Itlaf'],
                 ['TAROFFUH', 'Taroffuh'],
-                ['NIKAH_HUNTING', 'Nikah / Intimacy'],
+                ['NIKAH_HUNTING', t('Nikah / Intimacy', 'Nikah / Jimak')],
               ] as const
             ).map(([value, label]) => {
               const active = prohibFilter === value;
@@ -363,11 +418,13 @@ export default function RulesPage() {
             })}
           </div>
 
-          {/* Results */}
           {visibleLaranganRules.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-line px-4 py-6 text-center">
               <p className="text-sm font-semibold text-fg">
-                No prohibitions match &ldquo;{laranganQuery}&rdquo;.
+                {t(
+                  `No prohibitions match "${laranganQuery}".`,
+                  `Tiada larangan yang sepadan dengan "${laranganQuery}".`,
+                )}
               </p>
               <button
                 type="button"
@@ -377,13 +434,16 @@ export default function RulesPage() {
                 }}
                 className="tap-target mt-3 inline-flex items-center justify-center rounded-xl border border-line bg-surface px-4 text-xs font-bold text-fg hover:border-accent"
               >
-                Show all 13 prohibitions
+                {t('Show all 13 prohibitions', 'Papar semua 13 larangan')}
               </button>
             </div>
           ) : (
             <div className="space-y-2.5">
               <p aria-live="polite" className="px-1 text-xs font-semibold text-muted">
-                Showing {visibleLaranganRules.length} of {LARANGAN_RULES.length} prohibitions
+                {t(
+                  `Showing ${visibleLaranganRules.length} of ${LARANGAN_RULES.length} prohibitions`,
+                  `Memaparkan ${visibleLaranganRules.length} daripada ${LARANGAN_RULES.length} larangan`,
+                )}
               </p>
               {visibleLaranganRules.map((rule) => (
                 <RuleCard
@@ -397,13 +457,14 @@ export default function RulesPage() {
         </div>
       )}
 
-      {/* TAB C — Dynamic Travel Regulations & Logistics */}
+      {/* TAB C — Travel Logistics */}
       {tab === 'logistics' && <LogisticsTab />}
 
       <GuardrailNote>
-        Vetted fiqh rulings and Arabic references are populated manually in{' '}
-        <span className="font-mono">src/data/fiqhRules.json</span> from the official Pejabat Mufti
-        WP &amp; Tabung Haji sources in PRD &sect;8. The app never generates religious rulings.
+        {t(
+          'All Shafi’i rulings are aligned with Pejabat Mufti Wilayah Persekutuan & Lembaga Tabung Haji references and remain available offline.',
+          'Semua hukum Mazhab Syafi’i diselaraskan dengan rujukan Pejabat Mufti Wilayah Persekutuan & Lembaga Tabung Haji serta boleh dicapai luar talian.',
+        )}
       </GuardrailNote>
     </div>
   );

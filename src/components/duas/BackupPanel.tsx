@@ -14,6 +14,7 @@ import {
   importBackupText,
   parseBackup,
 } from '../../db/backup';
+import { useT } from '../../lib/i18n';
 
 interface PendingImport {
   filename: string;
@@ -23,6 +24,7 @@ interface PendingImport {
 }
 
 export function BackupPanel() {
+  const { t } = useT();
   const duas = useLiveQuery(() => db.duas.orderBy('sortOrder').toArray(), []);
   const salamRequests = useLiveQuery(() => db.salamRequests.orderBy('createdAt').toArray(), []);
   const duaCount = duas?.length ?? 0;
@@ -55,16 +57,24 @@ export function BackupPanel() {
     setMessage(null);
     try {
       const filename = await exportBackupFile();
-      setMessage({ kind: 'ok', text: `Exported ${filename} (${duaCount} duas, ${salamCount} salam requests).` });
+      setMessage({
+        kind: 'ok',
+        text: t(
+          `Exported ${filename} (${duaCount} duas, ${salamCount} salam requests).`,
+          `Berjaya dieksport ${filename} (${duaCount} doa, ${salamCount} kiriman salam).`,
+        ),
+      });
     } catch (error) {
       console.error('[backup] export failed:', error);
-      setMessage({ kind: 'error', text: 'Export failed. Please try again.' });
+      setMessage({
+        kind: 'error',
+        text: t('Export failed. Please try again.', 'Eksport gagal. Sila cuba lagi.'),
+      });
     }
   };
 
   const handleFile = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    // Reset the input so picking the same file again still fires change.
     e.target.value = '';
     if (!file) return;
     setMessage(null);
@@ -83,7 +93,10 @@ export function BackupPanel() {
         setMessage({ kind: 'error', text: error.message });
       } else {
         console.error('[backup] read failed:', error);
-        setMessage({ kind: 'error', text: 'Could not read that file.' });
+        setMessage({
+          kind: 'error',
+          text: t('Could not read that file.', 'Tidak dapat membaca fail tersebut.'),
+        });
       }
     }
   };
@@ -96,14 +109,23 @@ export function BackupPanel() {
       setPending(null);
       setMessage({
         kind: 'ok',
-        text: `Imported ${counts.duas} duas and ${counts.salamRequests} salam requests. This device now matches the backup.`,
+        text: t(
+          `Imported ${counts.duas} duas and ${counts.salamRequests} salam requests. This device now matches the backup.`,
+          `Berjaya mengimport ${counts.duas} doa dan ${counts.salamRequests} kiriman salam. Data peranti kini sepadan dengan sandaran.`,
+        ),
       });
     } catch (error) {
       if (error instanceof BackupValidationError) {
         setMessage({ kind: 'error', text: error.message });
       } else {
         console.error('[backup] import failed:', error);
-        setMessage({ kind: 'error', text: 'Import failed. Nothing on this device was changed.' });
+        setMessage({
+          kind: 'error',
+          text: t(
+            'Import failed. Nothing on this device was changed.',
+            'Import gagal. Tiada data pada peranti diubah.',
+          ),
+        });
       }
     } finally {
       setBusy(false);
@@ -118,11 +140,23 @@ export function BackupPanel() {
       setMessage({
         kind: granted ? 'ok' : 'error',
         text: granted
-          ? 'Storage protected. The browser will not clear your vault automatically.'
-          : 'The browser declined persistent storage. Keep exporting a backup before you travel.',
+          ? t(
+              'Storage protected. The browser will not clear your vault automatically.',
+              'Storan dilindungi. Pelayar tidak akan memadam data anda secara automatik.',
+            )
+          : t(
+              'The browser declined persistent storage. Keep exporting a backup before you travel.',
+              'Pelayar menolak storan kekal. Teruskan mengeksport sandaran sebelum berangkat.',
+            ),
       });
     } catch {
-      setMessage({ kind: 'error', text: 'Could not request persistent storage on this browser.' });
+      setMessage({
+        kind: 'error',
+        text: t(
+          'Could not request persistent storage on this browser.',
+          'Tidak dapat memohon storan kekal pada pelayar ini.',
+        ),
+      });
     }
   };
 
@@ -130,10 +164,12 @@ export function BackupPanel() {
     <details className="group rounded-2xl border border-line bg-surface">
       <summary className="tap-target flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
         <div className="min-w-0">
-          <h2 className="text-sm font-bold">Backup &amp; restore</h2>
+          <h2 className="text-sm font-bold">{t('Backup & restore', 'Sandaran & pulih')}</h2>
           <p className="mt-0.5 text-xs text-muted">
-            {duaCount} {duaCount === 1 ? 'dua' : 'duas'} &middot; {salamCount} salam{' '}
-            {salamCount === 1 ? 'request' : 'requests'} on this device
+            {t(
+              `${duaCount} ${duaCount === 1 ? 'dua' : 'duas'} · ${salamCount} salam ${salamCount === 1 ? 'request' : 'requests'} on this device`,
+              `${duaCount} doa · ${salamCount} kiriman salam pada peranti ini`,
+            )}
           </p>
         </div>
         <ChevronDown
@@ -145,8 +181,10 @@ export function BackupPanel() {
 
       <div className="space-y-4 border-t border-line px-4 py-4">
         <p className="text-xs leading-relaxed text-muted">
-          Everything lives only in this browser. Export a JSON backup before departing so you can
-          restore your vault on any device, fully offline.
+          {t(
+            'Everything lives only in this browser. Export a JSON backup before departing so you can restore your vault on any device, fully offline.',
+            'Semua data hanya disimpan dalam pelayar ini. Eksport sandaran JSON sebelum berangkat supaya anda boleh memulihkannya pada mana-mana peranti secara luar talian.',
+          )}
         </p>
 
         <div className="flex flex-col gap-2 sm:flex-row">
@@ -156,7 +194,7 @@ export function BackupPanel() {
             className="tap-target inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-bold text-accent-fg transition-opacity hover:opacity-90"
           >
             <Download aria-hidden="true" size={18} />
-            Export JSON backup
+            {t('Export JSON backup', 'Eksport sandaran JSON')}
           </button>
           <button
             type="button"
@@ -164,7 +202,7 @@ export function BackupPanel() {
             className="tap-target inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-bg px-4 text-sm font-semibold text-fg transition-colors hover:border-accent"
           >
             <Upload aria-hidden="true" size={18} />
-            Import backup
+            {t('Import backup', 'Import sandaran')}
           </button>
           <input
             ref={fileInputRef}
@@ -183,10 +221,10 @@ export function BackupPanel() {
               <div className="min-w-0 text-sm leading-relaxed">
                 <p className="font-bold break-all">{pending.filename}</p>
                 <p>
-                  Contains {pending.duas} {pending.duas === 1 ? 'dua' : 'duas'} and{' '}
-                  {pending.salamRequests} salam{' '}
-                  {pending.salamRequests === 1 ? 'request' : 'requests'}. Importing will replace
-                  everything currently on this device.
+                  {t(
+                    `Contains ${pending.duas} ${pending.duas === 1 ? 'dua' : 'duas'} and ${pending.salamRequests} salam ${pending.salamRequests === 1 ? 'request' : 'requests'}. Importing will replace everything currently on this device.`,
+                    `Mengandungi ${pending.duas} doa dan ${pending.salamRequests} kiriman salam. Mengimport akan menggantikan semua data sedia ada di peranti ini.`,
+                  )}
                 </p>
               </div>
             </div>
@@ -197,7 +235,7 @@ export function BackupPanel() {
                 disabled={busy}
                 className="tap-target flex-1 rounded-xl border border-line bg-bg px-4 text-sm font-semibold text-muted transition-colors hover:text-fg"
               >
-                Cancel
+                {t('Cancel', 'Batal')}
               </button>
               <button
                 type="button"
@@ -205,7 +243,7 @@ export function BackupPanel() {
                 disabled={busy}
                 className="tap-target flex-1 rounded-xl bg-accent px-4 text-sm font-bold text-accent-fg transition-opacity hover:opacity-90 disabled:opacity-50"
               >
-                {busy ? 'Importing\u2026' : 'Replace my vault'}
+                {busy ? t('Importing…', 'Mengimport…') : t('Replace my vault', 'Gantikan koleksi saya')}
               </button>
             </div>
           </div>
@@ -228,8 +266,10 @@ export function BackupPanel() {
         {persisted === false && (
           <div className="flex flex-col gap-2 rounded-xl border border-line bg-bg px-4 py-3 sm:flex-row sm:items-center">
             <p className="flex-1 text-xs leading-relaxed text-muted">
-              This browser has not marked storage as persistent, so it may clear the vault under
-              storage pressure.
+              {t(
+                'This browser has not marked storage as persistent, so it may clear the vault under storage pressure.',
+                'Pelayar ini belum menandakan storan sebagai kekal, jadi ia mungkin mengosongkan data apabila storan penuh.',
+              )}
             </p>
             <button
               type="button"
@@ -237,14 +277,14 @@ export function BackupPanel() {
               className="tap-target inline-flex items-center justify-center gap-2 rounded-xl border border-line px-3.5 text-sm font-semibold text-fg transition-colors hover:border-accent"
             >
               <ShieldCheck aria-hidden="true" size={17} />
-              Protect storage
+              {t('Protect storage', 'Lindungi storan')}
             </button>
           </div>
         )}
         {persisted === true && (
           <p className="flex items-center gap-2 text-xs text-muted">
             <ShieldCheck aria-hidden="true" size={15} className="text-accent" />
-            Storage is persistent on this browser.
+            {t('Storage is persistent on this browser.', 'Storan kekal aktif pada pelayar ini.')}
           </p>
         )}
       </div>

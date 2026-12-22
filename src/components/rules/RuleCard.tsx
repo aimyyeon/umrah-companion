@@ -1,10 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
+import fiqhRulesMs from '../../data/fiqhRulesMs.json';
 import {
   PROHIBITION_TYPE_META,
   RULE_LEVEL_META,
   type DisplayFiqhRule,
 } from '../../lib/fiqhConstants';
+import { useT } from '../../lib/i18n';
+
+interface FiqhMsDetails {
+  details?: string;
+  penaltyIfViolated?: string;
+}
+
+const FIQH_MS_MAP = fiqhRulesMs as Record<string, FiqhMsDetails>;
 
 export interface RuleCardProps {
   rule: DisplayFiqhRule;
@@ -23,10 +32,12 @@ function levelBadgeClass(tone: 'accent' | 'danger' | 'neutral'): string {
 }
 
 /**
- * Expandable Mazhab Syafi'i ruling card with level badge, optional Itlaf /
- * Taroffuh penalty badge, penalty summary, and official source link.
+ * Expandable Shafi'i ruling card:
+ * - In English mode: English on top, Bahasa Melayu translation cleanly at bottom.
+ * - In Bahasa Melayu mode: Bahasa Melayu on top (with full BM explanation & penalty).
  */
 export function RuleCard({ rule, highlighted = false }: RuleCardProps) {
+  const { isMs, t } = useT();
   const [expanded, setExpanded] = useState(highlighted);
   const cardRef = useRef<HTMLElement>(null);
 
@@ -38,6 +49,35 @@ export function RuleCard({ rule, highlighted = false }: RuleCardProps) {
 
   const levelMeta = RULE_LEVEL_META[rule.level];
   const prohibMeta = rule.prohibitionType ? PROHIBITION_TYPE_META[rule.prohibitionType] : null;
+  const msExtra = FIQH_MS_MAP[rule.id];
+
+  const primaryTitle = isMs && rule.titleMs ? rule.titleMs : rule.title;
+  const primarySummary = isMs && rule.summaryMs ? rule.summaryMs : rule.summary;
+  const primaryDetails = isMs && msExtra?.details ? msExtra.details : rule.details;
+  const primaryPenalty =
+    isMs && msExtra?.penaltyIfViolated !== undefined
+      ? msExtra.penaltyIfViolated
+      : rule.penaltyIfViolated;
+
+  const prohibLabel = prohibMeta
+    ? isMs
+      ? rule.prohibitionType === 'ITLAF'
+        ? 'Itlaf (Kerosakan / Pembinasaan)'
+        : rule.prohibitionType === 'TAROFFUH'
+          ? 'Taroffuh (Keselesaan / Perhiasan)'
+          : 'Nikah / Persetubuhan / Buruan'
+      : prohibMeta.label
+    : null;
+
+  const prohibForget = prohibMeta
+    ? isMs
+      ? rule.prohibitionType === 'ITLAF'
+        ? 'Tetap dikenakan Fidyah walaupun terlupa (namun sekadar syak tidak dikenakan Dam).'
+        : rule.prohibitionType === 'TAROFFUH'
+          ? 'Dimaafkan jika benar-benar terlupa atau jahil — hentikan / tanggalkan serta-merta apabila sedar.'
+          : 'Rujuk perincian hukum Mazhab Syafi’i di bawah.'
+      : prohibMeta.forgetRule
+    : null;
 
   return (
     <article
@@ -75,16 +115,11 @@ export function RuleCard({ rule, highlighted = false }: RuleCardProps) {
                 {prohibMeta.shortLabel}
               </span>
             )}
-            {rule.isPlaceholder && (
-              <span className="inline-flex items-center rounded-full border border-dashed border-line px-2 py-0.5 text-[10px] font-semibold text-muted">
-                Phase 5 entry
-              </span>
-            )}
           </div>
 
-          <h3 className="text-sm font-bold leading-snug text-fg break-words">{rule.title}</h3>
-          <p className="mt-1 text-xs leading-relaxed text-muted">{rule.summary}</p>
-          {rule.titleMs && (
+          <h3 className="text-sm font-bold leading-snug text-fg break-words">{primaryTitle}</h3>
+          <p className="mt-1 text-xs leading-relaxed text-muted">{primarySummary}</p>
+          {!isMs && rule.titleMs && (
             <p className="mt-1.5 text-[11px] leading-snug text-muted/85">
               <span className="font-semibold">BM:</span> {rule.titleMs}
             </p>
@@ -101,31 +136,29 @@ export function RuleCard({ rule, highlighted = false }: RuleCardProps) {
 
       {expanded && (
         <div className="space-y-2.5 border-t border-line px-4 pb-4 pt-3">
-          {prohibMeta && (
+          {prohibLabel && prohibForget && (
             <div className="rounded-xl border border-line bg-bg px-3 py-2.5 text-xs leading-relaxed">
-              <p className="font-bold text-fg">{prohibMeta.label}</p>
-              <p className="mt-0.5 text-muted">{prohibMeta.forgetRule}</p>
+              <p className="font-bold text-fg">{prohibLabel}</p>
+              <p className="mt-0.5 text-muted">{prohibForget}</p>
             </div>
           )}
 
-          {rule.details ? (
-            <p className="whitespace-pre-line text-sm leading-relaxed text-fg/90">{rule.details}</p>
-          ) : (
-            <p className="rounded-xl border border-dashed border-line bg-bg px-3 py-2.5 text-xs leading-relaxed text-muted">
-              Full vetted ruling text is awaiting manual entry in{' '}
-              <span className="font-mono">src/data/fiqhRules.json</span> (id:{' '}
-              <span className="font-mono">{rule.id}</span>). Open the official Malaysian source
-              below to verify &amp; transcribe in Phase 5.
+          {primaryDetails && (
+            <p className="whitespace-pre-line text-sm leading-relaxed text-fg/90">
+              {primaryDetails}
             </p>
           )}
 
-          {rule.penaltyIfViolated && (
+          {primaryPenalty && (
             <p className="rounded-xl bg-surface-2 px-3 py-2 text-xs leading-relaxed text-fg">
-              <span className="font-bold">If violated:</span> {rule.penaltyIfViolated}
+              <span className="font-bold">
+                {t('If violated:', 'Jika dilanggar:')}
+              </span>{' '}
+              {primaryPenalty}
             </p>
           )}
 
-          {(rule.titleMs || rule.summaryMs) && (
+          {!isMs && (rule.titleMs || rule.summaryMs) && (
             <div className="rounded-xl border border-line bg-bg px-3 py-2.5 text-xs leading-relaxed">
               <p className="text-[10px] font-bold uppercase tracking-wide text-muted">
                 Bahasa Melayu
@@ -136,7 +169,9 @@ export function RuleCard({ rule, highlighted = false }: RuleCardProps) {
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
-            <span className="text-muted">Source: {rule.sourceCitation}</span>
+            <span className="text-muted">
+              {t('Source:', 'Sumber:')} {rule.sourceCitation}
+            </span>
             {rule.sourceUrl && (
               <a
                 href={rule.sourceUrl}
@@ -144,7 +179,7 @@ export function RuleCard({ rule, highlighted = false }: RuleCardProps) {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 font-semibold text-accent underline underline-offset-2 hover:opacity-80"
               >
-                Official reference
+                {t('Official reference', 'Rujukan rasmi')}
                 <ExternalLink aria-hidden="true" size={13} />
               </a>
             )}

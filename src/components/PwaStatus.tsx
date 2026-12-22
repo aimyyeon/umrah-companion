@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { registerSW } from 'virtual:pwa-register';
 import { RefreshCw, WifiOff, X } from 'lucide-react';
+import { useT } from '../lib/i18n';
 
 /**
  * Registers the Workbox service worker and surfaces two small toasts:
@@ -8,6 +9,7 @@ import { RefreshCw, WifiOff, X } from 'lucide-react';
  *  - "New version available" when an updated SW is waiting.
  */
 export function PwaStatus() {
+  const { t } = useT();
   const [offlineReady, setOfflineReady] = useState(false);
   const [needRefresh, setNeedRefresh] = useState(false);
   const updateRef = useRef<((reloadPage?: boolean) => Promise<void>) | null>(null);
@@ -28,11 +30,10 @@ export function PwaStatus() {
     updateRef.current = update;
   }, []);
 
-  // Auto-dismiss the offline-ready toast.
   useEffect(() => {
     if (!offlineReady) return;
-    const t = window.setTimeout(() => setOfflineReady(false), 6000);
-    return () => window.clearTimeout(t);
+    const timer = window.setTimeout(() => setOfflineReady(false), 6000);
+    return () => window.clearTimeout(timer);
   }, [offlineReady]);
 
   if (!offlineReady && !needRefresh) return null;
@@ -47,25 +48,30 @@ export function PwaStatus() {
         {needRefresh ? (
           <>
             <RefreshCw aria-hidden="true" size={18} className="shrink-0 text-accent" />
-            <p className="min-w-0 flex-1 text-sm font-medium">A new version is available.</p>
+            <p className="min-w-0 flex-1 text-sm font-medium">
+              {t('A new version is available.', 'Versi baharu tersedia.')}
+            </p>
             <button
               type="button"
               onClick={() => void updateRef.current?.(true)}
               className="tap-target shrink-0 rounded-xl bg-accent px-3 text-sm font-bold text-accent-fg"
             >
-              Reload
+              {t('Reload', 'Muat semula')}
             </button>
           </>
         ) : (
           <>
             <WifiOff aria-hidden="true" size={18} className="shrink-0 text-accent" />
             <p className="min-w-0 flex-1 text-sm font-medium">
-              Ready to work offline. You can switch on Airplane Mode.
+              {t(
+                'Ready to work offline. You can switch on Airplane Mode.',
+                'Sedia digunakan luar talian. Anda boleh hidupkan Mod Pesawat.',
+              )}
             </p>
             <button
               type="button"
               onClick={() => setOfflineReady(false)}
-              aria-label="Dismiss"
+              aria-label={t('Dismiss', 'Tutup')}
               className="tap-target -mr-2 flex shrink-0 items-center justify-center rounded-xl text-muted hover:text-fg"
             >
               <X aria-hidden="true" size={18} />

@@ -9,6 +9,7 @@ import { RitualLayout } from './components/ritual/RitualLayout';
 import { EmergencyDrawerProvider } from './context/EmergencyDrawerContext';
 import verifiedDuaSeeds from './data/verifiedDuas.json';
 import { seedVerifiedDuas } from './db/seed';
+import { useT } from './lib/i18n';
 import DuaVaultPage from './pages/DuaVaultPage';
 import RawdahPage from './pages/RawdahPage';
 import RitualPage from './pages/RitualPage';
@@ -18,6 +19,7 @@ import SeerahPage from './pages/SeerahPage';
 export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const location = useLocation();
+  const { t } = useT();
 
   const openSettings = useCallback(() => setSettingsOpen(true), []);
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
@@ -41,7 +43,7 @@ export default function App() {
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-xl focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-accent-fg"
         >
-          Skip to content
+          {t('Skip to content', 'Langkau ke kandungan')}
         </a>
 
         <TopBar onOpenSettings={openSettings} />

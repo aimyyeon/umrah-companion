@@ -1,0 +1,17 @@
+{
+  "salam-rasulullah": {
+    "title": "Memberi Salam kepada Rasulullah SAW",
+    "cue": "Di hadapan Makam Rasulullah SAW",
+    "translation": "Sejahtera ke atasmu wahai Nabi, beserta rahmat Allah dan keberkatan-Nya. Sejahtera ke atasmu wahai Rasulullah; sejahtera ke atasmu wahai Nabi Allah. Aku bersaksi bahawa engkau telah menyampaikan risalah, menunaikan amanah dan menasihati umat; semoga Allah membalas jasamu bagi pihak kami dengan sebaik-baik balasan yang pernah dikurniakan kepada seorang nabi untuk umatnya."
+  },
+  "salam-abu-bakr": {
+    "title": "Sayyidina Abu Bakar al-Siddiq RA",
+    "cue": "Melangkah sedikit ke kanan",
+    "translation": "Sejahtera ke atasmu wahai Abu Bakar al-Siddiq, beserta rahmat Allah dan keberkatan-Nya. Sejahtera ke atasmu wahai Khalifah Rasulullah. Semoga Allah membalas jasamu terhadap umat Muhammad dengan kebaikan."
+  },
+  "salam-umar": {
+    "title": "Sayyidina Umar al-Khattab RA",
+    "cue": "Melangkah sedikit lagi ke kanan",
+    "translation": "Sejahtera ke atasmu wahai Umar al-Faruq, beserta rahmat Allah dan keberkatan-Nya. Sejahtera ke atasmu wahai Amirul Mukminin. Semoga Allah membalas jasamu terhadap umat Muhammad dengan kebaikan."
+  }
+}

@@ -1,22 +1,35 @@
 import { useEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { resetRitualProgress } from '../../../db/ritualRepository';
-
-const ALLOWED_AFTER_WADA = [
-  'Sunnah tawaf prayer',
-  'Dua at Multazam',
-  'Obligatory congregational prayer',
-  'Collecting luggage at the hotel',
-  'Eating',
-  'Waiting for delayed transport',
-];
-
-const DISALLOWED_AFTER_WADA = ['Lingering for shopping or sightseeing'];
+import { useT } from '../../../lib/i18n';
 
 /** Stage 7 — Tawaf Wada' (final stage before leaving Mecca). */
 export function TawafWadaStage() {
+  const { isMs, t } = useT();
   const [resetArmed, setResetArmed] = useState(false);
   const resetTimer = useRef<number | null>(null);
+
+  const allowed = isMs
+    ? [
+        'Solat sunat Tawaf',
+        'Berdoa di Multazam',
+        'Solat fardu berjemaah',
+        'Mengambil bagasi di hotel',
+        'Makan atau minum',
+        'Menunggu bas / pengangkutan yang lewat',
+      ]
+    : [
+        'Sunnah tawaf prayer',
+        'Dua at Multazam',
+        'Obligatory congregational prayer',
+        'Collecting luggage at the hotel',
+        'Eating',
+        'Waiting for delayed transport',
+      ];
+
+  const disallowed = isMs
+    ? ['Berlengah untuk membeli-belah atau bersiar-siar']
+    : ['Lingering for shopping or sightseeing'];
 
   useEffect(() => {
     return () => {
@@ -41,34 +54,50 @@ export function TawafWadaStage() {
     <div className="space-y-3.5">
       <section className="rounded-2xl border border-line bg-surface p-4">
         <p className="text-xs font-bold uppercase tracking-wider text-muted">
-          Before leaving Mecca
+          {t('Before leaving Mecca', 'Sebelum meninggalkan Makkah')}
         </p>
         <p className="mt-1.5 text-sm leading-relaxed text-fg/90">
-          Perform Tawaf Wada&rsquo; as your farewell tawaf before departing Mecca — including trips
-          to <span className="font-semibold">Taif</span>,{' '}
-          <span className="font-semibold">Madinah</span>, or{' '}
-          <span className="font-semibold">Jeddah</span>.
+          {isMs ? (
+            <>
+              Tunaikan Tawaf Wada&rsquo; sebagai tawaf selamat tinggal sebelum bertolak dari Makkah
+              &mdash; termasuk perjalanan ke <span className="font-semibold">Taif</span>,{' '}
+              <span className="font-semibold">Madinah</span>, atau{' '}
+              <span className="font-semibold">Jeddah</span>.
+            </>
+          ) : (
+            <>
+              Perform Tawaf Wada&rsquo; as your farewell tawaf before departing Mecca — including
+              trips to <span className="font-semibold">Taif</span>,{' '}
+              <span className="font-semibold">Madinah</span>, or{' '}
+              <span className="font-semibold">Jeddah</span>.
+            </>
+          )}
         </p>
         <p className="mt-2 rounded-xl bg-surface-2 px-3 py-2 text-xs leading-relaxed text-muted">
-          Mazhab Syafi&rsquo;i: Tawaf Wada&rsquo; is <span className="font-bold text-fg">Wajib</span>{' '}
-          before leaving Mecca for a journey beyond 2 marhalah (~81–89 km), including Taif, Madinah
-          and Jeddah, unless exempted (e.g. menstruating women). Source: Pejabat Mufti WP — Al-Kafi
-          #1789.
+          {t(
+            "Shafi'i ruling: Tawaf Wada' is Wajib before leaving Mecca for a journey beyond 2 marhalah (~81–89 km), including Taif, Madinah and Jeddah, unless exempted (e.g. menstruating women). Source: Pejabat Mufti WP — Al-Kafi #1789.",
+            "Hukum Mazhab Syafi'i: Tawaf Wada' adalah Wajib sebelum keluar dari Makkah sejauh melebihi 2 marhalah (~81–91 km), termasuk ke Taif, Madinah dan Jeddah, kecuali golongan uzur seperti wanita haid. Sumber: Pejabat Mufti WP — Al-Kafi #1789.",
+          )}
         </p>
       </section>
 
       <section className="rounded-2xl border border-line bg-surface p-4">
-        <h3 className="text-sm font-bold">Post-Tawaf Wada&rsquo; do&rsquo;s &amp; don&rsquo;ts</h3>
+        <h3 className="text-sm font-bold">
+          {t("Post-Tawaf Wada' do's & don'ts", "Perkara dibenarkan & dielakkan selepas Tawaf Wada'")}
+        </h3>
         <p className="mt-0.5 text-xs leading-relaxed text-muted">
-          Based on Bayan Li al-Haj Siri 37 (Pejabat Mufti WP).
+          {t(
+            'Based on Bayan Li al-Haj Siri 37 (Pejabat Mufti WP).',
+            'Berdasarkan Bayan Li al-Haj Siri 37 (Pejabat Mufti WP).',
+          )}
         </p>
 
         <div className="mt-3 rounded-xl border border-accent/40 bg-accent-soft/40 p-3.5">
           <p className="text-xs font-bold uppercase tracking-wide text-accent">
-            Permissible after Tawaf Wada&rsquo;
+            {t("Permissible after Tawaf Wada'", "Diharuskan selepas Tawaf Wada'")}
           </p>
           <ul className="mt-2 space-y-1.5">
-            {ALLOWED_AFTER_WADA.map((item) => (
+            {allowed.map((item) => (
               <li key={item} className="flex gap-2 text-sm leading-relaxed text-fg/90">
                 <span
                   aria-hidden="true"
@@ -81,9 +110,11 @@ export function TawafWadaStage() {
         </div>
 
         <div className="mt-2.5 rounded-xl border border-danger/40 bg-danger/10 p-3.5">
-          <p className="text-xs font-bold uppercase tracking-wide text-danger">Avoid</p>
+          <p className="text-xs font-bold uppercase tracking-wide text-danger">
+            {t('Avoid', 'Elakkan')}
+          </p>
           <ul className="mt-2 space-y-1.5">
-            {DISALLOWED_AFTER_WADA.map((item) => (
+            {disallowed.map((item) => (
               <li key={item} className="flex gap-2 text-sm leading-relaxed text-fg/90">
                 <span
                   aria-hidden="true"
@@ -97,10 +128,14 @@ export function TawafWadaStage() {
       </section>
 
       <section className="rounded-2xl border border-dashed border-line p-4">
-        <h3 className="text-sm font-bold">Completed your Umrah?</h3>
+        <h3 className="text-sm font-bold">
+          {t('Completed your Umrah?', 'Sudah selesai Umrah?')}
+        </h3>
         <p className="mt-1 text-sm leading-relaxed text-muted">
-          Start fresh for your next Umrah. This clears the stage, lap counters, Tahallul checks and
-          the Rawdah checklist on this device. Your duas are never touched.
+          {t(
+            'Start fresh for your next Umrah. This clears the stage, lap counters, Tahallul checks and the Rawdah checklist on this device. Your duas are never touched.',
+            'Mula baharu untuk Umrah seterusnya. Ini hanya mengosongkan tahap, pengira pusingan, semakan Tahallul dan senarai Raudhah. Doa anda tidak disentuh.',
+          )}
         </p>
         <button
           type="button"
@@ -113,7 +148,9 @@ export function TawafWadaStage() {
           ].join(' ')}
         >
           <RotateCcw aria-hidden="true" size={16} />
-          {resetArmed ? 'Tap again to reset progress' : 'Start a new Umrah (reset progress)'}
+          {resetArmed
+            ? t('Tap again to reset progress', 'Ketik lagi untuk set semula kemajuan')
+            : t('Start a new Umrah (reset progress)', 'Mula Umrah baharu (set semula)')}
         </button>
       </section>
     </div>

@@ -1,5 +1,6 @@
 import { RotateCcw } from 'lucide-react';
 import { mutateRitual } from '../../../db/ritualRepository';
+import { useT } from '../../../lib/i18n';
 import { PinnedDuas } from '../PinnedDuas';
 import { TapCounterBar } from '../TapCounterBar';
 import type { LocationPin } from '../../../types/umrah';
@@ -9,6 +10,7 @@ const SAI_LOCATIONS: LocationPin[] = ['safa_marwa'];
 
 /** Stage 5 — Sa'ie (7 laps: Safa ↔ Marwa). */
 export function SaiStage({ record }: StageProps) {
+  const { t } = useT();
   const lap = record.saiLap;
   const completed = record.saiCompleted;
   const odd = lap % 2 === 1;
@@ -33,7 +35,9 @@ export function SaiStage({ record }: StageProps) {
       <section className="rounded-2xl border border-line bg-surface p-4">
         <div className="flex items-end justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-wider text-muted">Lap counter</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-muted">
+              {t('Lap counter', 'Pengira pusingan')}
+            </p>
             <p className="mt-1 flex items-baseline gap-1.5">
               <span className="text-4xl font-extrabold leading-none tabular-nums">
                 {completed ? 7 : lap}
@@ -42,20 +46,20 @@ export function SaiStage({ record }: StageProps) {
             </p>
             <p className="mt-1.5 text-sm text-muted">
               {completed
-                ? "Sa'ie complete — 7 laps done."
-                : `Lap ${lap} of 7 \u00b7 ${from} \u2192 ${to}`}
+                ? t("Sa'ie complete — 7 laps done.", "Sa'ie selesai — 7 pusingan sempurna.")
+                : t(`Lap ${lap} of 7 · ${from} → ${to}`, `Pusingan ${lap} daripada 7 · ${from} → ${to}`)}
             </p>
           </div>
           {completed && (
             <span className="shrink-0 rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold text-accent-fg">
-              Complete
+              {t('Complete', 'Selesai')}
             </span>
           )}
         </div>
 
         <div
           role="group"
-          aria-label="Lap direction indicator"
+          aria-label={t('Lap direction indicator', 'Penunjuk arah pusingan')}
           className="mt-3 grid grid-cols-2 gap-1.5"
         >
           <div
@@ -68,7 +72,7 @@ export function SaiStage({ record }: StageProps) {
           >
             Safa <span aria-hidden="true">&rarr;</span> Marwa
             <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-wide opacity-70">
-              Odd laps &middot; 1, 3, 5, 7
+              {t('Odd laps · 1, 3, 5, 7', 'Ganjil · 1, 3, 5, 7')}
             </span>
           </div>
           <div
@@ -81,7 +85,7 @@ export function SaiStage({ record }: StageProps) {
           >
             Marwa <span aria-hidden="true">&rarr;</span> Safa
             <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-wide opacity-70">
-              Even laps &middot; 2, 4, 6
+              {t('Even laps · 2, 4, 6', 'Genap · 2, 4, 6')}
             </span>
           </div>
         </div>
@@ -109,10 +113,14 @@ export function SaiStage({ record }: StageProps) {
           role="status"
           className="rounded-2xl border border-accent/50 bg-accent-soft/50 p-4"
         >
-          <p className="text-sm font-bold">End of lap 7 — you are at Marwa.</p>
+          <p className="text-sm font-bold">
+            {t('End of lap 7 — you are at Marwa.', 'Tamat pusingan 7 — anda berada di Marwa.')}
+          </p>
           <p className="mt-1 text-sm leading-relaxed text-fg/90">
-            Sa&rsquo;ie is complete. Continue to Tahallul to verify your hair-cutting and exit
-            Ihram.
+            {t(
+              "Sa'ie is complete. Continue to Tahallul to verify your hair-cutting and exit Ihram.",
+              "Sa'ie telah selesai. Teruskan ke tahap Tahallul untuk mengesahkan guntingan rambut dan keluar daripada Ihram.",
+            )}
           </p>
         </section>
       ) : (
@@ -120,21 +128,26 @@ export function SaiStage({ record }: StageProps) {
           {lap === 1 && (
             <section className="rounded-2xl border border-accent/40 bg-accent-soft/40 p-4">
               <p className="text-xs font-bold uppercase tracking-wider text-accent">
-                Approaching Safa &middot; Lap 1
+                {t('Approaching Safa · Lap 1', 'Menghampiri Safa · Pusingan 1')}
               </p>
               <p className="mt-1 text-sm leading-relaxed text-fg/90">
-                The Safa verse cue is shown from vetted content in the pinned Sa&rsquo;ie duas below
-                once added from official sources. The app never generates religious wording.
+                {t(
+                  "Recite the Safa verse (Surah al-Baqarah 2:158) from the pinned Sa'ie duas below as you approach Safa.",
+                  "Baca ayat Safa (Surah al-Baqarah 2:158) daripada kad doa Sa'ie di bawah ketika menghampiri Bukit Safa.",
+                )}
               </p>
             </section>
           )}
 
           <section className="rounded-2xl border border-line bg-surface p-4">
             <p className="text-xs font-bold uppercase tracking-wider text-muted">
-              At the top of {from} &middot; before lap {lap}
+              {t(`At the top of ${from} · before lap ${lap}`, `Di atas ${from} · sebelum pusingan ${lap}`)}
             </p>
             <p className="mt-1 text-sm leading-relaxed text-fg/90">
-              Face the Qibla and use the 3&times; Sunnah Takbir / Tahlil repetition tracker.
+              {t(
+                'Face the Qibla and use the 3× Sunnah Takbir / Tahlil repetition tracker.',
+                'Hadap kiblat dan gunakan pengira 3× ulangan Takbir / Tahlil Sunnah di bawah.',
+              )}
             </p>
 
             <div className="mt-3 flex items-center gap-2">
@@ -164,14 +177,16 @@ export function SaiStage({ record }: StageProps) {
                 disabled={topCount >= 3}
                 className="tap-target flex flex-1 items-center justify-center rounded-xl bg-accent px-3 text-sm font-bold text-accent-fg transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-35"
               >
-                {topCount >= 3 ? '3 of 3 complete' : `Tap repetition ${topCount + 1} of 3`}
+                {topCount >= 3
+                  ? t('3 of 3 complete', '3 daripada 3 selesai')
+                  : t(`Tap repetition ${topCount + 1} of 3`, `Ketik ulangan ${topCount + 1} daripada 3`)}
               </button>
               <button
                 type="button"
                 onClick={resetTop}
                 disabled={topCount === 0}
-                aria-label="Reset repetition tracker"
-                title="Reset repetition tracker"
+                aria-label={t('Reset repetition tracker', 'Set semula pengira ulangan')}
+                title={t('Reset repetition tracker', 'Set semula pengira ulangan')}
                 className="tap-target flex shrink-0 items-center justify-center rounded-xl border border-line bg-bg px-3 text-fg transition-colors hover:border-accent disabled:cursor-not-allowed disabled:opacity-35"
               >
                 <RotateCcw aria-hidden="true" size={17} />
@@ -180,16 +195,22 @@ export function SaiStage({ record }: StageProps) {
 
             <p aria-live="polite" className="mt-2 text-xs text-muted">
               {topCount >= 3
-                ? '3 of 3 recorded. Begin the lap when ready.'
-                : `${topCount} of 3 recorded at ${from}.`}
+                ? t(
+                    '3 of 3 recorded. Begin the lap when ready.',
+                    '3 daripada 3 direkod. Mulakan langkah apabila bersedia.',
+                  )
+                : t(`${topCount} of 3 recorded at ${from}.`, `${topCount} daripada 3 direkod di ${from}.`)}
             </p>
           </section>
         </>
       )}
 
       <PinnedDuas
-        title="Pinned Sa'ie duas"
-        hint="Duas pinned to Sa'ie (Safa ↔ Marwa), including your personal duas. Add or edit inline while you pause at Safa or Marwa."
+        title={t("Pinned Sa'ie duas", "Doa & zikir Sa'ie")}
+        hint={t(
+          "Duas pinned to Sa'ie (Safa ↔ Marwa), including your personal duas. Add or edit inline while you pause at Safa or Marwa.",
+          "Doa yang dipin untuk Sa'ie (Safa ↔ Marwa) termasuk doa peribadi anda. Tambah atau sunting terus di sini.",
+        )}
         locations={SAI_LOCATIONS}
         defaultPin="safa_marwa"
         variant="all"
@@ -198,10 +219,8 @@ export function SaiStage({ record }: StageProps) {
   );
 }
 
-/**
- * Sticky bottom tap zone for Sa'ie. Odd laps end at Marwa, even laps at Safa.
- */
 export function SaiTapBar({ record }: { record: StageProps['record'] }) {
+  const { t } = useT();
   const lap = record.saiLap;
   const completed = record.saiCompleted;
   const odd = lap % 2 === 1;
@@ -209,9 +228,9 @@ export function SaiTapBar({ record }: { record: StageProps['record'] }) {
 
   const actionLabel =
     lap >= 7
-      ? 'Reached Marwa — finish lap 7'
-      : `Reached ${destination} — complete lap ${lap}`;
-  const recordedLabel = `Lap ${lap} recorded`;
+      ? t('Reached Marwa — finish lap 7', 'Tiba di Marwa — tamatkan pusingan 7')
+      : t(`Reached ${destination} — complete lap ${lap}`, `Tiba di ${destination} — selesai pusingan ${lap}`);
+  const recordedLabel = t(`Lap ${lap} recorded`, `Pusingan ${lap} direkod`);
   const canUndo = completed || lap > 1;
 
   const handleTap = async () => {
@@ -238,7 +257,7 @@ export function SaiTapBar({ record }: { record: StageProps['record'] }) {
       onUndo={handleUndo}
       canUndo={canUndo}
       tapDisabled={completed}
-      disabledLabel="Sa'ie complete · 7 laps"
+      disabledLabel={t("Sa'ie complete · 7 laps", "Sa'ie selesai · 7 pusingan")}
     />
   );
 }

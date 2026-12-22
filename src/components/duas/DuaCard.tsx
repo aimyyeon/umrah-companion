@@ -1,6 +1,11 @@
 import { Check, ChevronDown, ChevronUp, LockKeyhole, MapPin } from 'lucide-react';
 import { ArabicText } from '../ArabicText';
-import { CATEGORY_LABELS, LOCATION_LABELS } from '../../lib/duaConstants';
+import {
+  getCategoryLabel,
+  getLocationLabel,
+  localizeDuaForDisplay,
+} from '../../lib/duaConstants';
+import { useT } from '../../lib/i18n';
 import type { UnifiedDuaItem } from '../../types/umrah';
 
 export interface DuaCardProps {
@@ -24,8 +29,11 @@ export function DuaCard({
   onMoveUp,
   onMoveDown,
 }: DuaCardProps) {
-  const title = dua.title.trim() || 'Untitled dua';
-  const preview = dua.translation || dua.body || dua.personalNotes || dua.transliteration || '';
+  const { lang, t } = useT();
+  const display = localizeDuaForDisplay(dua, lang);
+  const title = display.title.trim() || t('Untitled dua', 'Doa tanpa tajuk');
+  const preview =
+    display.translation || display.body || display.personalNotes || display.transliteration || '';
   const isSeeded = !dua.isCustom;
   const isCompleted = dua.isCompleted;
   const extraPins = Math.max(0, dua.pinnedLocations.length - 2);
@@ -42,7 +50,11 @@ export function DuaCard({
         type="button"
         role="checkbox"
         aria-checked={isCompleted}
-        aria-label={`${isCompleted ? 'Mark as not yet prayed' : 'Mark as prayed'}: ${title}`}
+        aria-label={`${
+          isCompleted
+            ? t('Mark as not yet prayed', 'Tanda belum dibaca')
+            : t('Mark as prayed', 'Tanda sudah dibaca')
+        }: ${title}`}
         onClick={() => onToggleCompleted(dua)}
         className={[
           'tap-target flex shrink-0 items-center justify-center self-start rounded-full border-2 transition-colors',
@@ -58,7 +70,7 @@ export function DuaCard({
       {reorderMode ? (
         <div className="min-w-0 flex-1 py-1">
           <DuaSummary
-            dua={dua}
+            dua={display}
             title={title}
             preview={preview}
             isSeeded={isSeeded}
@@ -70,11 +82,11 @@ export function DuaCard({
         <button
           type="button"
           onClick={() => onEdit(dua)}
-          aria-label={`Edit dua: ${title}`}
+          aria-label={`${t('Edit dua', 'Sunting doa')}: ${title}`}
           className="min-w-0 flex-1 rounded-xl py-1 text-left"
         >
           <DuaSummary
-            dua={dua}
+            dua={display}
             title={title}
             preview={preview}
             isSeeded={isSeeded}
@@ -91,7 +103,7 @@ export function DuaCard({
             type="button"
             onClick={() => onMoveUp(dua)}
             disabled={!canMoveUp}
-            aria-label={`Move up: ${title}`}
+            aria-label={`${t('Move up', 'Naikkan')}: ${title}`}
             className="tap-target flex items-center justify-center rounded-xl border border-line bg-bg text-fg transition-colors hover:border-accent disabled:opacity-30"
           >
             <ChevronUp aria-hidden="true" size={20} />
@@ -100,7 +112,7 @@ export function DuaCard({
             type="button"
             onClick={() => onMoveDown(dua)}
             disabled={!canMoveDown}
-            aria-label={`Move down: ${title}`}
+            aria-label={`${t('Move down', 'Turunkan')}: ${title}`}
             className="tap-target flex items-center justify-center rounded-xl border border-line bg-bg text-fg transition-colors hover:border-accent disabled:opacity-30"
           >
             <ChevronDown aria-hidden="true" size={20} />
@@ -126,6 +138,8 @@ function DuaSummary({
   isCompleted: boolean;
   extraPins: number;
 }) {
+  const { lang, t } = useT();
+
   return (
     <>
       <div className="flex items-start justify-between gap-2">
@@ -139,11 +153,14 @@ function DuaSummary({
         </h3>
         {isSeeded && (
           <span
-            title="Verified dua \u2014 original Arabic is protected"
+            title={t(
+              'Verified dua — original Arabic is protected',
+              'Doa sahih — teks Arab asal dilindungi',
+            )}
             className="mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent"
           >
             <LockKeyhole aria-hidden="true" size={11} />
-            Verified
+            {t('Verified', 'Sahih')}
           </span>
         )}
       </div>
@@ -164,7 +181,7 @@ function DuaSummary({
 
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
         <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-muted">
-          {CATEGORY_LABELS[dua.category]}
+          {getCategoryLabel(dua.category, lang)}
         </span>
         {dua.pinnedLocations.slice(0, 2).map((loc) => (
           <span
@@ -172,15 +189,17 @@ function DuaSummary({
             className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5 text-[11px] font-medium text-muted"
           >
             <MapPin aria-hidden="true" size={11} />
-            {LOCATION_LABELS[loc]}
+            {getLocationLabel(loc, lang)}
           </span>
         ))}
         {extraPins > 0 && (
-          <span className="text-[11px] font-medium text-muted">+{extraPins} more</span>
+          <span className="text-[11px] font-medium text-muted">
+            +{extraPins} {t('more', 'lagi')}
+          </span>
         )}
         {isCompleted && (
           <span className="inline-flex items-center rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold text-accent-fg">
-            Prayed
+            {t('Prayed', 'Dibaca')}
           </span>
         )}
       </div>
