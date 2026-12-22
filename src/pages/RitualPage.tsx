@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ChevronLeft, ChevronRight, Play } from 'lucide-react';
+import { Box, ChevronLeft, ChevronRight, Play } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
 import { GuardrailNote, PageHeader } from '../components/ui';
 import { StageStepper } from '../components/ritual/StageStepper';
@@ -70,8 +70,6 @@ export default function RitualPage() {
   const prevStage = index > 0 ? RITUAL_STAGES[index - 1] : null;
   const nextStage = index < TOTAL_STAGES - 1 ? RITUAL_STAGES[index + 1] : null;
   const done = isStageDone(stage, record);
-  // Live-Ritual Safety Lock: hide Practice Mode entry whenever a live Tawaf or Sa'ie is in progress.
-  const isLiveRitualActive = record.tawafLap > 0 || record.saiLap > 0;
 
   const goToStage = useCallback((target: RitualStage) => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
@@ -80,6 +78,32 @@ export default function RitualPage() {
 
   return (
     <div>
+      {/* Always-visible bright 3D Practice Mode CTA at the very top of /ritual */}
+      <div className="mb-4">
+        <Link
+          to="/ritual/practice"
+          className="tap-target flex w-full items-center justify-between gap-3 rounded-2xl bg-accent px-4 py-3 text-accent-fg shadow-md transition-opacity hover:opacity-95 active:opacity-90"
+        >
+          <span className="flex min-w-0 items-center gap-2.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-black/15">
+              <Box aria-hidden="true" size={19} />
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-extrabold leading-tight">
+                {t("Let's Practice Now (3D)", 'Latihan Sekarang (3D)')}
+              </span>
+              <span className="block truncate text-[11px] font-medium opacity-85">
+                {t(
+                  'Interactive 3D Umrah walkthrough · Safe rehearsal mode',
+                  'Panduan latihan 3D interaktif · Tidak ubah rekod ibadah',
+                )}
+              </span>
+            </span>
+          </span>
+          <Play aria-hidden="true" size={18} className="shrink-0 fill-current" />
+        </Link>
+      </div>
+
       <PageHeader
         title={t('Ritual Companion', 'Panduan Ibadah')}
         badge={
@@ -92,21 +116,6 @@ export default function RitualPage() {
           "Panduan sebelah tangan dari Miqat hingga Tawaf Wada'. Setiap ketikan disimpan di peranti ini.",
         )}
       />
-
-      {!isLoading && !isLiveRitualActive && (
-        <div className="mb-3.5 flex items-center justify-between gap-2">
-          <Link
-            to="/ritual/practice"
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-accent/40 bg-accent-soft px-4 py-1.5 text-xs font-bold text-accent shadow-sm transition-colors hover:bg-accent hover:text-accent-fg"
-          >
-            <Play aria-hidden="true" size={14} className="fill-current" />
-            {t("Let's Practice Now", 'Latihan Sekarang')}
-          </Link>
-          <span className="text-[11px] text-muted">
-            {t('Rehearsal · Safe mode', 'Latihan · Tidak ubah rekod')}
-          </span>
-        </div>
-      )}
 
       <div className="mb-4">
         <StageStepper stage={stage} onSelect={goToStage} />

@@ -1,6 +1,6 @@
-import { useCallback, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Gauge, Map as MapIcon, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Box, Gauge, Map as MapIcon, ShieldCheck } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
 import { useT } from '../lib/i18n';
 import {
@@ -12,14 +12,32 @@ import type { PracticeSessionState } from '../types/practice';
 import { Practice2DFallback } from '../components/practice/Practice2DFallback';
 import { CheckpointSheet } from '../components/practice/CheckpointSheet';
 
-const INITIAL_SESSION: PracticeSessionState = {
-  currentCheckpointIndex: 0,
-  playbackStatus: 'animating',
-  speedMultiplier: 1,
-  viewMode: '2d',
-  hilltopTapCount: 0,
-  usedNiatBersyaratInPractice: false,
-};
+const Practice3DScene = lazy(() => import('../components/practice/Practice3DScene'));
+
+function detectWebGLSupport(): boolean {
+  if (typeof document === 'undefined') return false;
+  try {
+    const canvas = document.createElement('canvas');
+    const ctx =
+      canvas.getContext('webgl2') ||
+      canvas.getContext('webgl') ||
+      canvas.getContext('experimental-webgl');
+    return Boolean(ctx);
+  } catch {
+    return false;
+  }
+}
+
+function createInitialSession(webglSupported: boolean): PracticeSessionState {
+  return {
+    currentCheckpointIndex: 0,
+    playbackStatus: 'animating',
+    speedMultiplier: 1,
+    viewMode: webglSupported ? '3d' : '2d',
+    hilltopTapCount: 0,
+    usedNiatBersyaratInPractice: false,
+  };
+}
 
 /**
  * Interactive Umrah Practice Mode (`/ritual/practice`).
@@ -31,7 +49,15 @@ export default function PracticePage() {
   const navigate = useNavigate();
   const { settings } = useSettings();
   const { lang, t } = useT();
-  const [session, setSession] = useState<PracticeSessionState>(INITIAL_SESSION);
+  const webglSupported = useMemo(() => detectWebGLSupport(), []);
+  const [session, setSession] = useState<PracticeSessionState>(() =>
+    createInitialSession(webglSupported),
+  );
+  const [fallbackNotice, setFallbackNotice] = useState<string | null>(() =>
+    webglSupported
+      ? null
+      : 'WebGL unavailable on this device — using lightweight 2D floorplan.',
+  );
 
   const checkpoint = useMemo(
     () =>
@@ -90,6 +116,25 @@ export default function PracticePage() {
     }));
   }, []);
 
+  const handleToggleViewMode = useCallback(() => {
+    if (!webglSupported) return;
+    setFallbackNotice(null);
+    setSession((prev) => ({
+      ...prev,
+      viewMode: prev.viewMode === '3d' ? '2d' : '3d',
+    }));
+  }, [webglSupported]);
+
+  const handleWebGLContextLost = useCallback(() => {
+    setSession((prev) => ({
+      ...prev,
+      viewMode: '2d',
+    }));
+    setFallbackNotice(
+      '3D graphics context paused by browser — switched to 2D floorplan.',
+    );
+  }, []);
+
   const handleStartWuduBreakDrill = useCallback(() => {
     setSession((prev) => ({
       ...prev,
@@ -139,15 +184,16 @@ export default function PracticePage() {
 
   const handleRestartPractice = useCallback(() => {
     setSession((prev) => ({
-      ...INITIAL_SESSION,
+      ...createInitialSession(webglSupported),
       speedMultiplier: prev.speedMultiplier,
+      viewMode: prev.viewMode,
     }));
-  }, []);
+  }, [webglSupported]);
 
   return (
     <div className="flex h-dvh w-full justify-center bg-bg text-fg">
       <div className="flex h-full w-full max-w-lg flex-col overflow-hidden border-x border-line/50 bg-bg">
-        {/* Top 55% — Interactive Viewport (2D SVG Prototype in Phase 6A) */}
+        {/* Top 55% — Interactive Viewport (3D Diorama or 2D SVG Fallback) */}
         <div className="relative flex h-[54%] min-h-[250px] shrink-0 flex-col">
           {/* Minimal Top Overlay Bar */}
           <header className="safe-top z-10 shrink-0 border-b border-line bg-surface/95 px-2.5 py-2 backdrop-blur-sm">
@@ -182,16 +228,34 @@ export default function PracticePage() {
                   <Gauge aria-hidden="true" size={13} className="text-accent" />
                   {session.speedMultiplier}x
                 </button>
-                <span
-                  title={t(
-                    '2D SVG floorplan mode (3D WebGL arrives in Phase 6B)',
-                    'Mod pelan 2D SVG (3D WebGL akan ditambah pada Fasa 6B)',
-                  )}
-                  className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-accent/40 bg-accent-soft px-2 text-[11px] font-extrabold text-accent"
+                <button
+                  type="button"
+                  onClick={handleToggleViewMode}
+                  disabled={!webglSupported}
+                  aria-label={
+                    session.viewMode === '3d'
+                      ? t('Switch to 2D battery-saver floorplan', 'Tukar ke pelan 2D jimat bateri')
+                      : t('Switch to 3D interactive diorama', 'Tukar ke diorama 3D interaktif')
+                  }
+                  title={
+                    session.viewMode === '3d'
+                      ? t('Switch to 2D floorplan', 'Tukar ke pelan 2D')
+                      : t('Switch to 3D view', 'Tukar ke paparan 3D')
+                  }
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-accent/40 bg-accent-soft px-2 text-[11px] font-extrabold text-accent transition-colors hover:bg-accent hover:text-accent-fg disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <MapIcon aria-hidden="true" size={13} />
-                  2D
-                </span>
+                  {session.viewMode === '3d' ? (
+                    <>
+                      <Box aria-hidden="true" size={13} />
+                      3D
+                    </>
+                  ) : (
+                    <>
+                      <MapIcon aria-hidden="true" size={13} />
+                      2D
+                    </>
+                  )}
+                </button>
               </div>
             </div>
 
@@ -222,16 +286,55 @@ export default function PracticePage() {
             </nav>
           </header>
 
-          {/* Animated Top-Down SVG Floorplan */}
+          {/* Non-blocking WebGL fallback notice */}
+          {fallbackNotice && (
+            <div className="z-10 flex items-center justify-between gap-2 border-b border-line bg-amber-500/15 px-3 py-1 text-[11px] font-medium text-fg">
+              <span className="truncate">{fallbackNotice}</span>
+              <button
+                type="button"
+                onClick={() => setFallbackNotice(null)}
+                className="shrink-0 text-[10px] font-bold underline"
+              >
+                {t('Dismiss', 'Tutup')}
+              </button>
+            </div>
+          )}
+
+          {/* 3D Procedural Diorama (Lazy) or 2D SVG Fallback */}
           <div className="min-h-0 flex-1">
-            <Practice2DFallback
-              checkpoint={checkpoint}
-              playbackStatus={session.playbackStatus}
-              speedMultiplier={session.speedMultiplier}
-              profile={settings.profile}
-              theme={settings.theme}
-              onSegmentComplete={handleSegmentComplete}
-            />
+            {session.viewMode === '3d' && webglSupported ? (
+              <Suspense
+                fallback={
+                  <Practice2DFallback
+                    checkpoint={checkpoint}
+                    playbackStatus={session.playbackStatus}
+                    speedMultiplier={session.speedMultiplier}
+                    profile={settings.profile}
+                    theme={settings.theme}
+                    onSegmentComplete={handleSegmentComplete}
+                  />
+                }
+              >
+                <Practice3DScene
+                  checkpoint={checkpoint}
+                  playbackStatus={session.playbackStatus}
+                  speedMultiplier={session.speedMultiplier}
+                  profile={settings.profile}
+                  theme={settings.theme}
+                  onSegmentComplete={handleSegmentComplete}
+                  onWebGLContextLost={handleWebGLContextLost}
+                />
+              </Suspense>
+            ) : (
+              <Practice2DFallback
+                checkpoint={checkpoint}
+                playbackStatus={session.playbackStatus}
+                speedMultiplier={session.speedMultiplier}
+                profile={settings.profile}
+                theme={settings.theme}
+                onSegmentComplete={handleSegmentComplete}
+              />
+            )}
           </div>
         </div>
 
