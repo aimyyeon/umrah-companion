@@ -19,13 +19,13 @@ import type { LocationPin, UnifiedDuaItem } from '../../types/umrah';
 /* Helpers                                                             */
 /* ------------------------------------------------------------------ */
 
-function createNewDua(sortOrder: number): UnifiedDuaItem {
+function createNewDua(sortOrder: number, pinnedLocations: LocationPin[] = []): UnifiedDuaItem {
   const now = Date.now();
   return {
     id: uid(),
     title: '',
     category: 'self_akhirah',
-    pinnedLocations: [],
+    pinnedLocations: [...pinnedLocations],
     isCustom: true,
     isCompleted: false,
     sortOrder,
@@ -69,13 +69,17 @@ type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 function DuaEditorBody({
   initial,
   sortOrder,
+  defaultPinnedLocations,
   onClose,
 }: {
   initial: UnifiedDuaItem | null;
   sortOrder: number;
+  defaultPinnedLocations?: LocationPin[];
   onClose: () => void;
 }) {
-  const [draft, setDraft] = useState<UnifiedDuaItem>(() => initial ?? createNewDua(sortOrder));
+  const [draft, setDraft] = useState<UnifiedDuaItem>(
+    () => initial ?? createNewDua(sortOrder, defaultPinnedLocations),
+  );
   const [status, setStatus] = useState<SaveStatus>('idle');
   const [unlocked, setUnlocked] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -476,10 +480,21 @@ export interface DuaEditorSheetProps {
   initial: UnifiedDuaItem | null;
   /** sortOrder to assign if a new dua is created. */
   sortOrder: number;
+  /**
+   * Location pins pre-selected on a newly created dua. Ritual screens pass the
+   * moment the user is standing in so the dua surfaces there automatically.
+   */
+  defaultPinnedLocations?: LocationPin[];
   onClose: () => void;
 }
 
-export function DuaEditorSheet({ open, initial, sortOrder, onClose }: DuaEditorSheetProps) {
+export function DuaEditorSheet({
+  open,
+  initial,
+  sortOrder,
+  defaultPinnedLocations,
+  onClose,
+}: DuaEditorSheetProps) {
   return (
     <Sheet
       open={open}
@@ -491,7 +506,14 @@ export function DuaEditorSheet({ open, initial, sortOrder, onClose }: DuaEditorS
           : 'Auto-saved to this device on every keystroke.'
       }
     >
-      {open && <DuaEditorBody initial={initial} sortOrder={sortOrder} onClose={onClose} />}
+      {open && (
+        <DuaEditorBody
+          initial={initial}
+          sortOrder={sortOrder}
+          defaultPinnedLocations={defaultPinnedLocations}
+          onClose={onClose}
+        />
+      )}
     </Sheet>
   );
 }

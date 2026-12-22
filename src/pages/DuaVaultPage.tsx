@@ -190,9 +190,42 @@ export default function DuaVaultPage() {
         </div>
       ) : (
         <div id="vault-panel-duas" role="tabpanel" aria-labelledby="vault-tab-duas" className="space-y-4">
-          {/* Search */}
-          <div className="relative">
-            <Search
+          {isLoading ? (
+            <p className="px-1 py-8 text-center text-sm text-muted">Loading your vault&hellip;</p>
+          ) : all.length === 0 ? (
+            <div className="flex flex-col items-center rounded-2xl border border-line bg-surface px-5 py-8 text-center">
+              <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+                <Heart aria-hidden="true" size={26} />
+              </span>
+              <h2 className="text-base font-bold">Your Dua Vault is empty</h2>
+              <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-muted">
+                Write your own duas, or paste a list from WhatsApp and Notes. Everything you add is
+                saved on this device straight away. Already have a backup file? Restore it below.
+              </p>
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditor({ initial: null })}
+                  className="tap-target inline-flex items-center gap-2 rounded-xl bg-accent px-4 text-sm font-bold text-accent-fg transition-opacity hover:opacity-90"
+                >
+                  <Plus aria-hidden="true" size={18} />
+                  Add your first dua
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBulkOpen(true)}
+                  className="tap-target inline-flex items-center gap-2 rounded-xl border border-line bg-bg px-4 text-sm font-semibold text-fg transition-colors hover:border-accent"
+                >
+                  <ClipboardPaste aria-hidden="true" size={17} />
+                  Bulk paste
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              {/* Search */}
+              <div className="relative">
+                <Search
               aria-hidden="true"
               size={18}
               className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
@@ -311,30 +344,7 @@ export default function DuaVaultPage() {
           )}
 
           {/* List */}
-          {isLoading ? (
-            <p className="px-1 py-8 text-center text-sm text-muted">Loading your vault&hellip;</p>
-          ) : all.length === 0 ? (
-            <div className="flex flex-col items-center rounded-2xl border border-line bg-surface px-5 py-8 text-center">
-              <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
-                <Heart aria-hidden="true" size={26} />
-              </span>
-              <h2 className="text-base font-bold">Your Dua Vault is empty</h2>
-              <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-muted">
-                Write your own duas, or paste a list from WhatsApp and Notes. Everything you add is
-                saved on this device straight away.
-              </p>
-              <div className="mt-4 flex flex-wrap justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setEditor({ initial: null })}
-                  className="tap-target inline-flex items-center gap-2 rounded-xl bg-accent px-4 text-sm font-bold text-accent-fg"
-                >
-                  <Plus aria-hidden="true" size={18} />
-                  Add your first dua
-                </button>
-              </div>
-            </div>
-          ) : filtered.length === 0 ? (
+          {filtered.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-line px-5 py-8 text-center">
               <p className="text-sm font-semibold">No duas match {filtersActive ? 'your filters' : 'this view'}.</p>
               <button
@@ -362,6 +372,8 @@ export default function DuaVaultPage() {
                 </li>
               ))}
             </ul>
+          )}
+            </>
           )}
 
           <BackupPanel />

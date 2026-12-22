@@ -1,63 +1,64 @@
-import { useState } from 'react';
-import { BookOpen } from 'lucide-react';
-import { GuardrailNote, PageHeader, PlannedList, SectionCard } from '../components/ui';
-import type { SeerahEntry } from '../types/umrah';
-
-type City = SeerahEntry['city'];
-
-const CITIES: { id: City; label: string; topics: string[] }[] = [
-  {
-    id: 'mecca',
-    label: 'Mecca',
-    topics: [
-      'Ibrahim, Hajar & Ismail \u2014 the Kaaba, Zamzam and Sa\u2019ie',
-      'Treaty of Hudaybiyyah & Umrat al-Qada',
-      'Conquest of Mecca (Fath Makkah)',
-      'Jabal al-Noor (Hira) and Jabal Thawr',
-      'Jannat al-Mu\u2019alla',
-    ],
-  },
-  {
-    id: 'madinah',
-    label: 'Madinah',
-    topics: [
-      'Masjid an-Nabawi & Rawdah adab',
-      'Masjid Quba \u2014 linked to the Umrah reward',
-      'Battle of Uhud & the martyrs',
-      'Masjid al-Qiblatayn',
-    ],
-  },
-  {
-    id: 'taif',
-    label: 'Taif',
-    topics: [
-      'The Year of Sorrow (\u2018Am al-Huzn)',
-      'The complete Dua of Taif',
-      'Masjid Addas',
-      'Qarn al-Manazil (As-Sayl al-Kabir) \u2014 miqat connection and the Shafi\u2019i Tawaf Wada\u2019 reminder before travelling to Taif',
-    ],
-  },
-];
+import { useMemo, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { SeerahCard } from '../components/seerah/SeerahCard';
+import { GuardrailNote, PageHeader } from '../components/ui';
+import { db } from '../db/dexieDb';
+import { setSeerahRead } from '../db/travelRepository';
+import {
+  SEERAH_CITIES,
+  SEERAH_ENTRIES,
+  type SeerahCity,
+} from '../lib/seerahConstants';
 
 export default function SeerahPage() {
-  const [city, setCity] = useState<City>('mecca');
-  const active = CITIES.find((c) => c.id === city) ?? CITIES[0]!;
+  const [city, setCity] = useState<SeerahCity>('mecca');
+  const readRecords = useLiveQuery(() => db.seerahRead.toArray(), []);
+
+  const readIds = useMemo(
+    () => new Set((readRecords ?? []).map((r) => r.id)),
+    [readRecords],
+  );
+
+  const cityEntries = useMemo(
+    () => SEERAH_ENTRIES.filter((entry) => entry.city === city),
+    [city],
+  );
+
+  const totalRead = useMemo(
+    () => SEERAH_ENTRIES.filter((entry) => readIds.has(entry.id)).length,
+    [readIds],
+  );
+
+  const cityCounts = useMemo(() => {
+    const map: Record<SeerahCity, { read: number; total: number }> = {
+      mecca: { read: 0, total: 0 },
+      madinah: { read: 0, total: 0 },
+      taif: { read: 0, total: 0 },
+    };
+    for (const entry of SEERAH_ENTRIES) {
+      map[entry.city].total += 1;
+      if (readIds.has(entry.id)) map[entry.city].read += 1;
+    }
+    return map;
+  }, [readIds]);
 
   return (
     <div>
       <PageHeader
-        title="Seerah &amp; Ziyarah"
-        badge="Phase 4"
-        subtitle={'The history behind each place you will stand in \u2014 Mecca, Madinah and Taif.'}
+        title="Seerah & Ziyarah"
+        badge={`${totalRead} / ${SEERAH_ENTRIES.length} read`}
+        subtitle="The history behind each place you will stand in — switch between Pre-Trip Study and 60-second On-Site Cards."
       />
 
+      {/* City tabs */}
       <div
         role="tablist"
         aria-label="City"
         className="mb-4 grid grid-cols-3 gap-1.5 rounded-2xl border border-line bg-surface p-1.5"
       >
-        {CITIES.map((c) => {
+        {SEERAH_CITIES.map((c) => {
           const selected = c.id === city;
+          const counts = cityCounts[c.id];
           return (
             <button
               key={c.id}
@@ -66,43 +67,36 @@ export default function SeerahPage() {
               aria-selected={selected}
               onClick={() => setCity(c.id)}
               className={[
-                'tap-target rounded-xl px-2 text-sm font-semibold transition-colors',
+                'tap-target flex flex-col items-center justify-center rounded-xl px-2 py-1.5 transition-colors',
                 selected ? 'bg-accent text-accent-fg shadow-sm' : 'text-muted hover:text-fg',
               ].join(' ')}
             >
-              {c.label}
+              <span className="text-sm font-bold leading-tight">{c.label}</span>
+              <span className="mt-0.5 text-[10px] font-semibold tabular-nums opacity-80">
+                {counts.read}/{counts.total} read
+              </span>
             </button>
           );
         })}
       </div>
 
-      <SectionCard title={`${active.label} \u00b7 planned entries`} className="mb-4">
-        <ul className="space-y-3">
-          {active.topics.map((topic) => (
-            <li key={topic} className="flex gap-3">
-              <BookOpen
-                aria-hidden="true"
-                size={17}
-                className="mt-0.5 shrink-0 text-accent"
-              />
-              <span className="text-sm leading-relaxed">{topic}</span>
-            </li>
-          ))}
-        </ul>
-      </SectionCard>
-
-      <PlannedList
-        items={[
-          'Dual reading mode per entry: Pre-Trip Study and a 60-second On-Site Card',
-          'On-Site Card shows what happened here, the link to Umrah, recommended adab, and misconceptions to avoid',
-          'Mark entries as read during pre-trip preparation',
-          'The Taif entry links directly to the Shafi\u2019i Tawaf Wada\u2019 ruling',
-        ]}
-      />
+      {/* Entries */}
+      <div className="space-y-3">
+        {cityEntries.map((entry) => (
+          <SeerahCard
+            key={entry.id}
+            entry={entry}
+            isRead={readIds.has(entry.id)}
+            onToggleRead={(next) => void setSeerahRead(entry.id, next)}
+          />
+        ))}
+      </div>
 
       <GuardrailNote>
-        Seerah narratives, Quran and hadith references will be populated manually from verified
-        sources. Nothing on this screen is generated text.
+        Your read progress is saved locally on this device. Seerah narratives, Quran and hadith
+        references are entered manually in{' '}
+        <span className="font-mono">src/data/seerahGuide.json</span> (Phase 5) &mdash; nothing on
+        this screen is generated text.
       </GuardrailNote>
     </div>
   );

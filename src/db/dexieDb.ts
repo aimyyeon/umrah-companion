@@ -5,8 +5,29 @@ import type {
   UnifiedDuaItem,
 } from '../types/umrah';
 
-/** Single-row table for the in-progress ritual state (Phase 3). */
-export type RitualProgressRecord = RitualProgressState & { id: 'current' };
+/** Rawdah pre-entry / execution ticks (Phase 3). */
+export interface RawdahChecklistState {
+  permitReady: boolean;
+  wuduConfirmed: boolean;
+  gateNoteReviewed: boolean;
+  prayedTwoRakaat: boolean;
+}
+
+/**
+ * Single-row ritual state. Extends the PRD `RitualProgressState` with the few
+ * extra local flags the Phase 3 engine needs (completion markers, Tahallul
+ * verification ticks and the Rawdah checklist). The PRD fields keep their
+ * original names and ranges.
+ */
+export interface RitualRecord extends RitualProgressState {
+  id: 'current';
+  tawafCompleted: boolean;
+  saiCompleted: boolean;
+  tahallulStrands: boolean;
+  tahallulAurah: boolean;
+  rawdahChecklist: RawdahChecklistState;
+  rawdahGateNote: string;
+}
 
 /** Offline document blobs (permits, boarding passes, visa) — Phase 4. */
 export interface TravelDoc {
@@ -15,6 +36,49 @@ export interface TravelDoc {
   kind: 'rawdah_permit' | 'boarding_pass' | 'visa' | 'other';
   blob: Blob;
   mimeType: string;
+  createdAt: number;
+}
+
+/** Dynamic Saudi travel logistics checklist items (Module 1, Tab C). */
+export type LogisticsCategory = 'nusuk' | 'zamzam' | 'medications' | 'power_bank' | 'packing';
+
+export interface LogisticsItem {
+  id: string;
+  category: LogisticsCategory;
+  title: string;
+  note?: string;
+  isChecked: boolean;
+  isCustom: boolean;
+  sortOrder: number;
+  createdAt: number;
+}
+
+/** Persisted read status for Seerah entries (Module 4). */
+export interface SeerahReadRecord {
+  id: string;
+  readAt: number;
+}
+
+/** Hotel taxi cards shown full-screen in Arabic + English (Module 5). */
+export interface TaxiCard {
+  id: string;
+  city: 'Makkah' | 'Madinah' | 'Taif' | 'Jeddah' | 'Other';
+  hotelNameEnglish: string;
+  hotelNameArabic: string;
+  addressEnglish?: string;
+  addressArabic?: string;
+  sortOrder: number;
+  updatedAt: number;
+}
+
+/** Emergency & trip contacts (Module 5). */
+export interface EmergencyContact {
+  id: string;
+  label: string;
+  role: 'saudi_emergency' | 'mutawif' | 'companion' | 'embassy' | 'other';
+  phone: string;
+  note?: string;
+  sortOrder: number;
   createdAt: number;
 }
 
@@ -27,8 +91,12 @@ export interface AppMeta {
 export class UmrahDatabase extends Dexie {
   duas!: Table<UnifiedDuaItem, string>;
   salamRequests!: Table<SalamRequest, string>;
-  ritualState!: Table<RitualProgressRecord, string>;
+  ritualState!: Table<RitualRecord, string>;
   travelDocs!: Table<TravelDoc, string>;
+  logisticsItems!: Table<LogisticsItem, string>;
+  seerahRead!: Table<SeerahReadRecord, string>;
+  taxiCards!: Table<TaxiCard, string>;
+  emergencyContacts!: Table<EmergencyContact, string>;
   meta!: Table<AppMeta, string>;
 
   constructor() {
@@ -41,6 +109,18 @@ export class UmrahDatabase extends Dexie {
       salamRequests: 'id, isConveyed, createdAt',
       ritualState: 'id',
       travelDocs: 'id, kind, createdAt',
+      meta: 'key',
+    });
+
+    this.version(2).stores({
+      duas: 'id, category, sortOrder, isCompleted, isCustom, updatedAt, *pinnedLocations',
+      salamRequests: 'id, isConveyed, createdAt',
+      ritualState: 'id',
+      travelDocs: 'id, kind, createdAt',
+      logisticsItems: 'id, category, sortOrder, isChecked, createdAt',
+      seerahRead: 'id, readAt',
+      taxiCards: 'id, sortOrder, updatedAt',
+      emergencyContacts: 'id, sortOrder, createdAt',
       meta: 'key',
     });
   }

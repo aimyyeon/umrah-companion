@@ -8,12 +8,20 @@ import {
   setSalamConveyed,
 } from '../../db/duaRepository';
 
+export interface SalamPanelProps {
+  title?: string;
+  subtitle?: string;
+}
+
 /**
  * Editable Salam Entrustment list. Each entry is someone who asked you to
- * convey their salam to Rasulullah SAW. Phase 3's Rawdah screen reads the same
- * `salamRequests` table.
+ * convey their salam to Rasulullah SAW. Shared by the Dua Vault (Salam tab)
+ * and the Rawdah screen — both read the same `salamRequests` table.
  */
-export function SalamPanel() {
+export function SalamPanel({
+  title = 'Salam entrustments',
+  subtitle = 'Family and friends who asked you to convey their salam at the Rawdah. Tick each one off as you convey it.',
+}: SalamPanelProps = {}) {
   const requests = useLiveQuery(() => db.salamRequests.orderBy('createdAt').toArray(), []);
   const [name, setName] = useState('');
   const [note, setNote] = useState('');
@@ -49,11 +57,8 @@ export function SalamPanel() {
             <UserRound aria-hidden="true" size={20} />
           </span>
           <div className="min-w-0">
-            <h2 className="text-base font-bold">Salam entrustments</h2>
-            <p className="mt-0.5 text-sm leading-relaxed text-muted">
-              Family and friends who asked you to convey their salam at the Rawdah. Tick each one
-              off as you convey it.
-            </p>
+            <h2 className="text-base font-bold">{title}</h2>
+            <p className="mt-0.5 text-sm leading-relaxed text-muted">{subtitle}</p>
           </div>
         </div>
 
@@ -105,7 +110,7 @@ export function SalamPanel() {
       {list.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line px-4 py-6 text-center text-sm leading-relaxed text-muted">
           Nobody on the list yet. Add the names as they come in, even while offline &mdash; they
-          will be ready on the Rawdah screen.
+          will be ready here and on the Rawdah screen.
         </div>
       ) : (
         <div className="space-y-2">
@@ -166,8 +171,7 @@ export function SalamPanel() {
       )}
 
       <p className="rounded-2xl border border-dashed border-line px-4 py-3 text-xs leading-relaxed text-muted">
-        The Ziarah Maqam adab and salam wording will be shown on the Rawdah screen in Phase 3,
-        added manually from vetted sources. This list is stored only on this device.
+        Stored only on this device and shared between My Duas and the Rawdah screen.
       </p>
     </div>
   );

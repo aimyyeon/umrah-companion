@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { BottomNav } from './components/BottomNav';
+import { EmergencyDrawer } from './components/EmergencyDrawer';
 import { PwaStatus } from './components/PwaStatus';
 import { SettingsSheet } from './components/SettingsSheet';
 import { TopBar } from './components/TopBar';
+import { RitualLayout } from './components/ritual/RitualLayout';
+import { EmergencyDrawerProvider } from './context/EmergencyDrawerContext';
 import verifiedDuaSeeds from './data/verifiedDuas.json';
 import { seedVerifiedDuas } from './db/seed';
 import DuaVaultPage from './pages/DuaVaultPage';
+import RawdahPage from './pages/RawdahPage';
 import RitualPage from './pages/RitualPage';
 import RulesPage from './pages/RulesPage';
 import SeerahPage from './pages/SeerahPage';
@@ -31,33 +35,39 @@ export default function App() {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-dvh bg-bg text-fg">
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-xl focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-accent-fg"
-      >
-        Skip to content
-      </a>
+    <EmergencyDrawerProvider>
+      <div className="min-h-dvh bg-bg text-fg">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-xl focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-accent-fg"
+        >
+          Skip to content
+        </a>
 
-      <TopBar onOpenSettings={openSettings} />
+        <TopBar onOpenSettings={openSettings} />
 
-      <main
-        id="main"
-        className="mx-auto w-full max-w-lg px-4 pb-[calc(92px+env(safe-area-inset-bottom,0px))] pt-5"
-      >
-        <Routes>
-          <Route path="/" element={<Navigate to="/ritual" replace />} />
-          <Route path="/ritual" element={<RitualPage />} />
-          <Route path="/duas" element={<DuaVaultPage />} />
-          <Route path="/rules" element={<RulesPage />} />
-          <Route path="/history" element={<SeerahPage />} />
-          <Route path="*" element={<Navigate to="/ritual" replace />} />
-        </Routes>
-      </main>
+        <main
+          id="main"
+          className="mx-auto w-full max-w-lg px-4 pb-[calc(92px+env(safe-area-inset-bottom,0px))] pt-5"
+        >
+          <Routes>
+            <Route path="/" element={<Navigate to="/ritual" replace />} />
+            <Route path="/ritual" element={<RitualLayout />}>
+              <Route index element={<RitualPage />} />
+              <Route path="rawdah" element={<RawdahPage />} />
+            </Route>
+            <Route path="/duas" element={<DuaVaultPage />} />
+            <Route path="/rules" element={<RulesPage />} />
+            <Route path="/history" element={<SeerahPage />} />
+            <Route path="*" element={<Navigate to="/ritual" replace />} />
+          </Routes>
+        </main>
 
-      <BottomNav />
-      <SettingsSheet open={settingsOpen} onClose={closeSettings} />
-      <PwaStatus />
-    </div>
+        <BottomNav />
+        <SettingsSheet open={settingsOpen} onClose={closeSettings} />
+        <EmergencyDrawer />
+        <PwaStatus />
+      </div>
+    </EmergencyDrawerProvider>
   );
 }

@@ -1,4 +1,5 @@
-import { Moon, Settings, Sun } from 'lucide-react';
+import { BriefcaseMedical, Moon, Settings, Sun } from 'lucide-react';
+import { useEmergencyDrawer } from '../context/EmergencyDrawerContext';
 import { useSettings } from '../context/SettingsContext';
 
 function BrandMark() {
@@ -18,6 +19,7 @@ function BrandMark() {
 
 export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
   const { settings, toggleTheme } = useSettings();
+  const { openDrawer } = useEmergencyDrawer();
   const nextThemeLabel =
     settings.theme === 'night' ? 'Switch to Sunlight mode' : 'Switch to OLED Night mode';
 
@@ -56,6 +58,15 @@ export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
             className="tap-target flex items-center justify-center rounded-xl text-muted transition-colors hover:text-fg"
           >
             <Settings aria-hidden="true" size={21} />
+          </button>
+          <button
+            type="button"
+            onClick={() => openDrawer('taxi')}
+            aria-label="Open travel and emergency drawer"
+            title="Travel & Emergency"
+            className="tap-target flex items-center justify-center rounded-xl border border-accent/40 bg-accent-soft px-2.5 text-accent transition-colors hover:bg-accent hover:text-accent-fg"
+          >
+            <BriefcaseMedical aria-hidden="true" size={20} />
           </button>
         </div>
       </div>

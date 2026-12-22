@@ -1,143 +1,233 @@
-import { Settings, UserRound } from 'lucide-react';
+import { useCallback, useEffect, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
-import { GuardrailNote, PageHeader, PlannedList, SectionCard } from '../components/ui';
+import { GuardrailNote, PageHeader } from '../components/ui';
+import { StageStepper } from '../components/ritual/StageStepper';
+import { PinnedDuas } from '../components/ritual/PinnedDuas';
+import { MiqatStage } from '../components/ritual/stages/MiqatStage';
+import { HaramEntryStage } from '../components/ritual/stages/HaramEntryStage';
+import { TawafStage, TawafTapBar } from '../components/ritual/stages/TawafStage';
+import { PostTawafStage } from '../components/ritual/stages/PostTawafStage';
+import { SaiStage, SaiTapBar } from '../components/ritual/stages/SaiStage';
+import { TahallulStage } from '../components/ritual/stages/TahallulStage';
+import { TawafWadaStage } from '../components/ritual/stages/TawafWadaStage';
+import {
+  defaultRitualRecord,
+  loadRitualRecord,
+  mutateRitual,
+} from '../db/ritualRepository';
+import type { RitualRecord } from '../db/dexieDb';
+import {
+  RITUAL_STAGES,
+  STAGE_META,
+  TOTAL_STAGES,
+  isRitualStage,
+  stageIndex,
+  type RitualStage,
+} from '../lib/ritualConstants';
 
-interface StagePreview {
-  n: number;
-  title: string;
-  description: string;
+/** True once the current stage's own checks are satisfied. */
+function isStageDone(stage: RitualStage, record: RitualRecord): boolean {
+  switch (stage) {
+    case 'tawaf':
+      return record.tawafCompleted;
+    case 'sai':
+      return record.saiCompleted;
+    case 'tahallul':
+      return record.tahallulStrands && record.tahallulAurah;
+    default:
+      return true;
+  }
 }
 
-const STAGES: StagePreview[] = [
-  {
-    n: 1,
-    title: 'Miqat & Niyyah',
-    description: 'Ihram intention at the miqat, optional Niat Bersyarat, and Talbiyah.',
-  },
-  {
-    n: 2,
-    title: 'Entering Masjid al-Haram',
-    description: 'Entry etiquette and the first sight of the Kaaba.',
-  },
-  {
-    n: 3,
-    title: 'Tawaf (7 circuits)',
-    description:
-      'Large-tap circuit counter with Undo, Shafi\u2019i Pause / Renew Wudu, and pinned duas.',
-  },
-  {
-    n: 4,
-    title: 'Post-Tawaf',
-    description: 'Two raka\u2019at Sunnah Tawaf, Zamzam, and Multazam.',
-  },
-  {
-    n: 5,
-    title: 'Sa\u2019ie (7 laps)',
-    description: 'Safa \u2194 Marwa directional counter with prompts at each end.',
-  },
-  {
-    n: 6,
-    title: 'Tahallul',
-    description: 'Three-strand hair-cutting verification and exit from Ihram.',
-  },
-  {
-    n: 7,
-    title: 'Tawaf Wada\u2019',
-    description:
-      'Farewell tawaf before leaving Mecca \u2014 including trips to Taif, Madinah or Jeddah.',
-  },
-];
-
+/**
+ * Context-aware ritual companion: a 7-stage linear flow from Miqat to Tawaf
+ * Wada' with a persisted current stage, Tawaf and Sa'ie counters, and pinned
+ * duas at every step. The Rawdah companion lives on `/ritual/rawdah`.
+ */
 export default function RitualPage() {
   const { settings } = useSettings();
-  const isFemale = settings.profile === 'female';
+  const profile = settings.profile;
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Allow cross-links (e.g. Taif Seerah → Tawaf Wada') to jump directly to a stage.
+  const requestedStage = searchParams.get('stage');
+  useEffect(() => {
+    if (requestedStage && isRitualStage(requestedStage)) {
+      void mutateRitual(() => ({ currentStage: requestedStage }));
+      const next = new URLSearchParams(searchParams);
+      next.delete('stage');
+      setSearchParams(next, { replace: true });
+    }
+  }, [requestedStage, searchParams, setSearchParams]);
+
+  // Wrapped so `undefined` means "still loading" (no row is also a valid state).
+  const loaded = useLiveQuery(async () => ({ record: await loadRitualRecord() }), []);
+  const isLoading = loaded === undefined;
+  const record = useMemo(() => loaded?.record ?? defaultRitualRecord(), [loaded]);
+
+  const stage: RitualStage = isRitualStage(record.currentStage)
+    ? record.currentStage
+    : RITUAL_STAGES[0];
+  const meta = STAGE_META[stage];
+  const index = stageIndex(stage);
+  const prevStage = index > 0 ? RITUAL_STAGES[index - 1] : null;
+  const nextStage = index < TOTAL_STAGES - 1 ? RITUAL_STAGES[index + 1] : null;
+  const done = isStageDone(stage, record);
+
+  const goToStage = useCallback((target: RitualStage) => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    void mutateRitual(() => ({ currentStage: target }));
+  }, []);
 
   return (
     <div>
       <PageHeader
         title="Ritual Companion"
-        badge="Phase 3"
-        subtitle="A calm, one-handed guide from Miqat to Tawaf Wada'. The interactive engine lands in Phase 3."
+        badge={`${profile === 'female' ? 'Female' : 'Male'} profile`}
+        subtitle="One-handed guide from Miqat to Tawaf Wada'. Every tap and tick is saved on this device."
       />
 
-      <SectionCard title="Active ritual profile" className="mb-4">
-        <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
-            <UserRound aria-hidden="true" size={20} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-base font-bold">{isFemale ? 'Female profile' : 'Male profile'}</p>
-            <p className="mt-1 text-sm leading-relaxed text-muted">
-              {isFemale
-                ? 'Women\u2019s rulings are surfaced first (Niat Bersyarat, haid guidance, Rawdah entry). Men\u2019s Raml and Idtiba\u2019 cues stay hidden.'
-                : 'Raml and Idtiba\u2019 cues will be available during Tawaf. Women\u2019s rulings remain readable under Rules.'}
-            </p>
-            <p className="mt-2 flex items-center gap-1.5 text-xs text-muted">
-              <Settings aria-hidden="true" size={13} />
-              Change this any time in Settings (gear icon above).
-            </p>
-          </div>
-        </div>
-      </SectionCard>
+      <div className="mb-4">
+        <StageStepper stage={stage} onSelect={goToStage} />
+      </div>
 
-      <SectionCard title="7-stage flow" className="mb-4">
-        <ol className="relative space-y-1">
-          {STAGES.map((stage, index) => (
-            <li key={stage.n} className="relative flex gap-3.5 pb-4 last:pb-0">
-              {index < STAGES.length - 1 && (
-                <span
-                  aria-hidden="true"
-                  className="absolute left-[15px] top-8 h-[calc(100%-28px)] w-px bg-line"
-                />
+      {isLoading ? (
+        <p className="rounded-2xl border border-line bg-surface px-4 py-8 text-center text-sm text-muted">
+          Loading your ritual progress&hellip;
+        </p>
+      ) : (
+        <>
+          <section aria-labelledby="stage-heading">
+            <div className="mb-3">
+              <p className="text-xs font-bold uppercase tracking-wider text-accent">
+                Stage {meta.step} of {TOTAL_STAGES}
+              </p>
+              <h2 id="stage-heading" className="mt-0.5 text-xl font-bold leading-snug">
+                {meta.title}
+              </h2>
+              <p className="mt-1 text-sm leading-relaxed text-muted">{meta.subtitle}</p>
+            </div>
+
+            <div className="space-y-3.5">
+              {stage === 'miqat' && (
+                <>
+                  <MiqatStage record={record} profile={profile} />
+                  <PinnedDuas
+                    title="Duas at the Miqat"
+                    hint="Talbiyah and Niyyah wording from vetted sources appears here once added, alongside your own Miqat duas."
+                    locations={STAGE_META.miqat.locations}
+                    defaultPin="miqat"
+                  />
+                </>
               )}
-              <span className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line bg-bg text-sm font-bold text-muted">
-                {stage.n}
-              </span>
-              <div className="min-w-0 flex-1 pt-0.5">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold leading-snug">{stage.title}</h3>
-                  <span className="shrink-0 rounded-full bg-surface-2 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted">
-                    Soon
+
+              {stage === 'haram_entry' && (
+                <>
+                  <HaramEntryStage />
+                  <PinnedDuas
+                    title="At the first sight of the Kaaba"
+                    hint="Duas pinned to First sight of Kaaba — verified and personal."
+                    locations={STAGE_META.haram_entry.locations}
+                    defaultPin="first_sight_kaaba"
+                  />
+                </>
+              )}
+
+              {stage === 'tawaf' && <TawafStage record={record} profile={profile} />}
+
+              {stage === 'post_tawaf' && (
+                <>
+                  <PostTawafStage />
+                  <PinnedDuas
+                    title="Multazam & Zamzam duas"
+                    hint="Duas pinned to Multazam or Zamzam."
+                    locations={STAGE_META.post_tawaf.locations}
+                    defaultPin="multazam"
+                  />
+                </>
+              )}
+
+              {stage === 'sai' && <SaiStage record={record} profile={profile} />}
+
+              {stage === 'tahallul' && (
+                <>
+                  <TahallulStage record={record} profile={profile} />
+                  <PinnedDuas
+                    title="Duas at the end of Marwa"
+                    hint="Duas pinned to End of Marwa."
+                    locations={STAGE_META.tahallul.locations}
+                    defaultPin="end_of_marwa"
+                  />
+                </>
+              )}
+
+              {stage === 'tawaf_wada' && (
+                <>
+                  <TawafWadaStage />
+                  <PinnedDuas
+                    title="Duas for Tawaf Wada'"
+                    hint="Duas pinned to Tawaf Wada'."
+                    locations={STAGE_META.tawaf_wada.locations}
+                    defaultPin="tawaf_wada"
+                  />
+                </>
+              )}
+            </div>
+
+            {/* Stage navigation */}
+            <div className="mt-5 flex items-stretch gap-2">
+              {prevStage && (
+                <button
+                  type="button"
+                  onClick={() => goToStage(prevStage)}
+                  aria-label={`Previous stage: ${STAGE_META[prevStage].title}`}
+                  className="tap-target inline-flex shrink-0 items-center justify-center gap-1 rounded-xl border border-line bg-surface px-3.5 text-sm font-bold text-fg transition-colors hover:border-accent"
+                >
+                  <ChevronLeft aria-hidden="true" size={18} />
+                  Back
+                </button>
+              )}
+              {nextStage ? (
+                <button
+                  type="button"
+                  onClick={() => goToStage(nextStage)}
+                  className={[
+                    'tap-target inline-flex min-w-0 flex-1 items-center justify-between gap-2 rounded-xl px-4 py-2 text-left transition-colors',
+                    done
+                      ? 'bg-accent text-accent-fg hover:opacity-90'
+                      : 'border border-line bg-surface text-fg hover:border-accent',
+                  ].join(' ')}
+                >
+                  <span className="min-w-0">
+                    <span className="block text-[10px] font-bold uppercase tracking-wide opacity-80">
+                      Next stage
+                    </span>
+                    <span className="block truncate text-sm font-bold">{meta.nextLabel}</span>
                   </span>
-                </div>
-                <p className="mt-0.5 text-sm leading-relaxed text-muted">{stage.description}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </SectionCard>
+                  <ChevronRight aria-hidden="true" size={18} className="shrink-0" />
+                </button>
+              ) : (
+                <p className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-line px-4 py-3 text-center text-xs leading-relaxed text-muted">
+                  Final stage of the 7-step Umrah flow.
+                </p>
+              )}
+            </div>
+          </section>
 
-      <SectionCard title="Madinah companion" className="mb-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h3 className="text-sm font-bold">Rawdah &amp; Ziarah Maqam Guide</h3>
-            <p className="mt-1 text-sm leading-relaxed text-muted">
-              Time-boxed flow for the Nusuk Rawdah slot: pre-entry checklist, calm 2-raka&rsquo;at
-              prayer, pinned duas, Ziarah Maqam salam cards and the Salam Requests checklist.
-            </p>
-          </div>
-          <span className="shrink-0 rounded-full bg-surface-2 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted">
-            Phase 3
-          </span>
-        </div>
-      </SectionCard>
+          <GuardrailNote>
+            Counters and checklist ticks save automatically on this device. Religious wording is
+            never generated by the app &mdash; vetted duas and rulings come from the official
+            Malaysian sources in <span className="font-mono">src/data/*.json</span>.
+          </GuardrailNote>
 
-      <SectionCard title="What's coming in Phase 3" className="mb-4">
-        <PlannedList
-          items={[
-            'One-handed stage navigation with progress saved locally',
-            'Tawaf counter: 2-second tap debounce, Undo, Pause / Renew Wudu',
-            'Sa\u2019ie directional counter with 3x Takbir / Tahlil tracker',
-            'Screen Wake Lock toggle and inline dua quick-add / quick-edit',
-          ]}
-        />
-      </SectionCard>
-
-      <GuardrailNote>
-        No religious wording is generated by the app. Stage content, duas and rulings will be loaded
-        from vetted <span className="font-mono">src/data/*.json</span> files populated from official
-        Malaysian sources (Phase 5).
-      </GuardrailNote>
+          {/* Large thumb-zone tap bars stay pinned above the BottomNav. */}
+          {stage === 'tawaf' && <TawafTapBar record={record} />}
+          {stage === 'sai' && <SaiTapBar record={record} />}
+        </>
+      )}
     </div>
   );
 }
