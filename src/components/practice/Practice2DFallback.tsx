@@ -47,17 +47,27 @@ function sampleSplinePoint(splineId: PracticeSplineId, rawT: number): Point2D {
 
   switch (splineId) {
     case 'miqat_to_haram': {
-      // Smooth piecewise path from Miqat gate (28, 232) -> Haram archway (92, 206) -> Hajar Aswad line (203, 173)
+      // Piecewise path matching 3D:
+      // t=0.00..0.16: Miqat outside Mecca (24, 240)
+      // t=0.16..0.58: Bus highway across Tanah Haram border (54, 224) -> Haram outer plaza (86, 206)
+      // t=0.58..0.74: Grand Haram Entrance Archway (102, 194) — far from Kaaba!
+      // t=0.74..1.00: Walk across Mataf -> Hajar Aswad line (203, 173)
       const pts: [number, number][] = [
-        [28, 232],
-        [70, 218],
-        [120, 204],
-        [176, 192],
-        [203, 173],
+        [20, 242], // 0.00 Miqat
+        [36, 234], // 0.16 Miqat bus stop
+        [58, 222], // 0.38 Tanah Haram border
+        [84, 208], // 0.58 Haram outer bus drop-off
+        [104, 194], // 0.74 Haram entrance (First Sight — far from Kaaba!)
+        [156, 186], // 0.87 Crossing Mataf
+        [203, 173], // 1.00 Hajar Aswad start line
       ];
-      const scaled = t * (pts.length - 1);
-      const idx = Math.min(pts.length - 2, Math.floor(scaled));
-      const local = scaled - idx;
+      const stops = [0, 0.16, 0.38, 0.58, 0.74, 0.87, 1.0];
+      let idx = 0;
+      for (let i = 0; i < stops.length - 1; i += 1) {
+        if (t >= stops[i]!) idx = i;
+      }
+      const span = stops[idx + 1]! - stops[idx]!;
+      const local = span > 0 ? (t - stops[idx]!) / span : 0;
       const [x0, y0] = pts[idx]!;
       const [x1, y1] = pts[idx + 1]!;
       const x = x0 + (x1 - x0) * local;
@@ -329,17 +339,28 @@ export function Practice2DFallback({
         <circle cx="155" cy="130" r="90" fill="none" stroke={palette.ring} strokeWidth="0.9" strokeDasharray="3 4" />
         <circle cx="155" cy="130" r="56" fill="none" stroke={palette.ring} strokeWidth="0.9" strokeDasharray="3 4" />
 
-        {/* Miqat approach path */}
+        {/* Miqat highway outside Mecca -> Tanah Haram border -> Haram Entrance -> Mataf */}
         <path
-          d="M 28 232 Q 95 212 203 173"
+          d="M 20 242 L 84 208 L 104 194 L 156 186 L 203 173"
           fill="none"
           stroke={checkpoint.scene === 'miqat' || checkpoint.scene === 'haram_entry' ? palette.pathActive : palette.pathBase}
           strokeWidth={checkpoint.scene === 'miqat' || checkpoint.scene === 'haram_entry' ? 2.5 : 1.5}
           strokeDasharray="4 4"
         />
-        <g transform="translate(26, 232)">
-          <rect x="-18" y="-9" width="36" height="18" rx="5" fill={palette.mound} stroke={palette.moundStroke} strokeWidth="1" />
-          <text x="0" y="3" textAnchor="middle" fontSize="7.5" fontWeight="700" fill={palette.labelStrong}>
+        {/* Tanah Haram border tick */}
+        <line x1="52" y1="214" x2="64" y2="230" stroke="#10B981" strokeWidth="2" />
+        <text x="56" y="210" textAnchor="middle" fontSize="5.5" fontWeight="700" fill="#10B981">
+          HARAM BORDER
+        </text>
+        {/* Haram Outer Entrance Arch marker */}
+        <rect x="97" y="187" width="14" height="14" rx="3" fill={palette.mound} stroke="#D4A017" strokeWidth="1.2" />
+        <text x="104" y="182" textAnchor="middle" fontSize="5.5" fontWeight="700" fill={palette.labelStrong}>
+          ENTRANCE
+        </text>
+        {/* Miqat station (clearly outside Mecca) */}
+        <g transform="translate(22, 242)">
+          <rect x="-19" y="-9" width="38" height="18" rx="5" fill={palette.mound} stroke="#D4A017" strokeWidth="1.2" />
+          <text x="0" y="3" textAnchor="middle" fontSize="7" fontWeight="800" fill={palette.labelStrong}>
             MIQAT
           </text>
         </g>

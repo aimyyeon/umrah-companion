@@ -237,9 +237,9 @@ export const PRACTICE_CHECKPOINTS: PracticeCheckpoint[] = [
     cameraSegment: {
       splineId: 'miqat_to_haram',
       startT: 0.0,
-      endT: 0.15,
+      endT: 0.07,
       durationMs: 1800,
-      lookAtTarget: [-14, 1.5, 14],
+      lookAtTarget: [-54, 1.8, 41],
     },
   },
   {
@@ -253,15 +253,15 @@ export const PRACTICE_CHECKPOINTS: PracticeCheckpoint[] = [
     badgeClarification: 'RUKUN (Heart Intention) · WAJIB (At Miqat & 13 Prohibitions) · SUNNAH (Verbal Lafaz)',
     badgeClarificationMs: 'RUKUN (Niat di Hati) · WAJIB (Di Miqat & 13 Larangan) · SUNNAH (Lafaz Lisan)',
     kind: 'recitation',
-    actionButtonLabel: "I've Made Niyyah → Enter Ihram",
-    actionButtonLabelMs: 'Sudah Berniat → Masuk Ihram',
+    actionButtonLabel: "I've Made Niyyah → Board Bus to Mecca",
+    actionButtonLabelMs: 'Sudah Berniat → Naik Bas ke Makkah',
     duaIds: ['dua-miqat-niat-umrah'],
     optionalFemaleDuaId: 'dua-miqat-niat-bersyarat',
     ruleIds: ['rukun-niat-ihram', 'wajib-miqat', 'wajib-larangan-ihram', 'women-niat-bersyarat'],
     fiqhNote:
-      'Niyyah is an intention in the heart (not a Quranic ayah). Once intended at the Miqat, all 13 Larangan Ihram take effect until Tahallul.',
+      'Niyyah is an intention in the heart (not a Quranic ayah). You are at the Miqat border outside Mecca — once intended, all 13 Larangan Ihram take effect until Tahallul.',
     fiqhNoteMs:
-      'Niat ialah qasad di dalam hati (bukan ayat al-Quran). Sebaik berniat di Miqat, kesemua 13 Larangan Ihram berkuat kuasa sehingga Tahallul.',
+      'Niat ialah qasad di dalam hati (bukan ayat al-Quran). Anda berada di sempadan Miqat di luar Makkah — sebaik berniat, kesemua 13 Larangan Ihram berkuat kuasa sehingga Tahallul.',
     femaleOnlyCue:
       'Female profile: You may toggle optional Niat Bersyarat (Isytirat) below if expecting menstruation with a tight return flight (Irsyad Hukum Siri 32).',
     femaleOnlyCueMs:
@@ -272,10 +272,10 @@ export const PRACTICE_CHECKPOINTS: PracticeCheckpoint[] = [
       'Profil lelaki: Pastikan anda memakai dua helai kain ihram tidak berjahit dan kepala tidak bertutup sebelum berniat.',
     cameraSegment: {
       splineId: 'miqat_to_haram',
-      startT: 0.15,
-      endT: 0.42,
-      durationMs: 2200,
-      lookAtTarget: [-10, 1.5, 10],
+      startT: 0.07,
+      endT: 0.16,
+      durationMs: 2000,
+      lookAtTarget: [-48, 1.8, 37],
     },
   },
   {
@@ -283,27 +283,27 @@ export const PRACTICE_CHECKPOINTS: PracticeCheckpoint[] = [
     scene: 'miqat',
     stageKey: 'miqat',
     order: 3,
-    title: 'Talbiyah — En Route to Mecca',
-    titleMs: 'Talbiyah — Menuju ke Makkah',
+    title: 'Talbiyah — Bus Journey to Mecca',
+    titleMs: 'Talbiyah — Perjalanan Bas ke Makkah',
     badges: ['SUNNAH'],
     kind: 'recitation',
-    actionButtonLabel: "I've Recited Talbiyah → Continue",
-    actionButtonLabelMs: 'Sudah Baca Talbiyah → Teruskan',
+    actionButtonLabel: 'Arrive at Masjid al-Haram Entrance →',
+    actionButtonLabelMs: 'Tiba di Pintu Masuk Masjidil Haram →',
     duaIds: ['dua-miqat-talbiyah'],
     fiqhNote:
-      'Recite Talbiyah calmly from entering Ihram until you begin Round 1 of Tawaf at Hajar Aswad.',
+      'Travelling from the Miqat boundary across the Tanah Haram border toward Masjid al-Haram. Recite Talbiyah calmly until you begin Round 1 of Tawaf at Hajar Aswad.',
     fiqhNoteMs:
-      'Perbanyakkan bacaan Talbiyah dengan tenang sejak berihram sehingga memulakan pusingan pertama Tawaf di Hajar Aswad.',
+      'Dalam perjalanan dari sempadan Miqat melintasi sempadan Tanah Haram menuju Masjidil Haram. Perbanyakkan bacaan Talbiyah dengan tenang sehingga memulakan pusingan pertama Tawaf di Hajar Aswad.',
     maleOnlyCue: 'Men: Raise your voice calmly while reciting Talbiyah.',
     maleOnlyCueMs: 'Lelaki: Sunat menyaringkan suara dengan tenang semasa bertalbiyah.',
     femaleOnlyCue: 'Women: Recite Talbiyah softly so only you hear yourself.',
     femaleOnlyCueMs: 'Wanita: Perlahankan suara Talbiyah sekadar didengari oleh diri sendiri.',
     cameraSegment: {
       splineId: 'miqat_to_haram',
-      startT: 0.42,
-      endT: 0.78,
-      durationMs: 2600,
-      lookAtTarget: [-4, 1.6, 4],
+      startT: 0.16,
+      endT: 0.58,
+      durationMs: 4400,
+      lookAtTarget: [-24, 2.2, 20],
     },
   },
   {
@@ -315,19 +315,19 @@ export const PRACTICE_CHECKPOINTS: PracticeCheckpoint[] = [
     titleMs: 'Masuk Masjidil Haram & Melihat Kaabah',
     badges: ['SUNNAH'],
     kind: 'recitation',
-    actionButtonLabel: 'Glide to Hajar Aswad Start Line →',
-    actionButtonLabelMs: 'Ke Garisan Mula Hajar Aswad →',
+    actionButtonLabel: 'Walk Across Mataf to Hajar Aswad →',
+    actionButtonLabelMs: 'Berjalan Merentasi Mataf ke Hajar Aswad →',
     duaIds: ['dua-haram-entering-masjid', 'dua-first-sight-kaaba'],
     fiqhNote:
-      'Step in calmly with your right foot. Pause safely out of the crowd walkway upon first seeing the Kaaba to recite the dua and make heartfelt personal prayers.',
+      'Step through the outer Haram entrance with your right foot. From the entrance colonnade, pause safely out of the walkway as the Kaaba first appears in the distance and recite your dua.',
     fiqhNoteMs:
-      'Melangkah masuk dengan kaki kanan secara tenang. Berhenti di ruang selamat sebaik melihat Kaabah untuk membaca doa dan memanjatkan hajat.',
+      'Melangkah masuk melalui pintu luar Masjidil Haram dengan kaki kanan. Dari ruang masuk, berhenti di tempat selamat sebaik Kaabah kelihatan dari jauh dan bacalah doa.',
     cameraSegment: {
       splineId: 'miqat_to_haram',
-      startT: 0.78,
-      endT: 1.0,
-      durationMs: 2400,
-      lookAtTarget: [0, 1.8, 0],
+      startT: 0.58,
+      endT: 0.74,
+      durationMs: 2600,
+      lookAtTarget: [0, 2.2, 0],
     },
   },
   {
@@ -346,9 +346,9 @@ export const PRACTICE_CHECKPOINTS: PracticeCheckpoint[] = [
     duaIds: ['dua-tawaf-istilam'],
     ruleIds: ['tawaf-purity-najis', 'tawaf-alignment-hijr', 'tawaf-skin-contact'],
     fiqhNote:
-      'Align with the green floor line at Hajar Aswad with your left shoulder facing the Kaaba. Verify wudu, aurah, clean shoe bag (Al-Kafi #1541), and stay outside Syazarwan & Hijr Ismail (Irsyad Siri 79).',
+      'Walk from the entrance to the green floor line at Hajar Aswad with your left shoulder facing the Kaaba. Verify wudu, aurah, clean shoe bag (Al-Kafi #1541), and stay outside Syazarwan & Hijr Ismail (Irsyad Siri 79).',
     fiqhNoteMs:
-      'Sejajarkan diri dengan garisan hijau Hajar Aswad serta bahu kiri menghala Kaabah. Pastikan berwuduk, menutup aurat, beg kasut suci (Al-Kafi #1541), dan kekal di luar Syazarwan serta Hijr Ismail (Irsyad Siri 79).',
+      'Berjalan dari pintu masuk ke garisan hijau Hajar Aswad dengan bahu kiri menghala Kaabah. Pastikan berwuduk, menutup aurat, beg kasut suci (Al-Kafi #1541), dan kekal di luar Syazarwan serta Hijr Ismail (Irsyad Siri 79).',
     maleOnlyCue:
       "Men: Uncover your right shoulder (Idtiba') before starting Tawaf; Raml (brisk walk) applies to Rounds 1–3.",
     maleOnlyCueMs:
@@ -358,11 +358,11 @@ export const PRACTICE_CHECKPOINTS: PracticeCheckpoint[] = [
     femaleOnlyCueMs:
       "Wanita: Pelihara aurat sepenuhnya dan berjalan tenang (tiada Idtiba' atau Raml).",
     cameraSegment: {
-      splineId: 'tawaf_orbit',
-      startT: 0.0,
-      endT: 0.0,
-      durationMs: 900,
-      lookAtTarget: [0, 1.5, 0],
+      splineId: 'miqat_to_haram',
+      startT: 0.74,
+      endT: 1.0,
+      durationMs: 2800,
+      lookAtTarget: [0, 1.8, 0],
     },
     lapNumber: 1,
   },

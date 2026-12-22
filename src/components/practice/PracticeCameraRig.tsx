@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, type MutableRefObject } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
@@ -10,13 +10,21 @@ import type {
   PracticeSplineId,
 } from '../../types/practice';
 
+export interface PracticeMotionState {
+  splineId: PracticeSplineId;
+  t: number;
+  isBusMoving: boolean;
+}
+
 export interface PracticeCameraRigProps {
   checkpoint: PracticeCheckpoint;
   playbackStatus: PracticeSessionState['playbackStatus'];
   speedMultiplier: 1 | 2;
   profile: Profile;
+  motionRef: MutableRefObject<PracticeMotionState>;
   onSegmentComplete: () => void;
   onGreenLightChange?: (active: boolean) => void;
+  onBusTransitChange?: (active: boolean) => void;
 }
 
 const EYE_HEIGHT = 1.65;
@@ -31,6 +39,10 @@ const WADA_RZ = 7.8;
  * Generates deterministic 3D spline curves matching every `PracticeSplineId`.
  *
  * Coordinate convention (right-handed Y-up):
+ * - Miqat station (OUTSIDE Mecca / Tanah Haram border): (-60, 0, 46)
+ * - Tanah Haram Border Archway along Mecca highway: (-37, 0, 29)
+ * - Haram Outer Bus Drop-off Plaza: (-24, 0, 19.5)
+ * - Grand Masjid al-Haram Entrance Colonnade (First Sight of Kaaba ~21 units away!): (-15.2, 0, 13.8)
  * - Kaaba center: (0, 0, 0)
  * - +X = East (Kaaba door, Maqam Ibrahim, Mas'a corridor at x=15.5)
  * - -Z = North (Hijr Ismail extends to z = -3.7)
@@ -73,18 +85,28 @@ export function buildPracticeSplines(): Record<PracticeSplineId, THREE.CatmullRo
     );
   }
 
-  // Miqat elevated overview -> glides through Haram approach -> Hajar Aswad start line
+  // Full journey from Miqat outside Mecca -> Bus highway across Tanah Haram border
+  // -> Outer Haram Entrance Colonnade (First Sight far away!) -> Walk across Mataf to Hajar Aswad
+  // Segment breakdown:
+  // - t = 0.00..0.07: Miqat Mosque / Pre-Ihram gate (-60, 46)
+  // - t = 0.07..0.16: Miqat Ihram line & waiting Pilgrim Bus (-52, 40)
+  // - t = 0.16..0.58: Bus drives down highway through Tanah Haram border (-37, 29) -> Haram Outer Plaza (-24, 19.5)
+  // - t = 0.58..0.74: Walk from plaza into Grand Haram Entrance Colonnade (-15.2, 13.8) — First Sight of Kaaba ~21 units away!
+  // - t = 0.74..1.00: Walk across wide Mataf floor from Entrance -> Hajar Aswad green start line (4.38, 4.17)
   const miqatToHaram = new THREE.CatmullRomCurve3(
     [
-      new THREE.Vector3(-12.8, 6.2, 13.5),
-      new THREE.Vector3(-9.8, 4.4, 11.2),
-      new THREE.Vector3(-6.2, 3.1, 8.8),
-      new THREE.Vector3(-1.2, 2.3, 7.2),
-      new THREE.Vector3(tawafStart.x, EYE_HEIGHT, tawafStart.z),
+      new THREE.Vector3(-62.0, 2.8, 47.5), // t=0.00: Miqat prayer gate (outside Mecca)
+      new THREE.Vector3(-56.0, 2.5, 43.0), // t~0.10: Miqat Niyyah & bus bay
+      new THREE.Vector3(-48.5, 3.0, 37.5), // t~0.22: Departing Miqat by bus
+      new THREE.Vector3(-37.0, 3.4, 29.0), // t~0.38: Crossing Tanah Haram border arch
+      new THREE.Vector3(-24.5, 2.8, 20.0), // t~0.58: Haram Outer Bus Drop-off Plaza
+      new THREE.Vector3(-15.2, 1.95, 13.8), // t~0.74: Inside Grand Haram Entrance (First Sight — far from Kaaba!)
+      new THREE.Vector3(-5.5, 1.75, 8.6), // t~0.88: Crossing wide Mataf courtyard
+      new THREE.Vector3(tawafStart.x, EYE_HEIGHT, tawafStart.z), // t=1.00: Hajar Aswad start line
     ],
     false,
     'catmullrom',
-    0.5,
+    0.35,
   );
 
   // Hajar Aswad line -> Behind Maqam Ibrahim -> Zamzam -> Safa mound
@@ -168,8 +190,22 @@ function computeLookTarget(
   }
 
   if (splineId === 'miqat_to_haram') {
-    // Frame the full Kaaba, Hijr Ismail, Maqam Ibrahim & Mas'a vista right away
-    out.set(1.8 * (1 - clamped), 1.9, -0.4 * (1 - clamped));
+    if (clamped < 0.16) {
+      // At Miqat outside Mecca: look toward the Miqat Ihram gate & waiting pilgrim bus
+      curve.getPointAt(Math.min(0.24, clamped + 0.09), out);
+      out.y = 1.7;
+    } else if (clamped < 0.58) {
+      // Bus journey along Mecca highway: follow the moving bus driving toward the Haram horizon
+      curve.getPointAt(Math.min(0.64, clamped + 0.08), out);
+      out.y = 1.6;
+    } else if (clamped < 0.76) {
+      // Entering Masjid al-Haram Entrance Colonnade: look straight across the wide courtyard
+      // at the Kaaba appearing majestically in the distance (~21 units away!)
+      out.set(0, 2.15, 0);
+    } else {
+      // Walking across the Mataf to Hajar Aswad line: smoothly look toward the Kaaba
+      out.set(0, 1.9, 0);
+    }
     return;
   }
 
@@ -209,8 +245,10 @@ export function PracticeCameraRig({
   playbackStatus,
   speedMultiplier,
   profile,
+  motionRef,
   onSegmentComplete,
   onGreenLightChange,
+  onBusTransitChange,
 }: PracticeCameraRigProps) {
   const { camera } = useThree();
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
@@ -219,7 +257,8 @@ export function PracticeCameraRig({
   const progressTRef = useRef(checkpoint.cameraSegment.startT);
   const completedRef = useRef(false);
   const greenActiveRef = useRef(false);
-  const currentLookRef = useRef(new THREE.Vector3(0, 1.8, 0));
+  const busActiveRef = useRef(false);
+  const currentLookRef = useRef(new THREE.Vector3(-54, 1.7, 41));
   const desiredPosRef = useRef(new THREE.Vector3());
   const desiredLookRef = useRef(new THREE.Vector3());
   const initializedRef = useRef(false);
@@ -228,6 +267,8 @@ export function PracticeCameraRig({
   onCompleteRef.current = onSegmentComplete;
   const onGreenRef = useRef(onGreenLightChange);
   onGreenRef.current = onGreenLightChange;
+  const onBusRef = useRef(onBusTransitChange);
+  onBusRef.current = onBusTransitChange;
 
   const { cameraSegment } = checkpoint;
 
@@ -240,6 +281,14 @@ export function PracticeCameraRig({
         ? cameraSegment.endT
         : cameraSegment.startT;
     progressTRef.current = initialT;
+
+    const isBus =
+      cameraSegment.splineId === 'miqat_to_haram' && initialT >= 0.16 && initialT <= 0.58;
+    motionRef.current = {
+      splineId: cameraSegment.splineId,
+      t: initialT,
+      isBusMoving: isBus && playbackStatus === 'animating',
+    };
 
     const pos = curve.getPointAt(Math.max(0, Math.min(1, initialT)));
     const target = new THREE.Vector3();
@@ -260,13 +309,31 @@ export function PracticeCameraRig({
       greenActiveRef.current = false;
       onGreenRef.current?.(false);
     }
-  }, [checkpoint.id, checkpoint.scene, cameraSegment.splineId, cameraSegment.startT, cameraSegment.endT, splines, camera]);
+    if (busActiveRef.current !== (isBus && playbackStatus === 'animating')) {
+      busActiveRef.current = isBus && playbackStatus === 'animating';
+      onBusRef.current?.(busActiveRef.current);
+    }
+  }, [
+    checkpoint.id,
+    checkpoint.scene,
+    cameraSegment.splineId,
+    cameraSegment.startT,
+    cameraSegment.endT,
+    splines,
+    camera,
+    motionRef,
+  ]);
 
   // Snap target when user skips animation or enters paused/completed state
   useEffect(() => {
     if (playbackStatus === 'paused_at_checkpoint' || playbackStatus === 'completed') {
       const curve = splines[cameraSegment.splineId];
       progressTRef.current = cameraSegment.endT;
+      motionRef.current = {
+        splineId: cameraSegment.splineId,
+        t: cameraSegment.endT,
+        isBusMoving: false,
+      };
       const pos = curve.getPointAt(Math.max(0, Math.min(1, cameraSegment.endT)));
       const target = new THREE.Vector3();
       computeLookTarget(
@@ -288,8 +355,20 @@ export function PracticeCameraRig({
         greenActiveRef.current = false;
         onGreenRef.current?.(false);
       }
+      if (busActiveRef.current) {
+        busActiveRef.current = false;
+        onBusRef.current?.(false);
+      }
     }
-  }, [playbackStatus, checkpoint.scene, cameraSegment.splineId, cameraSegment.endT, splines, camera]);
+  }, [
+    playbackStatus,
+    checkpoint.scene,
+    cameraSegment.splineId,
+    cameraSegment.endT,
+    splines,
+    camera,
+    motionRef,
+  ]);
 
   useFrame((_, rawDelta) => {
     if (playbackStatus !== 'animating') {
@@ -326,6 +405,12 @@ export function PracticeCameraRig({
       onGreenRef.current?.(inGreenZone);
     }
 
+    const isBusNow = splineId === 'miqat_to_haram' && currentT >= 0.16 && currentT < 0.58;
+    if (isBusNow !== busActiveRef.current) {
+      busActiveRef.current = isBusNow;
+      onBusRef.current?.(isBusNow);
+    }
+
     // Male profile speeds up strictly inside Milain al-Akhdarain; Female profile stays calm.
     const paceFactor = inGreenZone && profile === 'male' ? 1.65 : 1;
     const direction = endT >= startT ? 1 : -1;
@@ -339,6 +424,12 @@ export function PracticeCameraRig({
     progressTRef.current = nextT;
 
     const clampedT = Math.max(0, Math.min(1, nextT));
+    motionRef.current = {
+      splineId,
+      t: clampedT,
+      isBusMoving: splineId === 'miqat_to_haram' && clampedT >= 0.16 && clampedT < 0.58,
+    };
+
     curve.getPointAt(clampedT, desiredPosRef.current);
     computeLookTarget(
       splineId,
@@ -365,6 +456,10 @@ export function PracticeCameraRig({
         greenActiveRef.current = false;
         onGreenRef.current?.(false);
       }
+      if (busActiveRef.current) {
+        busActiveRef.current = false;
+        onBusRef.current?.(false);
+      }
       onCompleteRef.current();
     }
   });
@@ -382,8 +477,8 @@ export function PracticeCameraRig({
       dampingFactor={0.08}
       enablePan={false}
       minDistance={2.8}
-      maxDistance={24}
-      minPolarAngle={0.22}
+      maxDistance={32}
+      minPolarAngle={0.2}
       maxPolarAngle={Math.PI * 0.46}
     />
   );
