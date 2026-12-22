@@ -1,15 +1,20 @@
+import { useState } from 'react';
 import { BriefcaseMedical, Moon, Settings, Sun } from 'lucide-react';
 import { useEmergencyDrawer } from '../context/EmergencyDrawerContext';
 import { useSettings } from '../context/SettingsContext';
 import { useT } from '../lib/i18n';
+import { LogoPreviewModal } from './LogoPreviewModal';
 
 const APP_LOGO_SRC = `${import.meta.env.BASE_URL}icons/pwa-192x192.png`;
 
-function BrandMark() {
+function BrandMark({ onClick, label }: { onClick: () => void; label: string }) {
   return (
-    <span
-      aria-hidden="true"
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 ring-1 ring-line"
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-white p-1 ring-1 ring-line transition-transform hover:ring-accent active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
     >
       <img
         src={APP_LOGO_SRC}
@@ -19,7 +24,7 @@ function BrandMark() {
         decoding="async"
         className="h-full w-full object-contain"
       />
-    </span>
+    </button>
   );
 }
 
@@ -27,6 +32,7 @@ export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
   const { settings, toggleTheme } = useSettings();
   const { lang, toggleLanguage, t } = useT();
   const { openDrawer } = useEmergencyDrawer();
+  const [logoPreviewOpen, setLogoPreviewOpen] = useState(false);
 
   const nextThemeLabel =
     settings.theme === 'night'
@@ -40,7 +46,10 @@ export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
     <header className="safe-top sticky top-0 z-30 border-b border-line bg-bg/95 backdrop-blur supports-[backdrop-filter]:bg-bg/85">
       <div className="mx-auto flex max-w-lg items-center justify-between gap-1.5 px-3 py-2 sm:px-4">
         <div className="flex min-w-0 items-center gap-2">
-          <BrandMark />
+          <BrandMark
+            onClick={() => setLogoPreviewOpen(true)}
+            label={t('Preview app logo', 'Pratonton logo aplikasi')}
+          />
           <div className="min-w-0">
             <p className="truncate text-sm font-bold leading-tight">
               {t('Umrah Companion', 'Teman Umrah')}
@@ -94,6 +103,7 @@ export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
           </button>
         </div>
       </div>
+      <LogoPreviewModal open={logoPreviewOpen} onClose={() => setLogoPreviewOpen(false)} />
     </header>
   );
 }

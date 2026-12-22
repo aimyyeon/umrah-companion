@@ -25,6 +25,7 @@ import {
 import { useT } from '../lib/i18n';
 import { isStandalone, useInstallPrompt, useOnlineStatus } from '../lib/pwa';
 import { ArabicText } from './ArabicText';
+import { LogoPreviewModal } from './LogoPreviewModal';
 import { Sheet } from './Sheet';
 
 interface SettingsSheetProps {
@@ -147,6 +148,7 @@ export function SettingsSheet({ open, onClose }: SettingsSheetProps) {
   const { canInstall, promptInstall } = useInstallPrompt();
   const online = useOnlineStatus();
   const [installMessage, setInstallMessage] = useState<string | null>(null);
+  const [logoPreviewOpen, setLogoPreviewOpen] = useState(false);
 
   const handleInstall = async () => {
     const outcome = await promptInstall();
@@ -428,7 +430,13 @@ export function SettingsSheet({ open, onClose }: SettingsSheetProps) {
             {t('About', 'Perihal')}
           </h3>
           <div className="flex items-center gap-3">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white p-1 ring-1 ring-line">
+            <button
+              type="button"
+              onClick={() => setLogoPreviewOpen(true)}
+              aria-label={t('Preview app logo', 'Pratonton logo aplikasi')}
+              title={t('Preview app logo', 'Pratonton logo aplikasi')}
+              className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-white p-1 ring-1 ring-line transition-transform hover:ring-accent active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
               <img
                 src={`${import.meta.env.BASE_URL}icons/pwa-192x192.png`}
                 alt={t('Umrah Companion logo', 'Logo Teman Umrah')}
@@ -437,7 +445,7 @@ export function SettingsSheet({ open, onClose }: SettingsSheetProps) {
                 decoding="async"
                 className="h-full w-full object-contain"
               />
-            </span>
+            </button>
             <div className="min-w-0">
               <p className="font-semibold text-fg">
                 {t('Umrah Companion · v0.4.0', 'Teman Umrah · v0.4.0')}
@@ -455,6 +463,7 @@ export function SettingsSheet({ open, onClose }: SettingsSheetProps) {
           </p>
         </section>
       </div>
+      <LogoPreviewModal open={logoPreviewOpen} onClose={() => setLogoPreviewOpen(false)} />
     </Sheet>
   );
 }
