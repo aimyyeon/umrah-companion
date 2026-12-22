@@ -61,6 +61,13 @@ export default function DuaVaultPage() {
   const { lang, t } = useT();
   const duas = useLiveQuery(() => db.duas.orderBy('sortOrder').toArray(), []);
   const salamCount = useLiveQuery(() => db.salamRequests.count(), []);
+  const kirimCount = useLiveQuery(
+    () =>
+      db.duas
+        .filter((d) => d.id.startsWith('kirim-dua-') || d.category === 'others_requests')
+        .count(),
+    [],
+  );
 
   const [tab, setTab] = useState<VaultTab>('duas');
   const [query, setQuery] = useState('');
@@ -311,7 +318,15 @@ export default function DuaVaultPage() {
           ].join(' ')}
         >
           <Send aria-hidden="true" size={14} />
-          Kirim Doa
+          {t('Send Dua', 'Kirim Doa')}
+          <span
+            className={[
+              'rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums',
+              tab === 'kirim' ? 'bg-black/15 text-accent-fg' : 'bg-surface-2 text-muted',
+            ].join(' ')}
+          >
+            {kirimCount ?? 0}
+          </span>
         </button>
       </div>
 
@@ -321,7 +336,11 @@ export default function DuaVaultPage() {
         </div>
       ) : tab === 'kirim' ? (
         <div id="vault-panel-kirim" role="tabpanel" aria-labelledby="vault-tab-kirim">
-          <KirimDoaPanel onNewDuasArrived={announceNewKirim} />
+          <KirimDoaPanel
+            onNewDuasArrived={announceNewKirim}
+            onEditDua={(d) => setEditor({ initial: d })}
+            onToggleCompleted={handleToggleCompleted}
+          />
         </div>
       ) : (
         <div

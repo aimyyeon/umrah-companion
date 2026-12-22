@@ -75,7 +75,7 @@ export default function KirimDoaPage() {
       if (msg === 'NOT_CONFIGURED') {
         setError(
           t(
-            'This Kirim Doa inbox is not connected yet. Please ask the sender to finish setup.',
+            'This Send Dua inbox is not connected yet. Please ask the sender to finish setup.',
             'Peti Kirim Doa ini belum disambungkan lagi. Sila maklumkan kepada pengirim pautan.',
           ),
         );
@@ -106,12 +106,12 @@ export default function KirimDoaPage() {
         <div className="mb-5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-sm font-bold text-fg">
             <Heart className="h-4 w-4 text-accent" aria-hidden="true" />
-            <span>{t('Kirim Doa · Umrah', 'Kirim Doa · Umrah')}</span>
+            <span>{t('Send a Dua · Umrah', 'Kirim Doa · Umrah')}</span>
           </div>
           <button
             type="button"
             onClick={toggleLang}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-border bg-surface px-3 text-xs font-bold text-fg active:bg-surface-2"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-xs font-bold text-fg active:bg-surface-2"
           >
             <Languages className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
             {lang === 'ms' ? 'English' : 'Bahasa Melayu'}
@@ -119,20 +119,20 @@ export default function KirimDoaPage() {
         </div>
 
         {!invite ? (
-          <div className="rounded-2xl border border-border bg-surface p-6 text-center shadow-sm">
+          <div className="rounded-2xl border border-line bg-surface p-6 text-center shadow-sm">
             <ShieldCheck className="mx-auto mb-3 h-8 w-8 text-muted" aria-hidden="true" />
             <h1 className="text-lg font-bold text-fg">
-              {t('Invalid Kirim Doa link', 'Pautan Kirim Doa tidak sah')}
+              {t('Invalid Send Dua link', 'Pautan Kirim Doa tidak sah')}
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-muted">
               {t(
-                'Please open the personal Kirim Doa link shared directly with you.',
+                'Please open the personal Send Dua link shared directly with you.',
                 'Sila buka pautan peribadi Kirim Doa yang dikongsi terus kepada anda.',
               )}
             </p>
           </div>
         ) : sentName ? (
-          <div className="space-y-4 rounded-2xl border border-border bg-surface p-6 text-center shadow-sm">
+          <div className="space-y-4 rounded-2xl border border-line bg-surface p-6 text-center shadow-sm">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-accent/15 text-accent">
               <Check className="h-6 w-6" aria-hidden="true" />
             </div>
@@ -159,7 +159,7 @@ export default function KirimDoaPage() {
             <button
               type="button"
               onClick={handleSendAnother}
-              className="mt-2 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-border bg-surface-2 px-4 text-sm font-semibold text-fg active:bg-surface"
+              className="mt-2 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-line bg-surface-2 px-4 text-sm font-semibold text-fg active:bg-surface"
             >
               {t('Send another dua', 'Hantar doa lagi')}
             </button>
@@ -167,13 +167,13 @@ export default function KirimDoaPage() {
         ) : (
           <form
             onSubmit={handleSubmit}
-            className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-sm"
+            className="space-y-4 rounded-2xl border border-line bg-surface p-5 shadow-sm"
           >
             <div>
               <h1 className="text-xl font-bold leading-snug text-fg">
                 {recipientLabel
-                  ? t(`Kirim Doa for ${recipientLabel}`, `Kirim Doa untuk ${recipientLabel}`)
-                  : t('Kirim Doa for Umrah', 'Kirim Doa untuk Umrah')}
+                  ? t(`Send a Dua to ${recipientLabel}`, `Kirim Doa untuk ${recipientLabel}`)
+                  : t('Send a Dua for Umrah', 'Kirim Doa untuk Umrah')}
               </h1>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">
                 {recipientLabel
@@ -188,7 +188,7 @@ export default function KirimDoaPage() {
               </p>
             </div>
 
-            <div className="flex items-start gap-2.5 rounded-xl border border-border bg-surface-2 px-3.5 py-2.5 text-xs leading-relaxed text-muted">
+            <div className="flex items-start gap-2.5 rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-xs leading-relaxed text-muted">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
               <span>
                 {recipientLabel
@@ -204,9 +204,9 @@ export default function KirimDoaPage() {
             </div>
 
             {!serviceReady && (
-              <div className="rounded-xl border border-warn/40 bg-warn/10 px-3.5 py-2.5 text-xs font-medium text-fg">
+              <div className="rounded-xl border border-accent/40 bg-accent-soft/40 px-3.5 py-2.5 text-xs font-medium text-fg">
                 {t(
-                  'Kirim Doa is not connected yet. Please let the sender know.',
+                  'Send Dua is not connected yet. Please let the sender know.',
                   'Kirim Doa belum disambungkan lagi. Sila maklumkan kepada pengirim.',
                 )}
               </div>
@@ -224,7 +224,7 @@ export default function KirimDoaPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={t('e.g. Aisyah / Uncle Ahmad', 'cth. Aisyah / Pak Cik Ahmad')}
-                className="mt-1.5 min-h-[48px] w-full rounded-xl border border-border bg-bg px-3.5 text-base text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none"
+                className="mt-1.5 min-h-[48px] w-full rounded-xl border border-line bg-bg px-3.5 text-base text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none"
               />
             </div>
 
@@ -243,11 +243,11 @@ export default function KirimDoaPage() {
                   'Write whatever you wish to be prayed for...',
                   'Tuliskan apa sahaja hajat atau doa yang ingin didoakan...',
                 )}
-                className="mt-1.5 w-full rounded-xl border border-border bg-bg px-3.5 py-3 text-base leading-relaxed text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-line bg-bg px-3.5 py-3 text-base leading-relaxed text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none"
               />
             </div>
 
-            <div className="rounded-xl border border-border bg-bg/60 p-3.5">
+            <div className="rounded-xl border border-line bg-bg/60 p-3.5">
               <label className="flex cursor-pointer items-start gap-2.5">
                 <input
                   type="checkbox"
@@ -258,7 +258,7 @@ export default function KirimDoaPage() {
                 <span className="text-sm text-fg">
                   <span className="font-semibold">
                     {t(
-                      'Also send Kirim Salam to Rasulullah SAW',
+                      'Also send Salam to Rasulullah SAW',
                       'Sertakan juga Kirim Salam kepada Rasulullah SAW',
                     )}
                   </span>
@@ -280,7 +280,7 @@ export default function KirimDoaPage() {
                     'Optional note for Salam (e.g. from family)',
                     'Nota pilihan untuk Salam (cth. sekeluarga)',
                   )}
-                  className="mt-2.5 min-h-[44px] w-full rounded-xl border border-border bg-surface px-3 text-sm text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none"
+                  className="mt-2.5 min-h-[44px] w-full rounded-xl border border-line bg-surface px-3 text-sm text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none"
                 />
               )}
             </div>

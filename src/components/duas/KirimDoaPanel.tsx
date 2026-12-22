@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Check, Copy, RefreshCw, Share2, ShieldCheck } from 'lucide-react';
+import { Check, Copy, Heart, RefreshCw, Share2, ShieldCheck } from 'lucide-react';
 import { db } from '../../db/dexieDb';
+import { setDuaCompleted } from '../../db/duaRepository';
 import { useT } from '../../lib/i18n';
 import { isKirimServiceConfigured } from '../../lib/kirimConfig';
 import {
@@ -11,12 +12,20 @@ import {
   updatePilgrimName,
   type KirimProfile,
 } from '../../lib/kirimInbox';
+import type { UnifiedDuaItem } from '../../types/umrah';
+import { DuaCard } from './DuaCard';
 
 interface KirimDoaPanelProps {
   onNewDuasArrived?: (count: number, senders: string[]) => void;
+  onEditDua?: (dua: UnifiedDuaItem) => void;
+  onToggleCompleted?: (dua: UnifiedDuaItem) => void;
 }
 
-export function KirimDoaPanel({ onNewDuasArrived }: KirimDoaPanelProps) {
+export function KirimDoaPanel({
+  onNewDuasArrived,
+  onEditDua,
+  onToggleCompleted,
+}: KirimDoaPanelProps) {
   const { lang, t } = useT();
   const [profile, setProfile] = useState<KirimProfile | null>(null);
   const [pilgrimName, setPilgrimName] = useState('');
@@ -24,12 +33,24 @@ export function KirimDoaPanel({ onNewDuasArrived }: KirimDoaPanelProps) {
   const [syncing, setSyncing] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
-  const receivedCount = useLiveQuery(
+  const receivedDuasRaw = useLiveQuery(
     () =>
       db.duas
         .filter((d) => d.id.startsWith('kirim-dua-') || d.category === 'others_requests')
-        .count(),
+        .toArray(),
     [],
+  );
+
+  const receivedDuas = useMemo(
+    () =>
+      [...(receivedDuasRaw ?? [])].sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0)),
+    [receivedDuasRaw],
+  );
+
+  const receivedCount = receivedDuas.length;
+  const prayedCount = useMemo(
+    () => receivedDuas.filter((d) => d.isCompleted).length,
+    [receivedDuas],
   );
 
   const configured = isKirimServiceConfigured();
@@ -81,7 +102,7 @@ export function KirimDoaPanel({ onNewDuasArrived }: KirimDoaPanelProps) {
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({
-          title: t('Kirim Doa · Umrah', 'Kirim Doa · Umrah'),
+          title: t('Send a Dua · Umrah', 'Kirim Doa · Umrah'),
           text,
           url: shareUrl,
         });
@@ -126,34 +147,42 @@ export function KirimDoaPanel({ onNewDuasArrived }: KirimDoaPanelProps) {
     }
   };
 
+  const handleToggle = (dua: UnifiedDuaItem) => {
+    if (onToggleCompleted) {
+      onToggleCompleted(dua);
+    } else {
+      void setDuaCompleted(dua.id, !dua.isCompleted);
+    }
+  };
+
   return (
     <div className="space-y-4">
-      <section className="rounded-2xl border border-border bg-surface p-4 shadow-sm">
+      <section className="rounded-2xl border border-line bg-surface p-4 shadow-sm">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
             <ShieldCheck className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
             <h2 className="text-base font-bold text-fg">
-              {t('Share your private Kirim Doa link', 'Kongsi pautan peribadi Kirim Doa anda')}
+              {t('Share your private Send Dua link', 'Kongsi pautan peribadi Kirim Doa anda')}
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-muted">
               {t(
-                'This link belongs only to your phone. Send it to friends or family — when they submit their name and dua, it appears automatically in your My Duas list. Nobody else can read anyone else’s dua.',
-                'Pautan ini khas untuk telefon anda sahaja. Kongsikan kepada keluarga atau rakan — sebaik mereka menghantar nama dan doa, ia akan muncul secara automatik dalam senarai Doa Saya anda. Tiada orang lain dapat membaca doa orang lain.',
+                'This link belongs only to your phone. Send it to friends or family — when they submit their name and dua, it appears automatically below and in your My Duas list. Nobody else can read anyone else’s dua.',
+                'Pautan ini khas untuk telefon anda sahaja. Kongsikan kepada keluarga atau rakan — sebaik mereka menghantar nama dan doa, ia akan muncul secara automatik di bawah dan dalam senarai Doa Saya anda. Tiada orang lain dapat membaca doa orang lain.',
               )}
             </p>
           </div>
         </div>
 
         {!configured && (
-          <div className="mt-4 rounded-xl border border-warn/40 bg-warn/10 px-3.5 py-3 text-xs leading-relaxed text-fg">
+          <div className="mt-4 rounded-xl border border-accent/40 bg-accent-soft/40 px-3.5 py-3 text-xs leading-relaxed text-fg">
             <p className="font-bold">
               {t('One-time setup needed (2 minutes)', 'Tetapan sekali sahaja diperlukan (2 minit)')}
             </p>
             <p className="mt-1 text-muted">
               {t(
-                'Deploy the free Cloudflare Worker in relay/worker.js and add its URL in src/lib/kirimConfig.ts. After that, Kirim Doa works automatically on your phone, your mother’s phone, and anyone else’s with zero setup.',
+                'Deploy the free Cloudflare Worker in relay/worker.js and add its URL in src/lib/kirimConfig.ts. After that, Send Dua works automatically on your phone, your mother’s phone, and anyone else’s with zero setup.',
                 'Aktifkan Cloudflare Worker percuma di relay/worker.js dan masukkan URL-nya dalam src/lib/kirimConfig.ts. Selepas itu, Kirim Doa berfungsi automatik pada telefon anda, ibu anda, dan sesiapa sahaja tanpa sebarang tetapan.',
               )}
             </p>
@@ -171,11 +200,11 @@ export function KirimDoaPanel({ onNewDuasArrived }: KirimDoaPanelProps) {
             value={pilgrimName}
             onChange={(e) => handleNameChange(e.target.value)}
             placeholder={t('e.g. Aimi / Ibu', 'cth. Aimi / Ibu')}
-            className="mt-1.5 min-h-[44px] w-full rounded-xl border border-border bg-bg px-3 text-sm text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none"
+            className="mt-1.5 min-h-[44px] w-full rounded-xl border border-line bg-bg px-3 text-sm text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none"
           />
         </div>
 
-        <div className="mt-3 rounded-xl border border-border bg-bg p-3">
+        <div className="mt-3 rounded-xl border border-line bg-bg p-3">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
             {t('Your unique link', 'Pautan unik anda')}
           </p>
@@ -201,7 +230,7 @@ export function KirimDoaPanel({ onNewDuasArrived }: KirimDoaPanelProps) {
             type="button"
             onClick={handleCopy}
             disabled={!shareUrl}
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-border bg-surface-2 px-4 text-sm font-semibold text-fg active:bg-surface disabled:opacity-50"
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-line bg-surface-2 px-4 text-sm font-semibold text-fg active:bg-surface disabled:opacity-50"
           >
             {copied ? (
               <>
@@ -218,38 +247,86 @@ export function KirimDoaPanel({ onNewDuasArrived }: KirimDoaPanelProps) {
         </div>
       </section>
 
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-4 shadow-sm">
-        <div>
-          <p className="text-sm font-bold text-fg">
-            {t(
-              `${receivedCount ?? 0} ${receivedCount === 1 ? 'dua' : 'duas'} from family & friends`,
-              `${receivedCount ?? 0} doa daripada keluarga & rakan`,
-            )}
-          </p>
-          <p className="mt-0.5 text-xs text-muted">
-            {t(
-              'New duas appear automatically in your Duas tab whenever you are online, and stay saved offline.',
-              'Doa baharu muncul secara automatik dalam tab Doa apabila anda dalam talian, dan kekal tersimpan di luar talian.',
-            )}
-          </p>
+      {/* Received Duas Header + Manual Sync */}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4 shadow-sm">
+          <div>
+            <p className="text-sm font-bold text-fg">
+              {t(
+                `${receivedCount} ${receivedCount === 1 ? 'dua' : 'duas'} from family & friends`,
+                `${receivedCount} doa daripada keluarga & rakan`,
+              )}
+              {receivedCount > 0 && (
+                <span className="ml-2 text-xs font-semibold text-accent">
+                  ({prayedCount}/{receivedCount} {t('prayed', 'dibaca')})
+                </span>
+              )}
+            </p>
+            <p className="mt-0.5 text-xs text-muted">
+              {t(
+                'New duas appear automatically here and in your All Duas list, and stay saved offline.',
+                'Doa baharu muncul secara automatik di sini dan dalam senarai Doa, dan kekal tersimpan di luar talian.',
+              )}
+            </p>
+          </div>
+
+          {configured && (
+            <button
+              type="button"
+              onClick={handleRefresh}
+              disabled={syncing}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3.5 text-xs font-semibold text-fg active:bg-surface disabled:opacity-60"
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${syncing ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
+              {syncing ? t('Checking...', 'Menyemak...') : t('Check now', 'Semak sekarang')}
+            </button>
+          )}
+
+          {statusMsg && (
+            <p className="w-full rounded-xl bg-surface-2 px-3 py-2 text-xs font-medium text-fg">
+              {statusMsg}
+            </p>
+          )}
         </div>
 
-        {configured && (
-          <button
-            type="button"
-            onClick={handleRefresh}
-            disabled={syncing}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-surface-2 px-3.5 text-xs font-semibold text-fg active:bg-surface disabled:opacity-60"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin' : ''}`} aria-hidden="true" />
-            {syncing ? t('Checking...', 'Menyemak...') : t('Check now', 'Semak sekarang')}
-          </button>
-        )}
-
-        {statusMsg && (
-          <p className="w-full rounded-xl bg-surface-2 px-3 py-2 text-xs font-medium text-fg">
-            {statusMsg}
+        {/* List of received duas right on this page */}
+        {receivedDuasRaw === undefined ? (
+          <p className="px-1 py-4 text-center text-xs text-muted">
+            {t('Loading received duas…', 'Memuatkan kiriman doa…')}
           </p>
+        ) : receivedDuas.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-line bg-surface/50 px-5 py-6 text-center">
+            <Heart className="mx-auto mb-2 h-6 w-6 text-accent/70" aria-hidden="true" />
+            <p className="text-sm font-semibold text-fg">
+              {t('No duas received yet', 'Belum ada kiriman doa lagi')}
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-muted">
+              {t(
+                'Share your private link above with family and friends. Every dua they send will appear right here.',
+                'Kongsi pautan peribadi di atas kepada keluarga dan rakan. Setiap doa yang dihantar akan muncul terus di sini.',
+              )}
+            </p>
+          </div>
+        ) : (
+          <ul className="space-y-2.5" aria-label={t('Received duas', 'Senarai kiriman doa')}>
+            {receivedDuas.map((dua) => (
+              <li key={dua.id}>
+                <DuaCard
+                  dua={dua}
+                  reorderMode={false}
+                  canMoveUp={false}
+                  canMoveDown={false}
+                  onEdit={(d) => onEditDua?.(d)}
+                  onToggleCompleted={handleToggle}
+                  onMoveUp={() => {}}
+                  onMoveDown={() => {}}
+                />
+              </li>
+            ))}
+          </ul>
         )}
       </section>
     </div>
