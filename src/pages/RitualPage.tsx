@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Box, ChevronLeft, ChevronRight, Play } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
 import { GuardrailNote, PageHeader } from '../components/ui';
 import { StageStepper } from '../components/ritual/StageStepper';
@@ -78,6 +78,32 @@ export default function RitualPage() {
 
   return (
     <div>
+      {/* Always-visible bright 3D Practice Mode CTA at the very top of /ritual */}
+      <div className="mb-4">
+        <Link
+          to="/ritual/practice"
+          className="tap-target flex w-full items-center justify-between gap-3 rounded-2xl bg-accent px-4 py-3 text-accent-fg shadow-md transition-opacity hover:opacity-95 active:opacity-90"
+        >
+          <span className="flex min-w-0 items-center gap-2.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-black/15">
+              <Box aria-hidden="true" size={19} />
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-extrabold leading-tight">
+                {t("Let's Practice Now (3D)", 'Latihan Sekarang (3D)')}
+              </span>
+              <span className="block truncate text-[11px] font-medium opacity-85">
+                {t(
+                  'Interactive 3D Umrah walkthrough · Safe rehearsal mode',
+                  'Panduan latihan 3D interaktif · Tidak ubah rekod ibadah',
+                )}
+              </span>
+            </span>
+          </span>
+          <Play aria-hidden="true" size={18} className="shrink-0 fill-current" />
+        </Link>
+      </div>
+
       <PageHeader
         title={t('Ritual Companion', 'Panduan Ibadah')}
         badge={

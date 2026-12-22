@@ -58,7 +58,7 @@ export default defineConfig(() => {
           cleanupOutdatedCaches: true,
           clientsClaim: true,
           // App shell only. User content lives in IndexedDB, never in the cache.
-          maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+          maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         },
         devOptions: {
           enabled: true,
@@ -69,6 +69,13 @@ export default defineConfig(() => {
     build: {
       target: 'es2020',
       sourcemap: false,
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            three_vendor: ['three', '@react-three/fiber', '@react-three/drei'],
+          },
+        },
+      },
     },
   };
 });

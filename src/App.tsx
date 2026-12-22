@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { BottomNav } from './components/BottomNav';
 import { EmergencyDrawer } from './components/EmergencyDrawer';
@@ -19,6 +19,8 @@ import RitualPage from './pages/RitualPage';
 import RulesPage from './pages/RulesPage';
 import SeerahPage from './pages/SeerahPage';
 
+const PracticePage = lazy(() => import('./pages/PracticePage'));
+
 export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const location = useLocation();
@@ -30,6 +32,7 @@ export default function App() {
   // Standalone friend-facing Kirim Doa route: completely isolated from personal app chrome.
   const isKirimRoute =
     location.pathname === '/kirim' || location.pathname.startsWith('/kirim/');
+  const isPracticeRoute = location.pathname === '/ritual/practice';
 
   useEffect(() => {
     if (isKirimRoute) return;
@@ -49,6 +52,20 @@ export default function App() {
 
   if (isKirimRoute) {
     return <KirimDoaPage />;
+  }
+
+  if (isPracticeRoute) {
+    return (
+      <Suspense
+        fallback={
+          <div className="flex min-h-dvh items-center justify-center bg-bg text-sm text-muted">
+            {t('Loading Practice Mode…', 'Memuatkan Mod Latihan…')}
+          </div>
+        }
+      >
+        <PracticePage />
+      </Suspense>
+    );
   }
 
   return (
