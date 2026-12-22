@@ -1,15 +1,61 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, Check, Compass, Heart, Landmark, Scale } from 'lucide-react';
-import type { DisplaySeerahEntry } from '../../lib/seerahConstants';
+import type { DisplaySeerahEntry, SeerahLang } from '../../lib/seerahConstants';
 
 export type ReadingMode = 'study' | 'onsite';
 
 export interface SeerahCardProps {
   entry: DisplaySeerahEntry;
+  lang: SeerahLang;
   isRead: boolean;
   onToggleRead: (next: boolean) => void;
 }
+
+const LABELS = {
+  en: {
+    readBadge: 'Read',
+    markRead: 'Mark read',
+    markReadAria: (isRead: boolean, title: string) =>
+      `${isRead ? 'Mark as unread' : 'Mark as read'}: ${title}`,
+    onsiteBtn: 'On-Site Card (60s)',
+    studyBtn: 'Pre-Trip Study',
+    whatHappened: 'What happened here',
+    umrahLink: 'Link to Umrah',
+    adab: 'Recommended adab',
+    avoid: "Misconceptions / bid'ah to avoid",
+    studyHeading: 'Pre-trip narrative & reflection',
+    umrahLinkInline: 'Umrah link:',
+    taifDuaLink: 'Read the full Dua of Taif (Arabic & translation) in My Duas',
+    tawafWadaTitle: "Shafi'i Farewell Tawaf reminder (Mecca → Taif)",
+    tawafWadaDesc:
+      "Departing Mecca for Taif exceeds 2 marhalah (~81–89 km). In Mazhab Syafi'i, Tawaf Wada' is Wajib before departure unless exempted (Al-Kafi #1789).",
+    tawafWadaRuleBtn: "View Tawaf Wada' ruling",
+    tawafWadaStageBtn: "Open Tawaf Wada' stage",
+    rawdahLink: 'Open Rawdah & Ziarah Maqam guide',
+  },
+  ms: {
+    readBadge: 'Dibaca',
+    markRead: 'Tanda baca',
+    markReadAria: (isRead: boolean, title: string) =>
+      `${isRead ? 'Batal tanda dibaca' : 'Tanda sudah dibaca'}: ${title}`,
+    onsiteBtn: 'Kad Di Lokasi (60s)',
+    studyBtn: 'Bacaan Pra-Perjalanan',
+    whatHappened: 'Apa yang berlaku di sini',
+    umrahLink: 'Kaitan dengan Umrah',
+    adab: 'Adab yang digalakkan',
+    avoid: 'Salah faham / perkara perlu dielakkan',
+    studyHeading: 'Naratif & renungan pra-perjalanan',
+    umrahLinkInline: 'Kaitan Umrah:',
+    taifDuaLink: 'Baca Doa Taif lengkap (Arab & terjemahan) di My Duas',
+    tawafWadaTitle: "Peringatan Tawaf Wada' Mazhab Syafi'i (Makkah → Taif)",
+    tawafWadaDesc:
+      "Keluar dari Makkah ke Taif melebihi 2 marhalah (~81–91 km). Dalam Mazhab Syafi'i, Tawaf Wada' adalah Wajib sebelum bertolak kecuali golongan uzur (Al-Kafi #1789).",
+    tawafWadaRuleBtn: "Lihat hukum Tawaf Wada'",
+    tawafWadaStageBtn: "Buka tahap Tawaf Wada'",
+    rawdahLink: 'Buka panduan Raudhah & Ziarah Makam',
+  },
+} as const;
 
 const modeBtnClass = (active: boolean) =>
   [
@@ -19,10 +65,12 @@ const modeBtnClass = (active: boolean) =>
 
 /**
  * Seerah & Ziyarah card with per-entry Pre-Trip Study vs. 60-second On-Site Card
- * toggle, persistent read progress, and Fiqh / Ritual cross-links.
+ * toggle, English / Bahasa Melayu support, persistent read progress, and Fiqh /
+ * Ritual cross-links.
  */
-export function SeerahCard({ entry, isRead, onToggleRead }: SeerahCardProps) {
+export function SeerahCard({ entry, lang, isRead, onToggleRead }: SeerahCardProps) {
   const [mode, setMode] = useState<ReadingMode>('onsite');
+  const t = LABELS[lang];
 
   const hasTawafWadaLink = entry.relatedRuleIds?.includes('tawaf-wada-taif') ?? false;
   const hasRawdahLink = entry.id === 'madinah-nabawi-rawdah';
@@ -42,7 +90,7 @@ export function SeerahCard({ entry, isRead, onToggleRead }: SeerahCardProps) {
             {isRead && (
               <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">
                 <Check aria-hidden="true" size={11} strokeWidth={3} />
-                Read
+                {t.readBadge}
               </span>
             )}
             {entry.isPlaceholder && (
@@ -58,7 +106,7 @@ export function SeerahCard({ entry, isRead, onToggleRead }: SeerahCardProps) {
           type="button"
           role="checkbox"
           aria-checked={isRead}
-          aria-label={`${isRead ? 'Mark as unread' : 'Mark as read'}: ${entry.title}`}
+          aria-label={t.markReadAria(isRead, entry.title)}
           onClick={() => onToggleRead(!isRead)}
           className={[
             'tap-target -mr-1 -mt-1 flex shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-colors',
@@ -68,7 +116,7 @@ export function SeerahCard({ entry, isRead, onToggleRead }: SeerahCardProps) {
           ].join(' ')}
         >
           <Check aria-hidden="true" size={15} strokeWidth={3} />
-          <span>{isRead ? 'Read' : 'Mark read'}</span>
+          <span>{isRead ? t.readBadge : t.markRead}</span>
         </button>
       </div>
 
@@ -85,7 +133,7 @@ export function SeerahCard({ entry, isRead, onToggleRead }: SeerahCardProps) {
           className={modeBtnClass(mode === 'onsite')}
         >
           <Compass aria-hidden="true" size={15} />
-          On-Site Card (60s)
+          {t.onsiteBtn}
         </button>
         <button
           type="button"
@@ -94,71 +142,48 @@ export function SeerahCard({ entry, isRead, onToggleRead }: SeerahCardProps) {
           className={modeBtnClass(mode === 'study')}
         >
           <BookOpen aria-hidden="true" size={15} />
-          Pre-Trip Study
+          {t.studyBtn}
         </button>
       </div>
 
       {/* Mode content */}
       {mode === 'onsite' ? (
         <div className="mt-3 space-y-2.5">
-          {/* What happened here */}
           <div className="rounded-xl border border-line bg-bg p-3">
             <p className="text-[11px] font-bold uppercase tracking-wide text-muted">
-              What happened here
+              {t.whatHappened}
             </p>
-            {entry.onSiteCard.summary ? (
-              <p className="mt-1 text-sm leading-relaxed text-fg/90">{entry.onSiteCard.summary}</p>
-            ) : (
-              <p className="mt-1 text-xs leading-relaxed text-muted">
-                60-second on-site summary awaiting manual entry in{' '}
-                <span className="font-mono">src/data/seerahGuide.json</span> (id:{' '}
-                <span className="font-mono">{entry.id}</span>).
-              </p>
-            )}
+            <p className="mt-1 text-sm leading-relaxed text-fg/90">{entry.onSiteCard.summary}</p>
           </div>
 
-          {/* Link to Umrah */}
           <div className="rounded-xl border border-line bg-bg p-3">
             <p className="text-[11px] font-bold uppercase tracking-wide text-accent">
-              Link to Umrah
+              {t.umrahLink}
             </p>
             <p className="mt-1 text-sm leading-relaxed text-fg/90">{entry.umrahConnection}</p>
           </div>
 
-          {/* Recommended Adab & Avoid Misconceptions */}
           <div className="grid gap-2.5 sm:grid-cols-2">
             <div className="rounded-xl border border-accent/40 bg-accent-soft/40 p-3">
               <p className="text-[11px] font-bold uppercase tracking-wide text-accent">
-                Recommended adab
+                {t.adab}
               </p>
-              {entry.onSiteCard.recommendedAdab.length > 0 ? (
-                <ul className="mt-1.5 space-y-1 text-xs leading-relaxed text-fg/90">
-                  {entry.onSiteCard.recommendedAdab.map((item) => (
-                    <li key={item}>&bull; {item}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-1 text-xs text-muted">
-                  Populated manually in Phase 5.
-                </p>
-              )}
+              <ul className="mt-1.5 space-y-1 text-xs leading-relaxed text-fg/90">
+                {entry.onSiteCard.recommendedAdab.map((item) => (
+                  <li key={item}>&bull; {item}</li>
+                ))}
+              </ul>
             </div>
 
             <div className="rounded-xl border border-danger/40 bg-danger/10 p-3">
               <p className="text-[11px] font-bold uppercase tracking-wide text-danger">
-                Misconceptions / bid&rsquo;ah to avoid
+                {t.avoid}
               </p>
-              {entry.onSiteCard.avoidMisconceptions.length > 0 ? (
-                <ul className="mt-1.5 space-y-1 text-xs leading-relaxed text-fg/90">
-                  {entry.onSiteCard.avoidMisconceptions.map((item) => (
-                    <li key={item}>&bull; {item}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-1 text-xs text-muted">
-                  Populated manually in Phase 5.
-                </p>
-              )}
+              <ul className="mt-1.5 space-y-1 text-xs leading-relaxed text-fg/90">
+                {entry.onSiteCard.avoidMisconceptions.map((item) => (
+                  <li key={item}>&bull; {item}</li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
@@ -166,27 +191,20 @@ export function SeerahCard({ entry, isRead, onToggleRead }: SeerahCardProps) {
         <div className="mt-3 space-y-2.5">
           <div className="rounded-xl border border-line bg-bg p-3.5">
             <p className="text-[11px] font-bold uppercase tracking-wide text-muted">
-              Pre-trip narrative &amp; reflection
+              {t.studyHeading}
             </p>
-            {entry.studyDeepDive ? (
-              <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-fg/90">
-                {entry.studyDeepDive}
-              </p>
-            ) : (
-              <p className="mt-1.5 text-xs leading-relaxed text-muted">
-                Verified narrative, Quran/Hadith context and reflection notes are populated manually
-                in <span className="font-mono">src/data/seerahGuide.json</span> (id:{' '}
-                <span className="font-mono">{entry.id}</span>). The app never generates Seerah text.
-              </p>
-            )}
+            <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-fg/90">
+              {entry.studyDeepDive}
+            </p>
           </div>
           <p className="rounded-xl bg-surface-2 px-3 py-2 text-xs leading-relaxed text-muted">
-            <span className="font-semibold text-fg">Umrah link:</span> {entry.umrahConnection}
+            <span className="font-semibold text-fg">{t.umrahLinkInline}</span>{' '}
+            {entry.umrahConnection}
           </p>
         </div>
       )}
 
-      {/* Cross-links (e.g. Taif → Shafi'i Tawaf Wada' reminder & Ritual stage) */}
+      {/* Cross-links */}
       {(hasTawafWadaLink || hasRawdahLink || hasTaifDuaLink) && (
         <div className="mt-3 space-y-2 border-t border-line pt-3">
           {hasTaifDuaLink && (
@@ -196,35 +214,30 @@ export function SeerahCard({ entry, isRead, onToggleRead }: SeerahCardProps) {
             >
               <span className="flex items-center gap-2">
                 <Heart aria-hidden="true" size={15} className="text-accent" />
-                Read the full Dua of Taif (Arabic &amp; translation) in My Duas
+                {t.taifDuaLink}
               </span>
               <ArrowRight aria-hidden="true" size={15} className="text-accent" />
             </Link>
           )}
+
           {hasTawafWadaLink && (
             <div className="rounded-xl border border-accent/50 bg-accent-soft/50 p-3">
-              <p className="text-xs font-bold text-fg">
-                Shafi&rsquo;i Tawaf Wada&rsquo; reminder (Mecca &rarr; Taif)
-              </p>
-              <p className="mt-0.5 text-xs leading-relaxed text-fg/85">
-                Departing Mecca for Taif exceeds 2 marhalah (~81&ndash;89 km). In Mazhab
-                Syafi&rsquo;i, Tawaf Wada&rsquo; is Wajib before departure unless exempted (Al-Kafi
-                #1789).
-              </p>
+              <p className="text-xs font-bold text-fg">{t.tawafWadaTitle}</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-fg/85">{t.tawafWadaDesc}</p>
               <div className="mt-2.5 flex flex-wrap gap-2">
                 <Link
                   to="/rules?rule=tawaf-wada-taif"
                   className="tap-target inline-flex items-center gap-1.5 rounded-xl bg-accent px-3 text-xs font-bold text-accent-fg transition-opacity hover:opacity-90"
                 >
                   <Scale aria-hidden="true" size={14} />
-                  View Tawaf Wada&rsquo; ruling
+                  {t.tawafWadaRuleBtn}
                   <ArrowRight aria-hidden="true" size={14} />
                 </Link>
                 <Link
                   to="/ritual?stage=tawaf_wada"
                   className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-line bg-bg px-3 text-xs font-bold text-fg transition-colors hover:border-accent"
                 >
-                  Open Tawaf Wada&rsquo; stage
+                  {t.tawafWadaStageBtn}
                 </Link>
               </div>
             </div>
@@ -237,7 +250,7 @@ export function SeerahCard({ entry, isRead, onToggleRead }: SeerahCardProps) {
             >
               <span className="flex items-center gap-2">
                 <Landmark aria-hidden="true" size={15} className="text-accent" />
-                Open Rawdah &amp; Ziarah Maqam guide
+                {t.rawdahLink}
               </span>
               <ArrowRight aria-hidden="true" size={15} className="text-accent" />
             </Link>

@@ -19,9 +19,11 @@ export interface FiqhRule {
   madhhab: 'shafii';
   stage: 'pre_ihram' | 'ihram' | 'tawaf' | 'sai' | 'tahallul' | 'tawaf_wada' | 'women_specific';
   title: string;
+  titleMs?: string; // Optional Bahasa Melayu title shown below English
   level: RuleLevel;
   prohibitionType?: ProhibitionType; // Distinguishes Itlaf (forgetting still incurs Dam) vs Taroffuh
   summary: string;
+  summaryMs?: string; // Optional Bahasa Melayu summary shown below English
   details: string;
   penaltyIfViolated?: string; // e.g., "Invalidates Umrah", "Dam Takhyir & Taqdir", "None if forgotten"
   sourceCitation: string; // e.g., "Pejabat Mufti WP - Al-Kafi #421"

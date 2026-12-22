@@ -84,6 +84,11 @@ export function RuleCard({ rule, highlighted = false }: RuleCardProps) {
 
           <h3 className="text-sm font-bold leading-snug text-fg break-words">{rule.title}</h3>
           <p className="mt-1 text-xs leading-relaxed text-muted">{rule.summary}</p>
+          {rule.titleMs && (
+            <p className="mt-1.5 text-[11px] leading-snug text-muted/85">
+              <span className="font-semibold">BM:</span> {rule.titleMs}
+            </p>
+          )}
         </div>
 
         <span
@@ -118,6 +123,16 @@ export function RuleCard({ rule, highlighted = false }: RuleCardProps) {
             <p className="rounded-xl bg-surface-2 px-3 py-2 text-xs leading-relaxed text-fg">
               <span className="font-bold">If violated:</span> {rule.penaltyIfViolated}
             </p>
+          )}
+
+          {(rule.titleMs || rule.summaryMs) && (
+            <div className="rounded-xl border border-line bg-bg px-3 py-2.5 text-xs leading-relaxed">
+              <p className="text-[10px] font-bold uppercase tracking-wide text-muted">
+                Bahasa Melayu
+              </p>
+              {rule.titleMs && <p className="mt-0.5 font-semibold text-fg">{rule.titleMs}</p>}
+              {rule.summaryMs && <p className="mt-0.5 text-muted">{rule.summaryMs}</p>}
+            </div>
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">

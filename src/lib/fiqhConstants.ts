@@ -49,10 +49,10 @@ export type FrameworkSectionId =
 
 export const FRAMEWORK_SECTIONS: { id: FrameworkSectionId; label: string }[] = [
   { id: 'all', label: 'All' },
-  { id: 'rukun', label: '5 Rukun' },
-  { id: 'wajib', label: '2 Wajib' },
-  { id: 'tawaf', label: 'Syarat Sah Tawaf' },
-  { id: 'tawaf_wada', label: "Tawaf Wada'" },
+  { id: 'rukun', label: '5 Pillars (Rukun)' },
+  { id: 'wajib', label: '2 Obligations (Wajib)' },
+  { id: 'tawaf', label: 'Tawaf Validity' },
+  { id: 'tawaf_wada', label: "Farewell Tawaf" },
   { id: 'women_specific', label: 'Women' },
 ];
 
@@ -602,7 +602,9 @@ export function matchesFiqhQuery(rule: DisplayFiqhRule, rawQuery: string): boole
   if (!q) return true;
   const haystack = [
     rule.title,
+    rule.titleMs ?? '',
     rule.summary,
+    rule.summaryMs ?? '',
     rule.details,
     rule.penaltyIfViolated ?? '',
     rule.sourceCitation,

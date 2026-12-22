@@ -105,16 +105,20 @@ export default function RulesPage() {
         subtitle="Immutable Mazhab Syafi'i jurisprudence, kept strictly separate from dynamic Saudi travel logistics."
       />
 
-      {/* Fixed jurisdiction header (PRD Module 1, Tab A) */}
+      {/* Fixed jurisdiction header (English on top, Bahasa Melayu at bottom) */}
       <div className="mb-4 rounded-2xl border border-accent/40 bg-accent-soft px-4 py-3">
         <div className="flex items-start gap-3">
           <Scale aria-hidden="true" size={20} className="mt-0.5 shrink-0 text-accent" />
           <div className="min-w-0">
             <p className="text-sm font-bold">
-              Mazhab Syafi&rsquo;i (Rujukan: Pejabat Mufti WP &amp; Tabung Haji)
+              Shafi&rsquo;i School of Jurisprudence (Ref: Pejabat Mufti WP &amp; Tabung Haji)
             </p>
             <p className="mt-0.5 text-xs leading-relaxed text-muted">
-              Every fiqh entry is tagged by legal status and linked to Malaysian official references.
+              Every fiqh entry is tagged by legal status and linked to official Malaysian references.
+            </p>
+            <p className="mt-1 text-[11px] leading-snug text-muted/85">
+              <span className="font-semibold">BM:</span> Mazhab Syafi&rsquo;i (Rujukan: Pejabat
+              Mufti Wilayah Persekutuan &amp; Lembaga Tabung Haji)
             </p>
           </div>
         </div>
@@ -142,7 +146,7 @@ export default function RulesPage() {
           onClick={() => setTab('larangan')}
           className={tabBtnClass(tab === 'larangan')}
         >
-          13 Larangan
+          13 Prohibitions
         </button>
         <button
           type="button"
