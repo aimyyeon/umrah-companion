@@ -60,10 +60,23 @@ export interface SalamRequest {
   createdAt: number;
 }
 
+export interface SeerahQuote {
+  text: string;
+  speaker: string;
+}
+
+export interface SeerahStorySection {
+  heading: string;
+  paragraphs: string[];
+}
+
 export interface SeerahEntry {
   id: string;
   city: 'mecca' | 'madinah' | 'taif';
   title: string;
+  era?: string;
+  readTime?: string;
+  highlightQuote?: SeerahQuote;
   umrahConnection: string;
   onSiteCard: {
     summary: string;
@@ -71,6 +84,7 @@ export interface SeerahEntry {
     avoidMisconceptions: string[];
   };
   studyDeepDive: string;
+  storySections?: SeerahStorySection[];
   relatedDuaIds?: string[];
   relatedRuleIds?: string[]; // e.g., Taif entry links to Tawaf Wada' Shafi'i ruling
   isRead?: boolean;

@@ -297,31 +297,31 @@ export function SettingsSheet({ open, onClose }: SettingsSheetProps) {
         <section className="space-y-4">
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-muted">
-              {t('Text size', 'Saiz teks')}
+              {t('Text zoom', 'Zum teks')}
             </h3>
             <p className="mt-0.5 text-xs text-muted">
               {t(
-                'Arabic and translation sizes adjust independently.',
-                'Saiz teks Arab dan terjemahan boleh dilaraskan secara berasingan.',
+                'Zoom Arabic script and reading text separately.',
+                'Laraskan zum tulisan Arab dan teks bacaan secara berasingan.',
               )}
             </p>
           </div>
 
           <FontStepper
-            label={t('Arabic text', 'Teks Arab')}
-            hint={t('Amiri, line-height 2.1', 'Amiri, jarak baris 2.1')}
+            label={t('Arabic', 'Tulisan Arab')}
+            hint={t('Duas, Quran & zikr (Amiri)', 'Doa, al-Quran & zikir (Amiri)')}
             display={`${arabicPct}%`}
             canDecrease={settings.arabicScale > ARABIC_SCALE_MIN}
             canIncrease={settings.arabicScale < ARABIC_SCALE_MAX}
             onDecrease={() => adjustArabicScale(-1)}
             onIncrease={() => adjustArabicScale(1)}
-            decreaseAria={t('Decrease Arabic text', 'Kecilkan teks Arab')}
-            increaseAria={t('Increase Arabic text', 'Besarkan teks Arab')}
+            decreaseAria={t('Zoom out Arabic text', 'Kecilkan tulisan Arab')}
+            increaseAria={t('Zoom in Arabic text', 'Besarkan tulisan Arab')}
           />
 
           <div className="rounded-2xl border border-line bg-bg px-4 py-3">
             <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted">
-              {t('Arabic type specimen', 'Contoh tulisan Arab')}
+              {t('Arabic preview', 'Pratonton tulisan Arab')}
             </p>
             <ArabicText className="text-center">
               بَ تَ ثَ جَ حَ خَ&nbsp;&nbsp;بُ بِ بْ بَّ
@@ -329,15 +329,15 @@ export function SettingsSheet({ open, onClose }: SettingsSheetProps) {
           </div>
 
           <FontStepper
-            label={t('Translation & UI text', 'Teks terjemahan & antaramuka')}
-            hint={t('Malay / English body copy', 'Teks Bahasa Melayu / Inggeris')}
+            label={t('Reading text', 'Teks bacaan')}
+            hint={t('English & Bahasa Melayu labels and guides', 'Terjemahan, panduan & menu')}
             display={`${textPct}%`}
             canDecrease={settings.textScale > TEXT_SCALE_MIN}
             canIncrease={settings.textScale < TEXT_SCALE_MAX}
             onDecrease={() => adjustTextScale(-1)}
             onIncrease={() => adjustTextScale(1)}
-            decreaseAria={t('Decrease UI text', 'Kecilkan teks antaramuka')}
-            increaseAria={t('Increase UI text', 'Besarkan teks antaramuka')}
+            decreaseAria={t('Zoom out reading text', 'Kecilkan teks bacaan')}
+            increaseAria={t('Zoom in reading text', 'Besarkan teks bacaan')}
           />
 
           {(settings.arabicScale !== 1 || settings.textScale !== 1) && (
@@ -346,7 +346,7 @@ export function SettingsSheet({ open, onClose }: SettingsSheetProps) {
               onClick={resetTypography}
               className="tap-target w-full rounded-xl border border-line bg-bg px-3 text-sm font-semibold text-muted transition-colors hover:border-accent hover:text-fg"
             >
-              {t('Reset text sizes to 100%', 'Tetapkan semula saiz teks ke 100%')}
+              {t('Reset zoom to 100%', 'Tetapkan semula zum ke 100%')}
             </button>
           )}
         </section>

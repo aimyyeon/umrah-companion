@@ -42,16 +42,16 @@ function StepperGroup({
         disabled={!canDecrease}
         aria-label={decreaseAria}
         title={decreaseAria}
-        className="tap-target flex items-center justify-center rounded-lg text-fg transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-35"
+        className="flex min-h-[44px] min-w-[36px] items-center justify-center rounded-lg text-fg transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-35 sm:min-w-[44px]"
       >
         <Minus aria-hidden="true" size={16} />
       </button>
       <span
         title={`${longLabel}: ${percent}%`}
-        className="w-7 text-center text-[10px] font-bold leading-tight text-muted"
+        className="min-w-[42px] px-1 text-center text-[11px] font-bold leading-tight text-fg"
       >
-        <span className="block uppercase tracking-wide">{shortLabel}</span>
-        <span className="block tabular-nums">{percent}%</span>
+        <span className="block">{shortLabel}</span>
+        <span className="block text-[10px] font-semibold tabular-nums text-muted">{percent}%</span>
       </span>
       <button
         type="button"
@@ -59,7 +59,7 @@ function StepperGroup({
         disabled={!canIncrease}
         aria-label={increaseAria}
         title={increaseAria}
-        className="tap-target flex items-center justify-center rounded-lg text-fg transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-35"
+        className="flex min-h-[44px] min-w-[36px] items-center justify-center rounded-lg text-fg transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-35 sm:min-w-[44px]"
       >
         <Plus aria-hidden="true" size={16} />
       </button>
@@ -86,13 +86,13 @@ export function FocusUtilitiesBar() {
 
   return (
     <div className="sticky top-[calc(64px+env(safe-area-inset-top,0px))] z-20 -mx-4 mb-4 border-b border-line bg-bg/95 px-2.5 py-1.5 backdrop-blur supports-[backdrop-filter]:bg-bg/85">
-      <div className="mx-auto flex max-w-lg flex-wrap items-center justify-center gap-1">
+      <div className="mx-auto flex max-w-lg flex-wrap items-center justify-center gap-1.5">
         <button
           type="button"
           onClick={toggleTheme}
           aria-label={themeLabel}
           title={themeLabel}
-          className="tap-target flex shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-fg transition-colors hover:border-accent"
+          className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-fg transition-colors hover:border-accent"
         >
           {settings.theme === 'night' ? (
             <Sun aria-hidden="true" size={19} />
@@ -102,27 +102,27 @@ export function FocusUtilitiesBar() {
         </button>
 
         <StepperGroup
-          shortLabel="AR"
-          longLabel={t('Arabic text size', 'Saiz teks Arab')}
+          shortLabel={t('Arabic', 'Arab')}
+          longLabel={t('Arabic zoom', 'Zum tulisan Arab')}
           percent={arabicPercent}
           canDecrease={settings.arabicScale > ARABIC_SCALE_MIN}
           canIncrease={settings.arabicScale < ARABIC_SCALE_MAX}
           onDecrease={() => adjustArabicScale(-1)}
           onIncrease={() => adjustArabicScale(1)}
-          decreaseAria={t('Decrease arabic text size', 'Kecilkan saiz teks Arab')}
-          increaseAria={t('Increase arabic text size', 'Besarkan saiz teks Arab')}
+          decreaseAria={t('Zoom out Arabic text', 'Kecilkan tulisan Arab')}
+          increaseAria={t('Zoom in Arabic text', 'Besarkan tulisan Arab')}
         />
 
         <StepperGroup
-          shortLabel="Aa"
-          longLabel={t('Translation text size', 'Saiz teks terjemahan')}
+          shortLabel={t('Text', 'Teks')}
+          longLabel={t('Text zoom', 'Zum teks bacaan')}
           percent={textPercent}
           canDecrease={settings.textScale > TEXT_SCALE_MIN}
           canIncrease={settings.textScale < TEXT_SCALE_MAX}
           onDecrease={() => adjustTextScale(-1)}
           onIncrease={() => adjustTextScale(1)}
-          decreaseAria={t('Decrease translation text size', 'Kecilkan saiz teks terjemahan')}
-          increaseAria={t('Increase translation text size', 'Besarkan saiz teks terjemahan')}
+          decreaseAria={t('Zoom out reading text', 'Kecilkan teks bacaan')}
+          increaseAria={t('Zoom in reading text', 'Besarkan teks bacaan')}
         />
 
         <button
@@ -132,7 +132,7 @@ export function FocusUtilitiesBar() {
           aria-label={wakeLabel}
           title={wakeLabel}
           className={[
-            'tap-target flex shrink-0 items-center justify-center rounded-xl border transition-colors',
+            'flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border transition-colors',
             wake.enabled
               ? 'border-accent bg-accent text-accent-fg'
               : 'border-line bg-surface text-fg hover:border-accent',

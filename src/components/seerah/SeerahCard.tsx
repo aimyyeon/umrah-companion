@@ -1,13 +1,29 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, Check, Compass, Heart, Landmark, Scale } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  BookOpen,
+  Check,
+  CheckCircle2,
+  Clock,
+  Compass,
+  Heart,
+  Landmark,
+  Quote,
+  Scale,
+  Sparkles,
+} from 'lucide-react';
 import type { DisplaySeerahEntry, SeerahLang } from '../../lib/seerahConstants';
+import { SeerahStoryDiagram } from './SeerahDiagrams';
 
 export type ReadingMode = 'study' | 'onsite';
 
 export interface SeerahCardProps {
   entry: DisplaySeerahEntry;
+  index: number;
   lang: SeerahLang;
+  defaultMode?: ReadingMode;
   isRead: boolean;
   onToggleRead: (next: boolean) => void;
 }
@@ -16,16 +32,18 @@ const LABELS = {
   en: {
     readBadge: 'Read',
     markRead: 'Mark read',
+    doneReading: 'Finished this story — mark as read',
+    markedDone: 'Marked as read',
     markReadAria: (isRead: boolean, title: string) =>
       `${isRead ? 'Mark as unread' : 'Mark as read'}: ${title}`,
     onsiteBtn: 'On-Site Card (60s)',
     studyBtn: 'Pre-Trip Study',
-    whatHappened: 'What happened here',
-    umrahLink: 'Link to Umrah',
+    whatHappened: 'The story in brief',
+    umrahLink: 'Link to your Umrah',
     adab: 'Recommended adab',
-    avoid: "Misconceptions / bid'ah to avoid",
-    studyHeading: 'Pre-trip narrative & reflection',
-    umrahLinkInline: 'Umrah link:',
+    avoid: 'Avoid / misconceptions',
+    studyHeading: 'Setting the scene',
+    umrahLinkInline: 'Carry this into your Umrah',
     taifDuaLink: 'Read the full Dua of Taif (Arabic & translation) in My Duas',
     tawafWadaTitle: "Shafi'i Farewell Tawaf reminder (Mecca → Taif)",
     tawafWadaDesc:
@@ -37,16 +55,18 @@ const LABELS = {
   ms: {
     readBadge: 'Dibaca',
     markRead: 'Tanda baca',
+    doneReading: 'Selesai baca kisah ini — tanda dibaca',
+    markedDone: 'Sudah ditanda dibaca',
     markReadAria: (isRead: boolean, title: string) =>
       `${isRead ? 'Batal tanda dibaca' : 'Tanda sudah dibaca'}: ${title}`,
     onsiteBtn: 'Kad Di Lokasi (60s)',
     studyBtn: 'Bacaan Pra-Perjalanan',
-    whatHappened: 'Apa yang berlaku di sini',
-    umrahLink: 'Kaitan dengan Umrah',
+    whatHappened: 'Ringkasan kisah',
+    umrahLink: 'Kaitan dengan Umrah anda',
     adab: 'Adab yang digalakkan',
-    avoid: 'Salah faham / perkara perlu dielakkan',
-    studyHeading: 'Naratif & renungan pra-perjalanan',
-    umrahLinkInline: 'Kaitan Umrah:',
+    avoid: 'Salah faham / elakkan',
+    studyHeading: 'Latar belakang kisah',
+    umrahLinkInline: 'Bawa renungan ini ke dalam Umrah anda',
     taifDuaLink: 'Baca Doa Taif lengkap (Arab & terjemahan) di My Duas',
     tawafWadaTitle: "Peringatan Tawaf Wada' Mazhab Syafi'i (Makkah → Taif)",
     tawafWadaDesc:
@@ -63,23 +83,45 @@ const modeBtnClass = (active: boolean) =>
     active ? 'bg-accent text-accent-fg shadow-sm' : 'text-muted hover:text-fg',
   ].join(' ');
 
+function splitParagraphs(text: string): string[] {
+  return text
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+}
+
 /**
- * Seerah & Ziyarah card with per-entry Pre-Trip Study vs. 60-second On-Site Card
- * toggle, English / Bahasa Melayu support, persistent read progress, and Fiqh /
- * Ritual cross-links.
+ * Seerah & Ziyarah card with bespoke SVG visual diagrams, pull-quotes,
+ * breathable multi-paragraph story sections, On-Site vs. Pre-Trip Study toggle,
+ * English / Bahasa Melayu support, persistent read progress, and Fiqh / Ritual links.
  */
-export function SeerahCard({ entry, lang, isRead, onToggleRead }: SeerahCardProps) {
-  const [mode, setMode] = useState<ReadingMode>('onsite');
+export function SeerahCard({
+  entry,
+  index,
+  lang,
+  defaultMode = 'onsite',
+  isRead,
+  onToggleRead,
+}: SeerahCardProps) {
+  const [mode, setMode] = useState<ReadingMode>(defaultMode);
   const t = LABELS[lang];
+
+  useEffect(() => {
+    setMode(defaultMode);
+  }, [defaultMode]);
 
   const hasTawafWadaLink = entry.relatedRuleIds?.includes('tawaf-wada-taif') ?? false;
   const hasRawdahLink = entry.id === 'madinah-nabawi-rawdah';
   const hasTaifDuaLink = entry.relatedDuaIds?.includes('dua-taif-complete') ?? false;
 
+  const summaryParagraphs = splitParagraphs(entry.onSiteCard.summary);
+  const introParagraphs = splitParagraphs(entry.studyDeepDive);
+
   return (
     <article
+      id={`seerah-${entry.id}`}
       className={[
-        'rounded-2xl border bg-surface p-4 transition-colors',
+        'scroll-mt-24 rounded-2xl border bg-surface p-4 transition-colors sm:p-5',
         isRead ? 'border-accent/50' : 'border-line',
       ].join(' ')}
     >
@@ -87,19 +129,30 @@ export function SeerahCard({ entry, lang, isRead, onToggleRead }: SeerahCardProp
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex h-5 min-w-[24px] items-center justify-center rounded-md bg-surface-2 px-1.5 text-[10px] font-extrabold tabular-nums text-muted">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            {entry.era && (
+              <span className="inline-flex items-center rounded-full bg-bg px-2 py-0.5 text-[10px] font-semibold text-muted ring-1 ring-line">
+                {entry.era}
+              </span>
+            )}
+            {entry.readTime && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-bg px-2 py-0.5 text-[10px] font-semibold text-muted ring-1 ring-line">
+                <Clock aria-hidden="true" size={10} />
+                {entry.readTime}
+              </span>
+            )}
             {isRead && (
               <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">
                 <Check aria-hidden="true" size={11} strokeWidth={3} />
                 {t.readBadge}
               </span>
             )}
-            {entry.isPlaceholder && (
-              <span className="inline-flex items-center rounded-full border border-dashed border-line px-2 py-0.5 text-[10px] font-semibold text-muted">
-                Phase 5 entry
-              </span>
-            )}
           </div>
-          <h3 className="mt-1 text-base font-bold leading-snug text-fg">{entry.title}</h3>
+          <h3 className="mt-2 text-lg font-extrabold leading-snug tracking-tight text-fg">
+            {entry.title}
+          </h3>
         </div>
 
         <button
@@ -124,7 +177,7 @@ export function SeerahCard({ entry, lang, isRead, onToggleRead }: SeerahCardProp
       <div
         role="group"
         aria-label={`Reading mode for ${entry.title}`}
-        className="mt-3 flex gap-1.5 rounded-xl border border-line bg-bg p-1"
+        className="mt-3.5 flex gap-1.5 rounded-xl border border-line bg-bg p-1"
       >
         <button
           type="button"
@@ -148,65 +201,170 @@ export function SeerahCard({ entry, lang, isRead, onToggleRead }: SeerahCardProp
 
       {/* Mode content */}
       {mode === 'onsite' ? (
-        <div className="mt-3 space-y-2.5">
-          <div className="rounded-xl border border-line bg-bg p-3">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-muted">
+        <div className="mt-4 space-y-3.5">
+          {/* Bespoke visual diagram */}
+          <SeerahStoryDiagram entryId={entry.id} lang={lang} />
+
+          {/* Memorable quote callout */}
+          {entry.highlightQuote && (
+            <blockquote className="rounded-xl border-l-4 border-accent bg-accent-soft/35 px-3.5 py-3">
+              <div className="flex items-start gap-2">
+                <Quote aria-hidden="true" size={15} className="mt-0.5 shrink-0 text-accent" />
+                <div>
+                  <p className="text-sm font-medium italic leading-relaxed text-fg">
+                    &ldquo;{entry.highlightQuote.text}&rdquo;
+                  </p>
+                  <footer className="mt-1 text-[11px] font-semibold text-muted">
+                    &mdash; {entry.highlightQuote.speaker}
+                  </footer>
+                </div>
+              </div>
+            </blockquote>
+          )}
+
+          {/* Story in short paragraphs */}
+          <div className="rounded-xl border border-line bg-bg p-3.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-muted">
               {t.whatHappened}
             </p>
-            <p className="mt-1 text-sm leading-relaxed text-fg/90">{entry.onSiteCard.summary}</p>
+            <div className="mt-2 space-y-2.5 text-sm leading-[1.7] text-fg/90">
+              {summaryParagraphs.map((para) => (
+                <p key={para}>{para}</p>
+              ))}
+            </div>
           </div>
 
-          <div className="rounded-xl border border-line bg-bg p-3">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-accent">
+          {/* Link to Umrah */}
+          <div className="rounded-xl border border-accent/35 bg-accent-soft/25 p-3.5">
+            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-accent">
+              <Sparkles aria-hidden="true" size={13} />
               {t.umrahLink}
             </p>
-            <p className="mt-1 text-sm leading-relaxed text-fg/90">{entry.umrahConnection}</p>
+            <p className="mt-1.5 text-sm leading-[1.68] text-fg/90">{entry.umrahConnection}</p>
           </div>
 
+          {/* Adab vs Avoid */}
           <div className="grid gap-2.5 sm:grid-cols-2">
-            <div className="rounded-xl border border-accent/40 bg-accent-soft/40 p-3">
-              <p className="text-[11px] font-bold uppercase tracking-wide text-accent">
+            <div className="rounded-xl border border-accent/40 bg-accent-soft/35 p-3.5">
+              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-accent">
+                <CheckCircle2 aria-hidden="true" size={13} />
                 {t.adab}
               </p>
-              <ul className="mt-1.5 space-y-1 text-xs leading-relaxed text-fg/90">
+              <ul className="mt-2 space-y-2 text-xs leading-relaxed text-fg/90">
                 {entry.onSiteCard.recommendedAdab.map((item) => (
-                  <li key={item}>&bull; {item}</li>
+                  <li key={item} className="flex items-start gap-2">
+                    <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+                    <span>{item}</span>
+                  </li>
                 ))}
               </ul>
             </div>
 
-            <div className="rounded-xl border border-danger/40 bg-danger/10 p-3">
-              <p className="text-[11px] font-bold uppercase tracking-wide text-danger">
+            <div className="rounded-xl border border-danger/40 bg-danger/10 p-3.5">
+              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-danger">
+                <AlertTriangle aria-hidden="true" size={13} />
                 {t.avoid}
               </p>
-              <ul className="mt-1.5 space-y-1 text-xs leading-relaxed text-fg/90">
+              <ul className="mt-2 space-y-2 text-xs leading-relaxed text-fg/90">
                 {entry.onSiteCard.avoidMisconceptions.map((item) => (
-                  <li key={item}>&bull; {item}</li>
+                  <li key={item} className="flex items-start gap-2">
+                    <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-danger" />
+                    <span>{item}</span>
+                  </li>
                 ))}
               </ul>
             </div>
           </div>
         </div>
       ) : (
-        <div className="mt-3 space-y-2.5">
-          <div className="rounded-xl border border-line bg-bg p-3.5">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-muted">
+        <div className="mt-4 space-y-4">
+          {/* Opening scene */}
+          <div className="rounded-xl border border-line bg-bg p-4">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-muted">
               {t.studyHeading}
             </p>
-            <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-fg/90">
-              {entry.studyDeepDive}
-            </p>
+            <div className="mt-2 space-y-3 text-[15px] leading-[1.75] text-fg/95">
+              {introParagraphs.map((para) => (
+                <p key={para}>{para}</p>
+              ))}
+            </div>
           </div>
-          <p className="rounded-xl bg-surface-2 px-3 py-2 text-xs leading-relaxed text-muted">
-            <span className="font-semibold text-fg">{t.umrahLinkInline}</span>{' '}
-            {entry.umrahConnection}
-          </p>
+
+          {/* Visual diagram breaks up reading rhythm */}
+          <SeerahStoryDiagram entryId={entry.id} lang={lang} />
+
+          {/* Memorable quote */}
+          {entry.highlightQuote && (
+            <blockquote className="rounded-xl border-l-4 border-accent bg-accent-soft/35 px-4 py-3.5">
+              <div className="flex items-start gap-2.5">
+                <Quote aria-hidden="true" size={16} className="mt-0.5 shrink-0 text-accent" />
+                <div>
+                  <p className="text-sm font-medium italic leading-relaxed text-fg">
+                    &ldquo;{entry.highlightQuote.text}&rdquo;
+                  </p>
+                  <footer className="mt-1.5 text-xs font-semibold text-muted">
+                    &mdash; {entry.highlightQuote.speaker}
+                  </footer>
+                </div>
+              </div>
+            </blockquote>
+          )}
+
+          {/* Structured multi-paragraph story chapters */}
+          {entry.storySections && entry.storySections.length > 0 && (
+            <div className="space-y-3">
+              {entry.storySections.map((section, secIdx) => (
+                <section
+                  key={section.heading}
+                  className="rounded-xl border border-line bg-bg p-4"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-extrabold text-accent">
+                      {secIdx + 1}
+                    </span>
+                    <h4 className="text-sm font-bold leading-snug text-fg">
+                      {section.heading}
+                    </h4>
+                  </div>
+                  <div className="mt-2.5 space-y-3 text-sm leading-[1.75] text-fg/90">
+                    {section.paragraphs.map((para) => (
+                      <p key={para}>{para}</p>
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
+          )}
+
+          {/* Takeaway reflection */}
+          <div className="rounded-xl border border-accent/35 bg-accent-soft/25 p-3.5">
+            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-accent">
+              <Sparkles aria-hidden="true" size={13} />
+              {t.umrahLinkInline}
+            </p>
+            <p className="mt-1.5 text-sm leading-[1.7] text-fg/90">{entry.umrahConnection}</p>
+          </div>
+
+          {/* Bottom finish-reading button so user doesn't have to scroll back up */}
+          <button
+            type="button"
+            onClick={() => onToggleRead(!isRead)}
+            className={[
+              'tap-target flex w-full items-center justify-center gap-2 rounded-xl border px-3.5 text-xs font-bold transition-colors',
+              isRead
+                ? 'border-accent/40 bg-accent-soft/40 text-accent'
+                : 'border-line bg-bg text-fg hover:border-accent',
+            ].join(' ')}
+          >
+            <Check aria-hidden="true" size={15} strokeWidth={3} />
+            {isRead ? t.markedDone : t.doneReading}
+          </button>
         </div>
       )}
 
       {/* Cross-links */}
       {(hasTawafWadaLink || hasRawdahLink || hasTaifDuaLink) && (
-        <div className="mt-3 space-y-2 border-t border-line pt-3">
+        <div className="mt-4 space-y-2 border-t border-line pt-3.5">
           {hasTaifDuaLink && (
             <Link
               to="/duas"
@@ -221,9 +379,9 @@ export function SeerahCard({ entry, lang, isRead, onToggleRead }: SeerahCardProp
           )}
 
           {hasTawafWadaLink && (
-            <div className="rounded-xl border border-accent/50 bg-accent-soft/50 p-3">
+            <div className="rounded-xl border border-accent/50 bg-accent-soft/50 p-3.5">
               <p className="text-xs font-bold text-fg">{t.tawafWadaTitle}</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-fg/85">{t.tawafWadaDesc}</p>
+              <p className="mt-1 text-xs leading-relaxed text-fg/85">{t.tawafWadaDesc}</p>
               <div className="mt-2.5 flex flex-wrap gap-2">
                 <Link
                   to="/rules?rule=tawaf-wada-taif"

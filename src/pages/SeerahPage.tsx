@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Languages } from 'lucide-react';
-import { SeerahCard } from '../components/seerah/SeerahCard';
+import { BookOpen, Check, Compass, Languages } from 'lucide-react';
+import { SeerahCard, type ReadingMode } from '../components/seerah/SeerahCard';
+import { CityOverviewDiagram } from '../components/seerah/SeerahDiagrams';
 import { GuardrailNote, PageHeader } from '../components/ui';
 import { db } from '../db/dexieDb';
 import { setSeerahRead } from '../db/travelRepository';
@@ -14,6 +15,7 @@ import {
 
 export default function SeerahPage() {
   const [city, setCity] = useState<SeerahCity>('mecca');
+  const [globalMode, setGlobalMode] = useState<ReadingMode>('onsite');
   const { lang, isMs, setLanguage } = useT();
   const readRecords = useLiveQuery(() => db.seerahRead.toArray(), []);
 
@@ -47,6 +49,11 @@ export default function SeerahPage() {
     return map;
   }, [entries, readIds]);
 
+  const scrollToStory = (id: string) => {
+    const el = document.getElementById(`seerah-${id}`);
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
     <div>
       <PageHeader
@@ -54,43 +61,81 @@ export default function SeerahPage() {
         badge={`${totalRead} / ${entries.length} ${isMs ? 'dibaca' : 'read'}`}
         subtitle={
           isMs
-            ? 'Kisah kasih sayang, pengorbanan dan kemuliaan insan di setiap tempat yang anda jejaki — tukar antara Kad Di Lokasi dan Bacaan Pra-Perjalanan.'
-            : 'The stories of love, sacrifice and dignity behind each place you will stand in — switch between Pre-Trip Study and 60-second On-Site Cards.'
+            ? 'Kisah kasih sayang, pengorbanan dan kemuliaan insan di setiap tempat yang anda jejaki — lengkap dengan gambar rajah, petikan dan bab ringkas.'
+            : 'The stories of love, sacrifice and dignity behind each place you will stand in — with visual diagrams, key quotes, and bite-sized chapters.'
         }
       />
 
-      {/* Global Language switcher (synced with TopBar & Settings) */}
-      <div className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-line bg-surface p-1.5">
-        <span className="flex items-center gap-1.5 pl-2.5 text-xs font-bold text-muted">
-          <Languages aria-hidden="true" size={16} className="text-accent" />
-          {isMs ? 'Bahasa' : 'Language'}
-        </span>
-        <div role="group" aria-label={isMs ? 'Bahasa aplikasi' : 'App language'} className="flex gap-1">
+      {/* Controls row: Language + Global Reading Mode */}
+      <div className="mb-3 space-y-2">
+        <div className="flex items-center justify-between gap-2 rounded-2xl border border-line bg-surface p-1.5">
+          <span className="flex items-center gap-1.5 pl-2.5 text-xs font-bold text-muted">
+            <Languages aria-hidden="true" size={16} className="text-accent" />
+            {isMs ? 'Bahasa' : 'Language'}
+          </span>
+          <div role="group" aria-label={isMs ? 'Bahasa aplikasi' : 'App language'} className="flex gap-1">
+            <button
+              type="button"
+              onClick={() => setLanguage('en')}
+              aria-pressed={lang === 'en'}
+              className={[
+                'min-h-[38px] rounded-xl px-3 text-xs font-bold transition-colors',
+                lang === 'en'
+                  ? 'bg-accent text-accent-fg shadow-sm'
+                  : 'text-muted hover:text-fg',
+              ].join(' ')}
+            >
+              English
+            </button>
+            <button
+              type="button"
+              onClick={() => setLanguage('ms')}
+              aria-pressed={lang === 'ms'}
+              className={[
+                'min-h-[38px] rounded-xl px-3 text-xs font-bold transition-colors',
+                lang === 'ms'
+                  ? 'bg-accent text-accent-fg shadow-sm'
+                  : 'text-muted hover:text-fg',
+              ].join(' ')}
+            >
+              Bahasa Melayu
+            </button>
+          </div>
+        </div>
+
+        {/* Switch all cards at once between 60s On-Site & Pre-Trip Story Study */}
+        <div
+          role="group"
+          aria-label={isMs ? 'Mod bacaan semua kad' : 'Default reading mode'}
+          className="grid grid-cols-2 gap-1.5 rounded-2xl border border-line bg-surface p-1.5"
+        >
           <button
             type="button"
-            onClick={() => setLanguage('en')}
-            aria-pressed={lang === 'en'}
+            onClick={() => setGlobalMode('onsite')}
+            aria-pressed={globalMode === 'onsite'}
             className={[
-              'min-h-[40px] rounded-xl px-3 text-xs font-bold transition-colors',
-              lang === 'en'
+              'min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 text-xs font-bold transition-colors',
+              globalMode === 'onsite'
                 ? 'bg-accent text-accent-fg shadow-sm'
                 : 'text-muted hover:text-fg',
             ].join(' ')}
           >
-            English
+            <Compass aria-hidden="true" size={15} />
+            {isMs ? 'Semua: Kad Di Lokasi' : 'All: On-Site (60s)'}
           </button>
           <button
             type="button"
-            onClick={() => setLanguage('ms')}
-            aria-pressed={lang === 'ms'}
+            onClick={() => setGlobalMode('study')}
+            aria-pressed={globalMode === 'study'}
             className={[
-              'min-h-[40px] rounded-xl px-3 text-xs font-bold transition-colors',
-              lang === 'ms'
+              'min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 text-xs font-bold transition-colors',
+              globalMode === 'study'
                 ? 'bg-accent text-accent-fg shadow-sm'
                 : 'text-muted hover:text-fg',
             ].join(' ')}
           >
-            Bahasa Melayu
+            <BookOpen aria-hidden="true" size={15} />
+            {isMs ? 'Semua: Kisah Penuh' : 'All: Story Study'}
           </button>
         </div>
       </div>
@@ -99,7 +144,7 @@ export default function SeerahPage() {
       <div
         role="tablist"
         aria-label={isMs ? 'Bandar' : 'City'}
-        className="mb-4 grid grid-cols-3 gap-1.5 rounded-2xl border border-line bg-surface p-1.5"
+        className="mb-3 grid grid-cols-3 gap-1.5 rounded-2xl border border-line bg-surface p-1.5"
       >
         {SEERAH_CITIES.map((c) => {
           const selected = c.id === city;
@@ -127,13 +172,48 @@ export default function SeerahPage() {
         })}
       </div>
 
+      {/* City Visual Overview Diagram + Quick-Jump Chips */}
+      <div className="mb-4 space-y-2.5">
+        <CityOverviewDiagram city={city} lang={lang} />
+
+        <nav
+          aria-label={isMs ? 'Lompat ke kisah' : 'Jump to story'}
+          className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1"
+        >
+          {cityEntries.map((entry, idx) => {
+            const done = readIds.has(entry.id);
+            return (
+              <button
+                key={entry.id}
+                type="button"
+                onClick={() => scrollToStory(entry.id)}
+                className={[
+                  'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors',
+                  done
+                    ? 'border-accent/50 bg-accent-soft/40 text-accent'
+                    : 'border-line bg-surface text-fg/85 hover:border-accent',
+                ].join(' ')}
+              >
+                <span className="text-[10px] font-extrabold tabular-nums opacity-70">
+                  {idx + 1}.
+                </span>
+                <span className="max-w-[160px] truncate">{entry.title}</span>
+                {done && <Check aria-hidden="true" size={12} strokeWidth={3} />}
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+
       {/* Entries */}
-      <div className="space-y-3">
-        {cityEntries.map((entry) => (
+      <div className="space-y-4">
+        {cityEntries.map((entry, idx) => (
           <SeerahCard
             key={`${lang}-${entry.id}`}
             entry={entry}
+            index={idx}
             lang={lang}
+            defaultMode={globalMode}
             isRead={readIds.has(entry.id)}
             onToggleRead={(next) => void setSeerahRead(entry.id, next)}
           />
