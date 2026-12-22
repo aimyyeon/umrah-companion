@@ -223,7 +223,7 @@ const SEERAH_SLOTS: SeerahEntry[] = [
 ];
 
 export const VETTED_SEERAH_ENTRIES: SeerahEntry[] = (
-  Array.isArray(seerahGuideData) ? seerahGuideData : []
+  Array.isArray(seerahGuideData) ? (seerahGuideData as unknown[]) : []
 ).filter(isSeerahEntry);
 
 export const SEERAH_ENTRIES: DisplaySeerahEntry[] = (() => {

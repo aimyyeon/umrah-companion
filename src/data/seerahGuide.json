@@ -1,1 +1,266 @@
-[]
+[
+  {
+    "id": "mecca-ibrahim-hajar-ismail",
+    "city": "mecca",
+    "title": "Ibrahim, Hajar & Ismail AS",
+    "umrahConnection": "Every Umrah retraces their footsteps: circling the Kaaba they rebuilt, drinking the Zamzam Allah gifted to Hajar, and walking Sa'ie between Safa and Marwa in honor of a mother's trust.",
+    "onSiteCard": {
+      "summary": "In an empty, waterless valley, Prophet Ibrahim AS left Sayyidatina Hajar and infant Ismail AS by Allah's command. Hajar asked once, 'Did Allah command you to do this?' When he answered yes, she replied with luminous serenity: 'Then He will not abandon us.' She ran seven times between Safa and Marwa searching for water until Angel Jibril struck the earth and Zamzam gushed forth.",
+      "recommendedAdab": [
+        "Walk Sa'ie with gratitude for Hajar AS — a formerly enslaved woman whose footsteps Allah made a pillar of worship for all humanity until the Day of Judgment.",
+        "When drinking Zamzam, remember how Allah answers sincere effort paired with total tawakkul (trust).",
+        "Make dua for your own family and future generations as Ibrahim AS did when raising the walls of the Kaaba (Surah al-Baqarah 2:127)."
+      ],
+      "avoidMisconceptions": [
+        "Do not think Sa'ie is merely physical exercise — it is a living tribute to Hajar's love and steadfastness.",
+        "Avoid pushing others near the Zamzam taps or Maqam Ibrahim; patience honors the dignity of Ibrahim's House."
+      ]
+    },
+    "studyDeepDive": "Standing in Masjid al-Haram is standing inside a family's love story for Allah (Sahih al-Bukhari #3364).\n\nWhy we love and respect them:\n• Sayyidatina Hajar AS: She was not a queen or tribal chief — she was an African woman who had known slavery, left alone with a crying infant in a scorching, barren valley with only a skin of water and a bag of dates. Yet she never screamed at her husband or despaired of Allah. Her seven words — 'Idhan la yudayyi'una' ('Then He will not let us perish') — teach us the highest rank of faith. She did not sit passively either; she climbed Safa, ran the valley floor where she lost sight of Ismail, and climbed Marwa seven times. Allah loved her striving so deeply that kings, scholars, and millions of pilgrims still retrace her exact path.\n• Prophet Ibrahim AS: When he turned away out of sight at Thaniyyah, his heart ached as any loving father's would, so he raised his hands and begged Allah to fill the hearts of people with love toward them and provide them with fruits (Surah Ibrahim 14:37). Every date, cup of Zamzam, and welcoming heart in Mecca today is his answered prayer.\n• Prophet Ismail AS: Years later, as a gentle young man, he carried stones beside his elderly father to raise the Kaaba's walls, praying together: 'Our Lord, accept this from us.' Even when building the holiest house on earth, neither father nor son felt proud — they begged only for Allah's acceptance.",
+    "relatedDuaIds": ["dua-sai-approaching-safa", "dua-zamzam-drinking", "dua-end-marwa-acceptance"]
+  },
+  {
+    "id": "mecca-hudaybiyyah",
+    "city": "mecca",
+    "title": "Treaty of Hudaybiyyah & 'Umrat al-Qada",
+    "umrahConnection": "Teaches us the discipline of Ihram, patience when plans are halted, and the beauty of returning to perform Umrah in peace ('Umrat al-Qada).",
+    "onSiteCard": {
+      "summary": "In 6 AH, 1,400 companions travelled from Madinah in Ihram yearning to perform Umrah, only to be blocked by Quraysh at Hudaybiyyah. For the sake of peace, the Prophet ﷺ signed a treaty delaying Umrah by a year. When the heartbroken companions struggled to cut their hair and exit Ihram, Umm Salamah RA gave wise counsel that calmed the entire camp. One year later they returned joyfully for 'Umrat al-Qada.",
+      "recommendedAdab": [
+        "Reflect on the patience of the companions when delays, crowds, or permit issues disrupt your schedule.",
+        "Honor the wisdom and leadership of the Mothers of the Believers, especially Umm Salamah RA."
+      ],
+      "avoidMisconceptions": [
+        "Avoid assuming every setback during travel is a bad sign — Allah called the Treaty of Hudaybiyyah a 'Manifest Victory' (Fathan Mubina, Surah al-Fath 48:1).",
+        "Hudaybiyyah (al-Shumaysi) is outside the Haram boundary; do not treat its ruins as a required ritual stop."
+      ]
+    },
+    "studyDeepDive": "The companions who stood at Hudaybiyyah had not seen their homeland of Mecca or the Kaaba for six agonizing years. Dressed in simple white Ihram sheets, carrying no weapons of war, they were stopped just outside Mecca and told they had to turn back without circling the Kaaba (Sahih al-Bukhari #2731–2732).\n\nWhy we love and respect the people of that time:\n• The Prophet's ﷺ restraint: He could have let pride provoke bloodshed near the Sacred Sanctuary, yet he chose mercy and a ten-year truce so lives would be spared and hearts could hear Islam in safety.\n• Umar ibn al-Khattab RA's honest vulnerability: Even strong, courageous Umar felt deep grief and asked, 'Are we not upon the truth?' — and once he saw Allah's wisdom unfold, he spent years giving charity and fasting out of humility for having questioned. His sincerity reminds us that true greatness is admitting when Allah knows best.\n• Sayyidatina Umm Salamah RA's quiet brilliance: When the Prophet ﷺ told the devastated companions three times to sacrifice and shave their heads to exit Ihram, not a single man moved from sheer heartbreak. He stepped into his tent in distress, and his wife Umm Salamah RA calmly advised him: 'O Messenger of Allah, go out, speak to no one, offer your sacrifice, and shave your head.' The moment the companions saw him do so, they rose immediately, shaving each other's heads in renewed unity. One wise woman healed 1,400 broken hearts — a timeless reason to deeply respect the insight and dignity of the women around the Prophet ﷺ.",
+    "relatedDuaIds": ["dua-miqat-niat-umrah"]
+  },
+  {
+    "id": "mecca-fath-makkah",
+    "city": "mecca",
+    "title": "Conquest of Mecca (Fath Makkah)",
+    "umrahConnection": "When the Kaaba was purified of 360 idols and restored to pure monotheism, setting the supreme example of humility and forgiveness inside Masjid al-Haram.",
+    "onSiteCard": {
+      "summary": "In Ramadan 8 AH, Prophet Muhammad ﷺ returned to Mecca with 10,000 companions — not as a vengeful conqueror, but riding with his head bowed so low in humility toward Allah that his beard nearly touched his saddle. Facing the Quraysh who had tortured, boycotted, and exiled him, he forgave them all: 'Go, for you are free.' Then he honored Bilal ibn Rabah RA to climb the Kaaba and call the Adhan.",
+      "recommendedAdab": [
+        "Walk around the Kaaba with a soft, forgiving heart — release old grudges against people who have wronged you.",
+        "Remember Bilal RA whenever you hear the Adhan echoing across Masjid al-Haram."
+      ],
+      "avoidMisconceptions": [
+        "Do not equate strength in Islam with harshness; the greatest victory in Mecca was won through mercy and almost without bloodshed."
+      ]
+    },
+    "studyDeepDive": "Few moments in human history reveal moral greatness like the Conquest of Mecca.\n\nWhy we love and respect the people of that time:\n• Prophet Muhammad ﷺ's breathtaking humility: For 21 years, leaders of Mecca had mocked him, starved his family for three years in the boycott, murdered his beloved companions like Sumayyah and Yasir RA, and driven him from the city he loved most. Yet when he entered victorious, he did not raise his head in triumph. He bowed down in awe of Allah, reciting Surah al-Fath, and ordered that anyone who entered the sanctuary, Abu Sufyan's home, or closed their own door was completely safe.\n• The dignity of Bilal ibn Rabah RA: Once dragged across the scorching Meccan sand with a boulder crushing his chest while repeating 'Ahad, Ahad' ('One, One'), Bilal RA was personally chosen by the Prophet ﷺ to stand atop the Kaaba itself and proclaim Allah's greatness over the entire valley. In a world divided by race and status, the Prophet ﷺ showed that honor belongs purely to taqwa.\n• The ordinary companions: 10,000 people who had lost homes, wealth, and loved ones to Quraysh held back their own pain out of sheer love and obedience to the Prophet's ﷺ command of mercy. Loving them means carrying that same mercy into every crowd and queue we walk through today.",
+    "relatedDuaIds": ["dua-first-sight-kaaba", "dua-tawaf-rabbana-atina"]
+  },
+  {
+    "id": "mecca-jabal-al-noor",
+    "city": "mecca",
+    "title": "Jabal al-Noor (Cave of Hira)",
+    "umrahConnection": "Where the very first verses of the Quran ('Iqra') descended — and where Sayyidatina Khadijah RA showed what unconditional love, support, and faith look like.",
+    "onSiteCard": {
+      "summary": "High atop Jabal al-Noor lies the small Cave of Hira, where the Prophet ﷺ withdrew in quiet reflection before Angel Jibril brought the first five verses of Surah al-'Alaq (96:1–5). Returning home trembling, he was wrapped in a blanket by his wife Sayyidatina Khadijah RA, who reassured him with words that remain a pillar of love and dignity.",
+      "recommendedAdab": [
+        "Reflect on the value of quiet solitude, seeking beneficial knowledge, and loving the Quran.",
+        "Make dua for strong, compassionate spouses and families modeled on Khadijah RA and Rasulullah ﷺ."
+      ],
+      "avoidMisconceptions": [
+        "Climbing Jabal al-Noor is NOT a ritual of Umrah — it is a steep, strenuous hike; do not endanger your health or skip obligatory prayers for it.",
+        "Do not rub rocks, tie threads, write names on cave walls, or pray believing the cave grants special barakah."
+      ]
+    },
+    "studyDeepDive": "When you gaze up at the rugged, steep peak of Jabal al-Noor from Mecca, pause to remember not just the cave, but the extraordinary woman who climbed it out of love.\n\nWhy we love and respect the people of that time:\n• Sayyidatina Khadijah bint Khuwaylid RA: Even before prophethood, in her fifties, Khadijah RA — one of the most respected, prosperous women in Mecca — would climb the steep mountain rocks carrying food and water so her husband could reflect in peace. And on the terrifying night when Angel Jibril pressed him with the weight of revelation and he rushed home shivering, crying 'Cover me! Cover me!' (Sahih al-Bukhari #3), she never doubted him for a heartbeat.\n• Listen to her words of pure love: 'Never! By Allah, Allah will never disgrace you! You maintain family ties, you carry the burdens of the weak, you help the destitute, you honor guests, and you assist people in times of calamity.' She saw his gentle character long before anyone called him a Prophet. She spent her wealth, her comfort, and her final years beside him — so deeply beloved that Angel Jibril himself sent Allah's Salam to her (Sahih al-Bukhari #3820).\n• Waraqah ibn Nawfal: Even an elderly blind scholar of scripture comforted him gently when Khadijah brought him for advice. From the very first night of Islam, kindness, loyalty, and family warmth carried the mission forward.",
+    "relatedDuaIds": ["dua-rawdah-huda-tuqa"]
+  },
+  {
+    "id": "mecca-jabal-thawr",
+    "city": "mecca",
+    "title": "Jabal Thawr",
+    "umrahConnection": "The mountain cave where the Prophet ﷺ and Abu Bakr RA sheltered for three nights during the Hijrah — teaching us loyalty, friendship, and quiet heroism.",
+    "onSiteCard": {
+      "summary": "When Quraysh plotted to assassinate the Prophet ﷺ, he and Abu Bakr al-Siddiq RA hid in the steep cave of Jabal Thawr for three nights. As trackers stood right at the cave mouth, the Prophet ﷺ whispered: 'Do not grieve; indeed Allah is with us' (Surah al-Tawbah 9:40). Abu Bakr's children Asma' and Abdullah, and shepherd Amir ibn Fuhayrah, risked their lives nightly to sustain them.",
+      "recommendedAdab": [
+        "Reflect on the beauty of true friendship rooted in love for Allah.",
+        "Appreciate the unsung heroes — young people, women, and humble workers — whose courage protected the Hijrah."
+      ],
+      "avoidMisconceptions": [
+        "Climbing Jabal Thawr is NOT part of Umrah and is physically demanding; viewing it from below and reflecting is completely sufficient.",
+        "Avoid seeking blessings by touching rocks or leaving inscriptions on the mountain."
+      ]
+    },
+    "studyDeepDive": "The Hijrah was not a solo miracle — it was carried by an entire circle of people who loved the Prophet ﷺ more than their own safety.\n\nWhy we love and respect the people of that time:\n• Sayyidina Abu Bakr al-Siddiq RA: When told he would be the Prophet's ﷺ companion in migration, Abu Bakr wept tears of pure joy (Sahih al-Bukhari #3905). Along the perilous dark climb, he walked sometimes ahead to guard against ambush, sometimes behind to watch for pursuers, and entered the cave first to clear any snakes or scorpions with his own hands. When Quraysh stood inches from the entrance and Abu Bakr whispered in fear for the Prophet's life, Allah Himself immortalized their friendship in the Quran: 'the second of two, when they were in the cave' (9:40).\n• Sayyidatina Asma' bint Abi Bakr RA ('Dhat al-Nitaqayn'): While heavily pregnant, young Asma' climbed the rugged mountain in the pitch dark of night carrying food and water. With no rope to tie the provision sack, she tore her own waistband in two — earning her honored title forever. When Abu Jahl slapped her face demanding to know her father's whereabouts, she stood firm without betraying a single word.\n• Abdullah ibn Abi Bakr RA & Amir ibn Fuhayrah RA: Young Abdullah listened to Quraysh's plans by day and walked up the mountain at night to brief them; then Amir ibn Fuhayrah, a freed slave, grazed his sheep over Abdullah's footprints to erase every trace. Every single person — elder, pregnant daughter, teenager, freed worker — gave their best out of love.",
+    "relatedDuaIds": ["dua-tawaf-steadfast-heart"]
+  },
+  {
+    "id": "mecca-jannat-mualla",
+    "city": "mecca",
+    "title": "Jannat al-Mu'alla",
+    "umrahConnection": "The historic resting place of Sayyidatina Khadijah RA and early Meccan believers who stood by the Prophet ﷺ through years of hardship.",
+    "onSiteCard": {
+      "summary": "Located north of Masjid al-Haram, Jannat al-Mu'alla is the ancient cemetery of Mecca where Ummul Mu'minin Sayyidatina Khadijah RA, the Prophet's grandfather Abdul Muttalib, his uncle Abu Talib, and many early companions and scholars rest.",
+      "recommendedAdab": [
+        "Offer the Sunnah greeting for the people of the graves (As-salamu 'alaykum ahlad-diyar...) and pray for Allah's mercy upon the believers buried here.",
+        "Remember with gratitude the quiet sacrifices of the early Meccan community so Islam could survive."
+      ],
+      "avoidMisconceptions": [
+        "Do not call upon the deceased for help or make dua directed TO anyone in the graves — make dua strictly to Allah alone, praying FOR them.",
+        "Avoid wailing, touching/kissing cemetery walls, or throwing written notes into the grounds."
+      ]
+    },
+    "studyDeepDive": "Passing by Jannat al-Mu'alla softens the heart, because beneath this quiet Meccan soil rests Sayyidatina Khadijah bint Khuwaylid RA.\n\nWhy we love and respect the people resting here:\n• During the brutal three-year boycott in the valley of Abu Talib, Khadijah RA — who had lived her entire life in dignity and comfort — endured hunger alongside the Prophet ﷺ and the Banu Hashim without a single complaint. Shortly after the boycott ended, her strength gave out and she passed away in the Year of Sorrow. The Prophet ﷺ personally lowered her into her grave here in al-Mu'alla, and for the rest of his life he never forgot her: whenever he slaughtered a sheep, he sent portions to Khadijah's old friends; whenever he heard the voice of her sister Halah, his heart stirred with tender longing (Sahih al-Bukhari #3818–3821).\n• Respecting the people of that era means remembering that faith was never abstract for them — it was loyalty in hunger, grief, and old age. Praying for their mercy as you pass Jannat al-Mu'alla is a small thank-you for the love they poured into the foundation of our Ummah.",
+    "relatedDuaIds": ["dua-tawaf-parents"]
+  },
+  {
+    "id": "madinah-nabawi-rawdah",
+    "city": "madinah",
+    "title": "Masjid an-Nabawi & Rawdah Adab",
+    "umrahConnection": "Directly connects to your Rawdah & Ziarah Maqam guide — standing where the Prophet ﷺ prayed, taught, and welcomed every visitor with warmth.",
+    "onSiteCard": {
+      "summary": "Built by the Prophet ﷺ with his own hands alongside the Muhajirin and Ansar, Masjid an-Nabawi houses the Rawdah — 'a garden from the gardens of Paradise' (Sahih al-Bukhari #1196) — and the resting place of Rasulullah ﷺ, Abu Bakr RA, and Umar RA.",
+      "recommendedAdab": [
+        "Send abundant Salawat with a calm, lowered voice (Surah al-Hujurat 49:2).",
+        "Face the Qibla when making personal dua, and keep your Nusuk Rawdah window peaceful without pushing.",
+        "Remember the Mazhab Syafi'i ruling (Al-Kafi #906): women in haid send Salam from the outer courtyard rather than entering the mosque."
+      ],
+      "avoidMisconceptions": [
+        "Do not touch, wipe, or kiss the green grille, pillars, or carpets believing they transfer blessing.",
+        "Do not face the tomb chamber when making personal dua; face the Qibla after conveying Salam."
+      ]
+    },
+    "studyDeepDive": "Walking into Masjid an-Nabawi feels different from anywhere else on earth — calmer, softer, almost like coming home.\n\nWhy we love and respect the people of Madinah in that time:\n• The Muhajirin (Emigrants) gave up their homes, businesses, and ancestral city of Mecca solely for Allah, arriving in Madinah empty-handed.\n• The Ansar (Helpers) responded with a generosity unmatched in human history. Allah Himself praised them in Surah al-Hashr (59:9): 'They love those who emigrated to them, find no hesitation in their hearts over what was given to them, and give preference to others over themselves even when they themselves are in poverty.' Sa'd ibn al-Rabi' RA offered half of everything he owned to Abdur-Rahman ibn Awf RA — and Abdur-Rahman replied with matching dignity: 'May Allah bless your family and wealth; just show me the way to the market' (Sahih al-Bukhari #2048).\n• Building the Mosque together: The Prophet ﷺ refused to sit and watch; he carried mud bricks until dust covered his chest, singing encouraging poetry with his companions so their exhaustion turned into joy. Even the orphaned boys Sahl and Suhayl offered their land as a gift, yet the Prophet ﷺ insisted on paying them its full fair price. Every pillar here stands on mutual love, fairness, and gentleness.",
+    "relatedDuaIds": ["dua-haram-entering-masjid", "dua-rawdah-salawat-ibrahimiyyah", "dua-rawdah-huda-tuqa"],
+    "relatedRuleIds": ["women-rawdah-haid"]
+  },
+  {
+    "id": "madinah-masjid-quba",
+    "city": "madinah",
+    "title": "Masjid Quba",
+    "umrahConnection": "Making wudu at your hotel and praying 2 raka'at inside Masjid Quba carries the reward of an Umrah (Sunan Ibn Majah #1412, Sahih).",
+    "onSiteCard": {
+      "summary": "The very first mosque founded in Islam upon the Prophet's ﷺ arrival in Madinah. Every Saturday, the Prophet ﷺ used to visit Masjid Quba — walking or riding — and pray two raka'at there (Sahih al-Bukhari #1193). Allah praised the people of Quba in Surah al-Tawbah (9:108) as people who love to purify themselves.",
+      "recommendedAdab": [
+        "Perform wudu cleanly at your Madinah hotel BEFORE departing for Masjid Quba so you fulfil the exact condition of the hadith.",
+        "Pray at least 2 raka'at Tahiyyatul Masjid / Sunnah prayer calmly inside."
+      ],
+      "avoidMisconceptions": [
+        "Taking wudu only after arriving at Masjid Quba misses the specific wording 'purifies himself in his house, then comes to Masjid Quba' — try to maintain wudu from your hotel.",
+        "No special innovated prayers are required; 2 calm raka'at of voluntary prayer suffice."
+      ]
+    },
+    "studyDeepDive": "Before reaching the heart of Madinah, the exhausted Prophet ﷺ and Abu Bakr RA paused at the village of Quba — and the people of Quba showed us what genuine longing and hospitality look like.\n\nWhy we love and respect the people of Quba:\n• Day after day, as soon as they heard the Prophet ﷺ had left Mecca, the men, women, and children of Quba walked out to the volcanic edge of town every morning and waited under the blazing Hijazi sun until the noon heat forced them indoors (Sahih al-Bukhari #3906). When a watcher finally spotted two travellers approaching in white robes and shouted the news, the whole village rushed out with tears and joyful chants.\n• When the Prophet ﷺ sat silently in the shade beside Abu Bakr RA, people who had never seen his face before weren't sure which man was the Messenger — until the sun shifted onto the Prophet ﷺ and Abu Bakr rose quietly to shade him with his own cloak. That tender gesture told everyone everything.\n• Even in daily habits, the people of Quba cared so deeply about inner and outer cleanliness that Allah revealed Quran 9:108 praising them forever: 'Within it are men who love to purify themselves; and Allah loves those who purify themselves.' When you pray two quiet raka'at here, remember those warm-hearted villagers who waited in the sun just to welcome the Messenger of Allah ﷺ.",
+    "relatedDuaIds": ["dua-haram-entering-masjid"]
+  },
+  {
+    "id": "madinah-uhud",
+    "city": "madinah",
+    "title": "Battle of Uhud & the Martyrs",
+    "umrahConnection": "A humbling Madinah ziyarah reminding us of devotion, courage, and why the Prophet ﷺ loved Mount Uhud and the 70 martyrs resting at its foot.",
+    "onSiteCard": {
+      "summary": "At Mount Uhud in 3 AH, 70 noble companions — including Hamza ibn Abdul Muttalib RA and Mus'ab ibn Umayr RA — gave their lives defending Madinah. Despite the immense grief of that day, the Prophet ﷺ later looked at this mountain with love and said: 'Uhud is a mountain that loves us, and we love it' (Sahih al-Bukhari #4083).",
+      "recommendedAdab": [
+        "Stand respectfully outside the martyrs' enclosure, offer Salam to the martyrs, and pray for Allah's mercy upon them.",
+        "Reflect on obedience to Allah and His Messenger ﷺ, humility in victory, and steadfastness in loss."
+      ],
+      "avoidMisconceptions": [
+        "Do not collect sand or stones from Mount Uhud or Archers' Hill (Jabal Rumat) seeking blessings.",
+        "Do not wipe the fence or address duas to the martyrs; pray directly to Allah for them."
+      ]
+    },
+    "studyDeepDive": "Standing before Mount Uhud brings tears to anyone who knows the names of the people buried here.\n\nWhy we love and respect the people of Uhud:\n• Mus'ab ibn Umayr RA: Before Islam, he was the most admired, finely dressed young man in Mecca, raised in luxury by wealthy parents. When he embraced Islam, he gave up all comfort without bitterness. Sent as Madinah's very first teacher of the Quran, his gentleness won the hearts of almost the entire city before the Prophet ﷺ ever arrived. At Uhud he held the banner until both hands were struck off, clutching it to his chest until martyrdom. When they prepared his burial, he owned only a single short cloak: when they covered his head, his feet showed; when they covered his feet, his head showed, so they covered his feet with fragrant idhkhir grass (Sahih al-Bukhari #1276). The wealth of this world meant nothing to him beside Allah.\n• Sayyidatina Nusaybah bint Ka'b (Umm 'Umarah RA): She came to Uhud carrying water skins to tend the wounded. When the tide turned and the Prophet ﷺ was left exposed, she dropped her water skin and stood physically in front of him, absorbing twelve wounds — including a deep slash across her shoulder — to shield him. The Prophet ﷺ said: 'Wherever I turned right or left on the day of Uhud, I saw her fighting in front of me.'\n• Sayyidina Hamza RA & the Prophet's ﷺ tenderness: Even after losing his beloved uncle Hamza and seeing 70 dear friends buried here, the Prophet ﷺ never cursed Uhud — he visited their graves regularly until his final days, greeting them with peace and calling Uhud a mountain that loves us and we love it.",
+    "relatedDuaIds": ["dua-tawaf-steadfast-heart"]
+  },
+  {
+    "id": "madinah-qiblatayn",
+    "city": "madinah",
+    "title": "Masjid al-Qiblatayn",
+    "umrahConnection": "Marks the historic moment Allah turned the Qiblah toward the Kaaba in Mecca — the very direction every Muslim faces in prayer and circles in Tawaf.",
+    "onSiteCard": {
+      "summary": "In 2 AH, while the Prophet ﷺ prayed longing for Allah to turn the prayer direction toward the Kaaba (Surah al-Baqarah 2:144), revelation came commanding the change from Bayt al-Maqdis to Masjid al-Haram. When news reached the Banu Salamah mosque mid-prayer, the entire congregation turned 180 degrees immediately without breaking their prayer.",
+      "recommendedAdab": [
+        "Pray 2 raka'at Tahiyyatul Masjid calmly if visiting inside.",
+        "Reflect on the beauty of immediate, wholehearted obedience when Allah's guidance is clear."
+      ],
+      "avoidMisconceptions": [
+        "Praying at Masjid al-Qiblatayn does not carry a separate specific Umrah reward like Masjid Quba, though any prayer in a mosque is a blessed act of worship."
+      ]
+    },
+    "studyDeepDive": "For sixteen or seventeen months after arriving in Madinah, the Prophet ﷺ prayed facing Jerusalem (Bayt al-Maqdis), yet his heart quietly turned toward the Kaaba built by his forefather Ibrahim AS. He never complained — he only looked silently upward toward the sky in hope (Sahih al-Bukhari #4486).\n\nWhy we love and respect the companions of Banu Salamah:\n• Imagine being halfway through your congregational prayer when someone calls out at the doorway: 'I bear witness by Allah that I just prayed with the Messenger of Allah ﷺ facing Mecca!' No one paused to argue, check politics, or say 'let us finish this prayer first and debate it tomorrow.' Right there in bowing (ruku'), the entire congregation pivoted seamlessly toward the Kaaba while keeping their khushu' unbroken.\n• Their love for Allah and His Messenger ﷺ was so pure and trusting that the moment they heard 'Allah has commanded this,' their feet and hearts turned together. Every time we line up in neat rows facing the Kaaba today, we inherit that unified heart.",
+    "relatedDuaIds": ["dua-first-sight-kaaba"]
+  },
+  {
+    "id": "taif-year-of-sorrow",
+    "city": "taif",
+    "title": "The Year of Sorrow ('Am al-Huzn)",
+    "umrahConnection": "Standing in the cool mountain air of Taif reminds us of the heaviest grief the Prophet ﷺ endured — and the boundless mercy he chose for humanity even while bleeding.",
+    "onSiteCard": {
+      "summary": "After losing both his beloved wife Khadijah RA and his protective uncle Abu Talib in one year, the Prophet ﷺ walked ~80 km up to Taif with Zayd ibn Harithah RA seeking support. Instead, Taif's leaders mocked him and sent mobs to pelt him with stones until his sandals filled with blood. Yet when the Angel of the Mountains offered to crush the city, he refused out of mercy (Sahih al-Bukhari #3231).",
+      "recommendedAdab": [
+        "Visit Taif with a gentle heart, thanking Allah that the Prophet's ﷺ prayer was answered — Taif's descendants became Muslims welcoming pilgrims with warmth today.",
+        "Make dua for patience and mercy toward people who misunderstand or hurt you."
+      ],
+      "avoidMisconceptions": [
+        "Do not carry bitterness toward the city or people of Taif — the Prophet ﷺ himself forgave them and prayed for goodness in their offspring."
+      ]
+    },
+    "studyDeepDive": "Aisha RA once asked the Prophet ﷺ: 'Have you ever faced a day harder than the day of Uhud?' He answered that the hardest day of his entire life was the day of Taif (Sahih al-Bukhari #3231).\n\nWhy we love and respect the people who walked that road:\n• Zayd ibn Harithah RA: Originally a kidnapped child sold into slavery, freed and deeply loved by the Prophet ﷺ like his own son. When the Prophet ﷺ had lost every earthly protector in Mecca, Zayd walked 80 kilometres beside him up the steep mountain pass. When stones rained down from both sides of the street, Zayd threw his own body in front of the Prophet ﷺ again and again, taking severe wounds to his head so fewer stones would strike his beloved friend. What a picture of loyalty!\n• Prophet Muhammad ﷺ's unimaginable mercy: Exhausted, grieving, and bleeding, he was greeted by Angel Jibril and the Angel of the Mountains, who said: 'Command me whatever you wish — if you will, I shall collapse the two great mountains upon them.' Look at what came out of the Prophet's ﷺ wounded heart: 'No! Rather, I hope that Allah will bring forth from their descendants people who will worship Allah alone and associate nothing with Him.' He looked beyond the stones of today and loved the unborn children of tomorrow. Because of his mercy, Taif is filled with the sound of the Adhan today.",
+    "relatedDuaIds": ["dua-taif-complete"]
+  },
+  {
+    "id": "taif-dua-of-taif",
+    "city": "taif",
+    "title": "The Complete Dua of Taif",
+    "umrahConnection": "Read the full Arabic and translation of the Dua of Taif pinned in My Duas — a timeless lesson in pouring out our vulnerability to Allah without resentment.",
+    "onSiteCard": {
+      "summary": "Taking shelter in an orchard outside Taif after being driven out, the Prophet ﷺ turned solely to Allah in one of the most moving supplications in Islamic history: complaining only of his weakness, seeking no revenge, and asking only that Allah not be displeased with him.",
+      "recommendedAdab": [
+        "Recite the Dua of Taif slowly from My Duas during a quiet moment in Taif (or whenever life feels overwhelming).",
+        "Notice how he speaks to Allah with total honesty about pain, yet zero bitterness toward people."
+      ],
+      "avoidMisconceptions": [
+        "Classical hadith scholars note weakness in the transmission chain of this specific wording (via Ibn Ishaq / al-Tabarani), while affirming that its meaning is deeply sound and completely permissible as a heartfelt dua."
+      ]
+    },
+    "studyDeepDive": "Read the words of the Dua of Taif slowly and let your heart listen to the Prophet's ﷺ humanity:\n\n'O Allah, to You alone I complain of my weakness, my lack of resources, and my humiliation before people. You are the Lord of the weak, and You are my Lord... If You are not angry with me, then I do not care — yet Your well-being is wider and gentler for me.'\n\nWhy this moment makes us love Rasulullah ﷺ more deeply:\n• He did not pretend to feel no pain. He was fully human — tired, heartbroken over losing Khadijah RA, physically bruised, and rejected by the very people he walked 80 kilometres to help.\n• Yet in his deepest loneliness, he never asked Allah to destroy anyone. He did not blame Allah either. His only concern in the entire universe was: 'Ya Allah, as long as You are pleased with me, I can bear anything — though I humbly ask for Your gentle relief.'\n• Whenever you feel small, unheard, or overwhelmed in life, remember that the most beloved human being to Allah once sat bleeding under a grapevine whispering these exact words — and Allah answered him with the Night Journey (Isra' & Mi'raj) and the open arms of Madinah soon after.",
+    "relatedDuaIds": ["dua-taif-complete"]
+  },
+  {
+    "id": "taif-masjid-addas",
+    "city": "taif",
+    "title": "Masjid Addas",
+    "umrahConnection": "Remembering the forgotten Christian servant boy in the orchard who offered grapes to a wounded stranger — and how the Prophet's ﷺ warmth touched his heart forever.",
+    "onSiteCard": {
+      "summary": "The small historic mosque in Taif marks the orchard of 'Utbah and Shaybah where their Christian servant Addas, originally from Nineveh (Iraq), brought a platter of grapes to the wounded Prophet ﷺ. When the Prophet ﷺ said 'Bismillah' and spoke warmly of Addas's homeland and his 'brother' Prophet Yunus AS, Addas bent down and kissed the Prophet's head, hands, and feet.",
+      "recommendedAdab": [
+        "Treat every worker, cleaner, driver, and stranger you meet during Umrah with the same warmth and respect Rasulullah ﷺ showed Addas.",
+        "Say 'Bismillah' mindfully before eating and share food generously."
+      ],
+      "avoidMisconceptions": [
+        "Do not treat the building walls or courtyard as objects of blessing; take the spiritual lesson of compassion and dignity for every human being."
+      ]
+    },
+    "studyDeepDive": "Sometimes the most unforgettable person in a story is the one society overlooked.\n\nWhy we love and respect Addas — and what he teaches us about loving all people:\n• Addas was a migrant servant far from his homeland of Nineveh, working in an orchard for wealthy Meccan owners. Even though his masters opposed the Prophet ﷺ, they felt a flicker of pity seeing a fellow tribesman bleeding and sent Addas with a bunch of grapes.\n• Imagine the Prophet's ﷺ state at that moment: bruised, exhausted, and just turned away by the elites of Taif. Yet he did not wave the servant off or retreat into gloom. He said 'Bismillah' clearly before eating. Surprised, Addas said, 'By Allah, the people of this land do not say those words!' The Prophet ﷺ immediately engaged him with genuine interest: 'Which land are you from, Addas?'\n• When Addas replied, 'I am a Christian from Nineveh,' the Prophet ﷺ smiled and honored his roots: 'From the town of the righteous man, Yunus ibn Matta!' When Addas asked in wonder how he knew Yunus, the Prophet ﷺ said gently: 'He is my brother — he was a prophet and I am a prophet.'\n• Overwhelmed that someone finally saw his dignity, his homeland, and his humanity, Addas fell forward kissing the Prophet's ﷺ head, hands, and feet. In the middle of his worst day, Rasulullah ﷺ still had enough love left to make a lonely servant feel seen and treasured. Remember Addas every time you smile at a cleaner in Masjid al-Haram or thank a driver in Saudi Arabia.",
+    "relatedDuaIds": ["dua-taif-complete", "dua-zikr-subhanallah-heavy-scales"]
+  },
+  {
+    "id": "taif-qarn-al-manazil",
+    "city": "taif",
+    "title": "Qarn al-Manazil (As-Sayl al-Kabir)",
+    "umrahConnection": "The valley where Allah comforted the Prophet ﷺ after Taif is today the Miqat for pilgrims coming from Najd and Taif — and remember Mazhab Syafi'i requires Tawaf Wada' before departing Mecca for Taif.",
+    "onSiteCard": {
+      "summary": "After leaving Taif in grief, the Prophet ﷺ reached Qarn al-Tha'alib (Qarn al-Manazil / As-Sayl al-Kabir), where a cloud shaded him and Jibril AS appeared with the Angel of the Mountains (Sahih al-Bukhari #3231). Today it is the blessed Miqat where pilgrims enter Ihram in peace before heading to Mecca.",
+      "recommendedAdab": [
+        "If travelling FROM Mecca to Taif (~85–90 km, >2 marhalah), perform Wajib Tawaf Wada' in Mazhab Syafi'i before leaving Mecca (Al-Kafi #1789).",
+        "If intending a fresh Umrah on the return journey from Taif to Mecca, enter Ihram cleanly at Masjid Miqat Qarn al-Manazil (As-Sayl al-Kabir)."
+      ],
+      "avoidMisconceptions": [
+        "Do not assume a day-trip to Taif is exempt from Tawaf Wada' — unlike some other madhhabs, Mazhab Syafi'i (and Malaysia's Muzakarah Haji) treats Tawaf Wada' as Wajib before travelling beyond 2 marhalah."
+      ]
+    },
+    "studyDeepDive": "As your vehicle climbs or descends the mountain road between Mecca and Taif passing Qarn al-Manazil, reflect on the breathtaking arc of Allah's mercy.\n\n• In 10th year of Prophethood, the Prophet ﷺ walked through this very valley heart-sore and covered in dust after Taif's rejection. Here, Allah sent a cloud to shade His tired Messenger, and here the Prophet ﷺ chose mercy over vengeance for the generations to come.\n• Centuries later, because he chose love and patience over anger, this very valley became a Miqat — a gateway of peace where millions of believers from Taif, Najd, and Malaysia (including flights passing overhead) put on white Ihram and call out 'Labbayk Allahumma labbayk!' in answer to Ibrahim's call.\n• Practical Mazhab Syafi'i note: Because the journey from Mecca to Taif crosses 2 marhalah (~81–91 km), Pejabat Mufti Wilayah Persekutuan (Al-Kafi #1789) confirms that Tawaf Wada' is Wajib before leaving Mecca for Taif (unless exempted, such as women in haid). Tap the links below to review the ruling or open Stage 7 directly.",
+    "relatedDuaIds": ["dua-miqat-niat-umrah", "dua-miqat-talbiyah", "dua-tawaf-wada-farewell"],
+    "relatedRuleIds": ["tawaf-wada-taif", "wajib-miqat"]
+  }
+]

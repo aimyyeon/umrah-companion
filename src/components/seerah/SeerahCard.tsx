@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, Check, Compass, Landmark, Scale } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, Compass, Heart, Landmark, Scale } from 'lucide-react';
 import type { DisplaySeerahEntry } from '../../lib/seerahConstants';
 
 export type ReadingMode = 'study' | 'onsite';
@@ -26,6 +26,7 @@ export function SeerahCard({ entry, isRead, onToggleRead }: SeerahCardProps) {
 
   const hasTawafWadaLink = entry.relatedRuleIds?.includes('tawaf-wada-taif') ?? false;
   const hasRawdahLink = entry.id === 'madinah-nabawi-rawdah';
+  const hasTaifDuaLink = entry.relatedDuaIds?.includes('dua-taif-complete') ?? false;
 
   return (
     <article
@@ -186,8 +187,20 @@ export function SeerahCard({ entry, isRead, onToggleRead }: SeerahCardProps) {
       )}
 
       {/* Cross-links (e.g. Taif → Shafi'i Tawaf Wada' reminder & Ritual stage) */}
-      {(hasTawafWadaLink || hasRawdahLink) && (
+      {(hasTawafWadaLink || hasRawdahLink || hasTaifDuaLink) && (
         <div className="mt-3 space-y-2 border-t border-line pt-3">
+          {hasTaifDuaLink && (
+            <Link
+              to="/duas"
+              className="tap-target flex items-center justify-between gap-2 rounded-xl border border-line bg-bg px-3.5 text-xs font-bold text-fg transition-colors hover:border-accent"
+            >
+              <span className="flex items-center gap-2">
+                <Heart aria-hidden="true" size={15} className="text-accent" />
+                Read the full Dua of Taif (Arabic &amp; translation) in My Duas
+              </span>
+              <ArrowRight aria-hidden="true" size={15} className="text-accent" />
+            </Link>
+          )}
           {hasTawafWadaLink && (
             <div className="rounded-xl border border-accent/50 bg-accent-soft/50 p-3">
               <p className="text-xs font-bold text-fg">

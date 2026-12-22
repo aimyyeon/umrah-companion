@@ -2,7 +2,7 @@ import { db } from './dexieDb';
 import type { UnifiedDuaItem } from '../types/umrah';
 
 /** Bump when vetted entries are added to verifiedDuas.json. */
-export const SEED_VERSION = '1';
+export const SEED_VERSION = '2';
 
 export const SEED_META_KEY = 'verifiedDuas.seedVersion';
 

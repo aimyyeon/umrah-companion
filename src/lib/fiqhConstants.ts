@@ -554,7 +554,7 @@ const LARANGAN_SLOTS: FiqhRule[] = [
 
 /** Validated, manually-entered rules from `src/data/fiqhRules.json` (empty until Phase 5). */
 export const VETTED_FIQH_RULES: FiqhRule[] = (
-  Array.isArray(fiqhRulesData) ? fiqhRulesData : []
+  Array.isArray(fiqhRulesData) ? (fiqhRulesData as unknown[]) : []
 ).filter(isFiqhRule);
 
 function mergeSlotsWithVetted(
