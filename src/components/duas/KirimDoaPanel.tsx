@@ -1,186 +1,126 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import {
-  Check,
-  ChevronDown,
-  Copy,
-  LockKeyhole,
-  RefreshCw,
-  Send,
-  Share2,
-  Unlock,
-} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { Check, Copy, RefreshCw, Share2, ShieldCheck } from 'lucide-react';
+import { db } from '../../db/dexieDb';
+import { useT } from '../../lib/i18n';
+import { isKirimServiceConfigured } from '../../lib/kirimConfig';
 import {
   buildShareableKirimUrl,
-  decryptKirimToken,
-  getOrCreateKirimKeypair,
-  importDecryptedKirim,
-  loadKirimConfig,
-  saveKirimConfig,
-  syncKirimInboxFromRelay,
-  type KirimConfig,
-} from '../../lib/kirimCrypto';
-import { useT } from '../../lib/i18n';
+  getOrCreateKirimProfile,
+  syncKirimInbox,
+  updatePilgrimName,
+  type KirimProfile,
+} from '../../lib/kirimInbox';
 
-export function KirimDoaPanel({
-  onImported,
-}: {
-  onImported?: (senderName: string) => void;
-}) {
+interface KirimDoaPanelProps {
+  onNewDuasArrived?: (count: number, senders: string[]) => void;
+}
+
+export function KirimDoaPanel({ onNewDuasArrived }: KirimDoaPanelProps) {
   const { lang, t } = useT();
-  const [publicKey, setPublicKey] = useState<string>('');
-  const [config, setConfig] = useState<KirimConfig | null>(null);
-  const [copiedLink, setCopiedLink] = useState(false);
-  const [copiedToken, setCopiedToken] = useState(false);
-
-  const [pasteInput, setPasteInput] = useState('');
-  const [decrypting, setDecrypting] = useState(false);
+  const [profile, setProfile] = useState<KirimProfile | null>(null);
+  const [pilgrimName, setPilgrimName] = useState('');
+  const [copied, setCopied] = useState(false);
   const [syncing, setSyncing] = useState(false);
-  const [feedback, setFeedback] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  const receivedCount = useLiveQuery(
+    () =>
+      db.duas
+        .filter((d) => d.id.startsWith('kirim-dua-') || d.category === 'others_requests')
+        .count(),
+    [],
+  );
+
+  const configured = isKirimServiceConfigured();
 
   useEffect(() => {
     let active = true;
-    void Promise.all([getOrCreateKirimKeypair(), loadKirimConfig()])
-      .then(([kp, cfg]) => {
-        if (!active) return;
-        setPublicKey(kp.publicKeyRawB64);
-        setConfig(cfg);
-      })
-      .catch((err) => {
-        console.error('[kirim] init failed:', err);
-        if (active) {
-          setFeedback({
-            kind: 'error',
-            text: t(
-              'Kirim Doa encryption requires HTTPS or localhost.',
-              'Penyulitan Kirim Doa memerlukan sambungan HTTPS atau localhost.',
-            ),
-          });
-        }
-      });
+    void getOrCreateKirimProfile().then((loaded) => {
+      if (!active) return;
+      setProfile(loaded);
+      setPilgrimName(loaded.pilgrimName);
+    });
     return () => {
       active = false;
     };
-  }, [t]);
+  }, []);
 
-  const updateConfig = (patch: Partial<KirimConfig>) => {
-    setConfig((prev) => {
-      if (!prev) return prev;
-      const next = { ...prev, ...patch };
-      void saveKirimConfig(next);
-      return next;
-    });
+  const shareUrl = profile
+    ? buildShareableKirimUrl({ ...profile, pilgrimName }, lang)
+    : '';
+
+  const handleNameChange = (value: string) => {
+    setPilgrimName(value);
+    void updatePilgrimName(value).then((updated) => setProfile(updated));
   };
 
-  const shareUrl =
-    publicKey && config ? buildShareableKirimUrl(publicKey, config, lang) : '';
-
-  const handleCopyShareLink = async () => {
+  const handleCopy = async () => {
     if (!shareUrl) return;
     try {
       await navigator.clipboard.writeText(shareUrl);
-      setCopiedLink(true);
-      window.setTimeout(() => setCopiedLink(false), 2500);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
     } catch {
-      setCopiedLink(false);
+      // Fallback ignored
     }
   };
 
-  const handleNativeShare = async () => {
+  const handleShare = async () => {
     if (!shareUrl) return;
-    const shareText = t(
-      'Assalamualaikum! If you have any dua or salam you would like me to recite in Makkah & Madinah, please submit it privately here (nobody else can read your dua):',
-      'Assalamualaikum! Jika ada kiriman doa atau salam untuk saya bacakan di Makkah & Madinah, boleh isi secara peribadi di pautan ini (tiada orang lain dapat membacanya):',
-    );
-    if (navigator.share) {
+    const text = pilgrimName.trim()
+      ? t(
+          `Assalamualaikum! If you have any dua for me (${pilgrimName.trim()}) to recite during Umrah, please send it privately through my link here:`,
+          `Assalamualaikum! Jika ada doa yang ingin dikirim kepada saya (${pilgrimName.trim()}) untuk dibacakan semasa Umrah, boleh isi secara peribadi di pautan ini:`,
+        )
+      : t(
+          'Assalamualaikum! If you have any dua for me to recite during Umrah, please send it privately through my link here:',
+          'Assalamualaikum! Jika ada doa yang ingin dikirim untuk dibacakan semasa Umrah, boleh isi secara peribadi di pautan ini:',
+        );
+
+    if (typeof navigator.share === 'function') {
       try {
         await navigator.share({
-          title: t('Kirim Doa & Salam', 'Kirim Doa & Salam'),
-          text: shareText,
+          title: t('Kirim Doa · Umrah', 'Kirim Doa · Umrah'),
+          text,
           url: shareUrl,
         });
         return;
       } catch {
-        // User dismissed share sheet
-        return;
+        // User cancelled or share unavailable — fall back to WhatsApp/copy
       }
     }
-    const waUrl = `https://wa.me/?text=${encodeURIComponent(`${shareText}\n${shareUrl}`)}`;
+
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(`${text}\n${shareUrl}`)}`;
     window.open(waUrl, '_blank', 'noopener,noreferrer');
   };
 
-  const handleDecryptPaste = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!pasteInput.trim() || decrypting) return;
-    setDecrypting(true);
-    setFeedback(null);
-    try {
-      const payload = await decryptKirimToken(pasteInput);
-      const outcome = await importDecryptedKirim(payload);
-      setPasteInput('');
-      if (outcome.alreadyImported && !outcome.addedDua && !outcome.addedSalam) {
-        setFeedback({
-          kind: 'ok',
-          text: t(
-            `Already imported the dua from ${outcome.senderName}.`,
-            `Kiriman doa daripada ${outcome.senderName} telah pun diimport sebelum ini.`,
-          ),
-        });
-      } else {
-        const parts: string[] = [];
-        if (outcome.addedDua) parts.push(t('My Duas', 'Doa Saya'));
-        if (outcome.addedSalam) parts.push(t('Salam list', 'senarai Salam'));
-        setFeedback({
-          kind: 'ok',
-          text: t(
-            `Unlocked private request from ${outcome.senderName} — added to ${parts.join(' & ')}.`,
-            `Kiriman peribadi daripada ${outcome.senderName} berjaya dibuka — ditambah ke ${parts.join(' & ')}.`,
-          ),
-        });
-        onImported?.(outcome.senderName);
-      }
-    } catch (err) {
-      console.error('[kirim] decrypt failed:', err);
-      setFeedback({
-        kind: 'error',
-        text: t(
-          'Could not unlock that code. Make sure it was created using THIS device’s Kirim Doa link.',
-          'Gagal membuka kod tersebut. Pastikan ia dihantar menggunakan pautan Kirim Doa daripada peranti INI.',
-        ),
-      });
-    } finally {
-      setDecrypting(false);
-    }
-  };
-
-  const handleSyncRelay = async () => {
-    if (!config || !config.relayUrl.trim() || syncing) return;
+  const handleRefresh = async () => {
+    if (!configured) return;
     setSyncing(true);
-    setFeedback(null);
+    setStatusMsg(null);
     try {
-      const res = await syncKirimInboxFromRelay(config);
-      if (res.importedCount > 0) {
-        setFeedback({
-          kind: 'ok',
-          text: t(
-            `Synced ${res.importedCount} new private ${res.importedCount === 1 ? 'dua' : 'duas'} into your vault!`,
-            `Berjaya menyegerakkan ${res.importedCount} kiriman doa peribadi baharu ke koleksi anda!`,
+      const result = await syncKirimInbox();
+      if (result.imported > 0) {
+        onNewDuasArrived?.(result.imported, result.senders);
+        setStatusMsg(
+          t(
+            `Received ${result.imported} new ${result.imported === 1 ? 'dua' : 'duas'} from ${result.senders.join(', ')}!`,
+            `Menerima ${result.imported} doa baharu daripada ${result.senders.join(', ')}!`,
           ),
-        });
+        );
       } else {
-        setFeedback({
-          kind: 'ok',
-          text: t('No new Kirim Doa submissions in your inbox yet.', 'Tiada kiriman doa baharu di peti masuk buat masa ini.'),
-        });
+        setStatusMsg(
+          t('Up to date — no new duas waiting right now.', 'Terkini — tiada doa baharu buat masa ini.'),
+        );
       }
-    } catch (err) {
-      console.error('[kirim] relay sync failed:', err);
-      setFeedback({
-        kind: 'error',
-        text: t(
-          'Could not reach your inbox relay. Check your internet connection and Relay URL.',
-          'Gagal menghubungi peti masuk relay. Semak sambungan internet dan URL Relay anda.',
+    } catch {
+      setStatusMsg(
+        t(
+          'Could not check right now. Duas will sync automatically once online.',
+          'Tidak dapat menyemak sekarang. Doa akan dimuat turun secara automatik apabila dalam talian.',
         ),
-      });
+      );
     } finally {
       setSyncing(false);
     }
@@ -188,214 +128,130 @@ export function KirimDoaPanel({
 
   return (
     <div className="space-y-4">
-      {/* 1. Shareable Kirim Doa Portal Card */}
-      <section className="space-y-3 rounded-2xl border border-line bg-surface p-4">
+      <section className="rounded-2xl border border-border bg-surface p-4 shadow-sm">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
-            <LockKeyhole aria-hidden="true" size={20} />
-          </span>
-          <div className="min-w-0">
-            <h2 className="text-base font-bold">
-              {t('Private Kirim Doa Portal', 'Portal Kirim Doa Peribadi')}
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
+            <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div>
+            <h2 className="text-base font-bold text-fg">
+              {t('Share your private Kirim Doa link', 'Kongsi pautan peribadi Kirim Doa anda')}
             </h2>
-            <p className="mt-0.5 text-xs leading-relaxed text-muted">
+            <p className="mt-1 text-sm leading-relaxed text-muted">
               {t(
-                'Share this link with friends & family. Anyone opening it ONLY sees a clean form — nobody can read other people’s duas, and only YOUR device can unlock them.',
-                'Kongsi pautan ini dengan keluarga & rakan. Sesiapa yang membukanya HANYA melihat borang kosong — tiada siapa dapat membaca doa orang lain, dan hanya peranti ANDA dapat membukanya.',
+                'This link belongs only to your phone. Send it to friends or family — when they submit their name and dua, it appears automatically in your My Duas list. Nobody else can read anyone else’s dua.',
+                'Pautan ini khas untuk telefon anda sahaja. Kongsikan kepada keluarga atau rakan — sebaik mereka menghantar nama dan doa, ia akan muncul secara automatik dalam senarai Doa Saya anda. Tiada orang lain dapat membaca doa orang lain.',
               )}
             </p>
           </div>
         </div>
 
-        <div>
-          <label htmlFor="kirim-pilgrim-name" className="mb-1 block text-xs font-semibold text-muted">
-            {t('Your display name on the form (optional)', 'Nama paparan anda pada borang (pilihan)')}
+        {!configured && (
+          <div className="mt-4 rounded-xl border border-warn/40 bg-warn/10 px-3.5 py-3 text-xs leading-relaxed text-fg">
+            <p className="font-bold">
+              {t('One-time setup needed (2 minutes)', 'Tetapan sekali sahaja diperlukan (2 minit)')}
+            </p>
+            <p className="mt-1 text-muted">
+              {t(
+                'Deploy the free Cloudflare Worker in relay/worker.js and add its URL in src/lib/kirimConfig.ts. After that, Kirim Doa works automatically on your phone, your mother’s phone, and anyone else’s with zero setup.',
+                'Aktifkan Cloudflare Worker percuma di relay/worker.js dan masukkan URL-nya dalam src/lib/kirimConfig.ts. Selepas itu, Kirim Doa berfungsi automatik pada telefon anda, ibu anda, dan sesiapa sahaja tanpa sebarang tetapan.',
+              )}
+            </p>
+          </div>
+        )}
+
+        <div className="mt-4">
+          <label htmlFor="kirim-pilgrim-name" className="block text-xs font-semibold text-muted">
+            {t('Your name (optional, shown to friends)', 'Nama anda (pilihan, dipaparkan kepada rakan)')}
           </label>
           <input
             id="kirim-pilgrim-name"
             type="text"
-            value={config?.pilgrimName ?? ''}
-            onChange={(e) => updateConfig({ pilgrimName: e.target.value })}
-            placeholder={t('e.g. Aimi', 'cth. Aimi')}
-            className="w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-base text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none"
+            maxLength={60}
+            value={pilgrimName}
+            onChange={(e) => handleNameChange(e.target.value)}
+            placeholder={t('e.g. Aimi / Ibu', 'cth. Aimi / Ibu')}
+            className="mt-1.5 min-h-[44px] w-full rounded-xl border border-border bg-bg px-3 text-sm text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none"
           />
         </div>
 
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="mt-3 rounded-xl border border-border bg-bg p-3">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+            {t('Your unique link', 'Pautan unik anda')}
+          </p>
+          <p
+            data-testid="kirim-share-url"
+            className="mt-1 break-all font-mono text-xs text-fg select-all"
+          >
+            {shareUrl || t('Preparing your link...', 'Menyediakan pautan anda...')}
+          </p>
+        </div>
+
+        <div className="mt-3 grid grid-cols-2 gap-2">
           <button
             type="button"
-            onClick={() => void handleNativeShare()}
+            onClick={handleShare}
             disabled={!shareUrl}
-            className="tap-target inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-bold text-accent-fg transition-opacity hover:opacity-90 disabled:opacity-40"
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-bold text-accent-fg active:opacity-90 disabled:opacity-50"
           >
-            <Share2 aria-hidden="true" size={18} />
-            {t('Share Kirim Doa link', 'Kongsi pautan Kirim Doa')}
+            <Share2 className="h-4 w-4" aria-hidden="true" />
+            {t('Share link', 'Kongsi pautan')}
           </button>
           <button
             type="button"
-            onClick={() => void handleCopyShareLink()}
+            onClick={handleCopy}
             disabled={!shareUrl}
-            className="tap-target inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-bg px-4 text-sm font-bold text-fg transition-colors hover:border-accent disabled:opacity-40"
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-border bg-surface-2 px-4 text-sm font-semibold text-fg active:bg-surface disabled:opacity-50"
           >
-            {copiedLink ? (
+            {copied ? (
               <>
-                <Check aria-hidden="true" size={18} className="text-accent" />
-                {t('Link copied!', 'Pautan disalin!')}
+                <Check className="h-4 w-4 text-accent" aria-hidden="true" />
+                {t('Copied!', 'Disalin!')}
               </>
             ) : (
               <>
-                <Copy aria-hidden="true" size={18} />
+                <Copy className="h-4 w-4" aria-hidden="true" />
                 {t('Copy link', 'Salin pautan')}
               </>
             )}
           </button>
         </div>
+      </section>
 
-        {shareUrl && (
-          <p className="truncate rounded-xl border border-line bg-bg px-3 py-2 font-mono text-[11px] text-muted">
-            {shareUrl}
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-4 shadow-sm">
+        <div>
+          <p className="text-sm font-bold text-fg">
+            {t(
+              `${receivedCount ?? 0} ${receivedCount === 1 ? 'dua' : 'duas'} from family & friends`,
+              `${receivedCount ?? 0} doa daripada keluarga & rakan`,
+            )}
+          </p>
+          <p className="mt-0.5 text-xs text-muted">
+            {t(
+              'New duas appear automatically in your Duas tab whenever you are online, and stay saved offline.',
+              'Doa baharu muncul secara automatik dalam tab Doa apabila anda dalam talian, dan kekal tersimpan di luar talian.',
+            )}
+          </p>
+        </div>
+
+        {configured && (
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={syncing}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-surface-2 px-3.5 text-xs font-semibold text-fg active:bg-surface disabled:opacity-60"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin' : ''}`} aria-hidden="true" />
+            {syncing ? t('Checking...', 'Menyemak...') : t('Check now', 'Semak sekarang')}
+          </button>
+        )}
+
+        {statusMsg && (
+          <p className="w-full rounded-xl bg-surface-2 px-3 py-2 text-xs font-medium text-fg">
+            {statusMsg}
           </p>
         )}
       </section>
-
-      {/* 2. Receive / Decrypt Private Submission */}
-      <form
-        onSubmit={(e) => void handleDecryptPaste(e)}
-        className="space-y-2.5 rounded-2xl border border-line bg-surface p-4"
-      >
-        <div className="flex items-center gap-2">
-          <Unlock aria-hidden="true" size={17} className="text-accent" />
-          <h3 className="text-sm font-bold">
-            {t('Unlock a received Kirim Doa', 'Buka Kirim Doa yang diterima')}
-          </h3>
-        </div>
-        <p className="text-xs leading-relaxed text-muted">
-          {t(
-            'When a friend sends back their locked link, tapping it adds their dua automatically — or paste their link / KD1 code below.',
-            'Apabila rakan menghantar semula pautan berkunci, mengetiknya akan terus menambah doa mereka — atau tampal pautan / kod KD1 di bawah.',
-          )}
-        </p>
-        <textarea
-          rows={3}
-          value={pasteInput}
-          onChange={(e) => setPasteInput(e.target.value)}
-          placeholder={t(
-            'Paste encrypted link or KD1... code here',
-            'Tampal pautan berkunci atau kod KD1... di sini',
-          )}
-          aria-label={t('Encrypted Kirim Doa code', 'Kod Kirim Doa berkunci')}
-          className="w-full resize-y rounded-xl border border-line bg-bg px-3.5 py-2.5 font-mono text-xs text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none"
-        />
-        <button
-          type="submit"
-          disabled={!pasteInput.trim() || decrypting}
-          className="tap-target flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-bold text-accent-fg transition-opacity hover:opacity-90 disabled:opacity-40"
-        >
-          <Send aria-hidden="true" size={17} />
-          {decrypting
-            ? t('Unlocking…', 'Membuka kunci…')
-            : t('Unlock & add to My Duas', 'Buka kunci & tambah ke Doa Saya')}
-        </button>
-      </form>
-
-      {feedback && (
-        <p
-          role={feedback.kind === 'error' ? 'alert' : 'status'}
-          className={[
-            'rounded-2xl border px-4 py-3 text-sm leading-relaxed',
-            feedback.kind === 'error'
-              ? 'border-danger/40 bg-danger/10 text-danger'
-              : 'border-accent/50 bg-accent-soft/50 text-fg',
-          ].join(' ')}
-        >
-          {feedback.text}
-        </p>
-      )}
-
-      {/* 3. Optional Zero-Knowledge Auto-Inbox (Cloudflare Worker Relay) */}
-      <details className="group rounded-2xl border border-line bg-surface">
-        <summary className="tap-target flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
-          <div className="min-w-0">
-            <h3 className="text-sm font-bold">
-              {t('Auto-Sync Inbox (Optional)', 'Peti Masuk Auto-Segerak (Pilihan)')}
-            </h3>
-            <p className="mt-0.5 text-xs text-muted">
-              {config?.relayUrl.trim()
-                ? t('Relay connected — tap Sync Inbox to pull new encrypted duas.', 'Relay disambung — ketik Segerak untuk menarik doa baharu.')
-                : t('Optional free Cloudflare Worker so friends just tap Submit without WhatsApp.', 'Cloudflare Worker percuma (pilihan) supaya rakan hanya ketik Hantar tanpa WhatsApp.')}
-            </p>
-          </div>
-          <ChevronDown
-            aria-hidden="true"
-            size={20}
-            className="shrink-0 text-muted transition-transform group-open:rotate-180"
-          />
-        </summary>
-
-        <div className="space-y-3 border-t border-line px-4 py-4">
-          <p className="text-xs leading-relaxed text-muted">
-            {t(
-              'Deploy the included free relay/worker.js on Cloudflare Workers, paste its URL below, and share your updated link. Submissions remain 100% end-to-end encrypted — even the relay cannot read them.',
-              'Pasang fail percuma relay/worker.js di Cloudflare Workers, tampal URL-nya di bawah dan kongsi pautan baharu anda. Kiriman kekal disulitkan hujung-ke-hujung — pelayan sendiri tidak dapat membacanya.',
-            )}
-          </p>
-
-          <div>
-            <label htmlFor="kirim-relay-url" className="mb-1 block text-xs font-semibold text-muted">
-              {t('Relay Worker URL', 'URL Worker Relay')}
-            </label>
-            <input
-              id="kirim-relay-url"
-              type="url"
-              value={config?.relayUrl ?? ''}
-              onChange={(e) => updateConfig({ relayUrl: e.target.value })}
-              placeholder="https://kirim-doa.your-name.workers.dev"
-              className="w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-sm text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none"
-            />
-          </div>
-
-          {config && (
-            <div className="rounded-xl border border-line bg-bg p-3 text-xs">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-muted">
-                  {t('Secret Read Token (keep private!)', 'Token Bacaan Rahsia (simpan rahsia!)')}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    void navigator.clipboard.writeText(config.readToken);
-                    setCopiedToken(true);
-                    window.setTimeout(() => setCopiedToken(false), 2000);
-                  }}
-                  className="font-bold text-accent underline underline-offset-2"
-                >
-                  {copiedToken ? t('Copied', 'Disalin') : t('Copy', 'Salin')}
-                </button>
-              </div>
-              <p className="mt-1 truncate font-mono text-[11px] text-fg">{config.readToken}</p>
-            </div>
-          )}
-
-          <button
-            type="button"
-            onClick={() => void handleSyncRelay()}
-            disabled={!config?.relayUrl.trim() || syncing}
-            className="tap-target flex w-full items-center justify-center gap-2 rounded-xl border border-accent bg-accent-soft/50 px-4 text-sm font-bold text-fg transition-colors hover:bg-accent hover:text-accent-fg disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <RefreshCw aria-hidden="true" size={17} className={syncing ? 'animate-spin' : ''} />
-            {syncing ? t('Checking inbox…', 'Menyemak peti masuk…') : t('Sync inbox now', 'Segerak peti masuk sekarang')}
-          </button>
-        </div>
-      </details>
-
-      <p className="rounded-2xl border border-dashed border-line px-4 py-3 text-xs leading-relaxed text-muted">
-        {t(
-          'Tip: export a JSON backup in the Duas tab before travelling — your private decryption key is backed up with your vault so you never lose access.',
-          'Tip: eksport sandaran JSON di tab Doa sebelum berangkat — kunci penyulitan peribadi anda turut disandarkan bersama koleksi doa.',
-        )}
-      </p>
     </div>
   );
 }
-
-export default KirimDoaPanel;

@@ -1,5 +1,6 @@
 import { db } from './dexieDb';
 import { ALL_LOCATIONS, hasDuaContent, isDuaCategory, LOCATION_LABELS } from '../lib/duaConstants';
+import { KIRIM_PROFILE_META_KEY } from '../lib/kirimInbox';
 import { SEED_META_KEY, SEED_VERSION } from './seed';
 import type { LocationPin, SalamRequest, UnifiedDuaItem } from '../types/umrah';
 
@@ -14,7 +15,7 @@ export interface BackupPayload {
   settingsNote?: string;
   duas: UnifiedDuaItem[];
   salamRequests: SalamRequest[];
-  kirimKeypairJson?: string;
+  kirimProfileJson?: string;
 }
 
 export interface BackupCounts {
@@ -38,7 +39,7 @@ function dateStamp(d = new Date()): string {
 export function buildBackupPayload(
   duas: UnifiedDuaItem[],
   salamRequests: SalamRequest[],
-  kirimKeypairJson?: string,
+  kirimProfileJson?: string,
 ): BackupPayload {
   const payload: BackupPayload = {
     format: BACKUP_FORMAT,
@@ -48,21 +49,21 @@ export function buildBackupPayload(
     duas,
     salamRequests,
   };
-  if (kirimKeypairJson) payload.kirimKeypairJson = kirimKeypairJson;
+  if (kirimProfileJson) payload.kirimProfileJson = kirimProfileJson;
   return payload;
 }
 
 /**
- * Downloads the entire vault (duas + salam requests + optional Kirim Doa keypair)
+ * Downloads the entire vault (duas + salam requests + optional Kirim Doa inbox identity)
  * as `my-umrah-duas-YYYY-MM-DD.json`.
  */
 export async function exportBackupFile(): Promise<string> {
-  const [duas, salamRequests, keypairRow] = await Promise.all([
+  const [duas, salamRequests, profileRow] = await Promise.all([
     db.duas.orderBy('sortOrder').toArray(),
     db.salamRequests.orderBy('createdAt').toArray(),
-    db.meta.get('kirim.keypair.v1'),
+    db.meta.get(KIRIM_PROFILE_META_KEY),
   ]);
-  const payload = buildBackupPayload(duas, salamRequests, keypairRow?.value);
+  const payload = buildBackupPayload(duas, salamRequests, profileRow?.value);
   const filename = `my-umrah-duas-${dateStamp()}.json`;
 
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -106,7 +107,7 @@ function finiteNumber(v: unknown, fallback: number): number {
 export function parseBackup(text: string): {
   duas: UnifiedDuaItem[];
   salamRequests: SalamRequest[];
-  kirimKeypairJson?: string;
+  kirimProfileJson?: string;
 } {
   let parsed: unknown;
   try {
@@ -214,8 +215,8 @@ export function parseBackup(text: string): {
     return request;
   });
 
-  const kirimKeypairJson = optionalString(parsed.kirimKeypairJson);
-  return { duas, salamRequests, kirimKeypairJson };
+  const kirimProfileJson = optionalString(parsed.kirimProfileJson);
+  return { duas, salamRequests, kirimProfileJson };
 }
 
 /**
@@ -223,15 +224,15 @@ export function parseBackup(text: string): {
  * single IndexedDB transaction. Nothing is touched if parsing fails.
  */
 export async function importBackupText(text: string): Promise<BackupCounts> {
-  const { duas, salamRequests, kirimKeypairJson } = parseBackup(text);
+  const { duas, salamRequests, kirimProfileJson } = parseBackup(text);
 
   await db.transaction('rw', db.duas, db.salamRequests, db.meta, async () => {
     await db.duas.clear();
     await db.salamRequests.clear();
     if (duas.length > 0) await db.duas.bulkAdd(duas);
     if (salamRequests.length > 0) await db.salamRequests.bulkAdd(salamRequests);
-    if (kirimKeypairJson) {
-      await db.meta.put({ key: 'kirim.keypair.v1', value: kirimKeypairJson });
+    if (kirimProfileJson) {
+      await db.meta.put({ key: KIRIM_PROFILE_META_KEY, value: kirimProfileJson });
     }
     // A restored backup is authoritative: mark the current seed version as
     // done so verified entries the backup intentionally lacks are not re-added.

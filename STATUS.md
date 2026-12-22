@@ -84,7 +84,7 @@ HTTPS) and tap **Add to Home Screen**. Service workers require a secure context.
   - **15 precache entries, 1003.56 KiB** (well within the 5 MB budget).
   - Verified font URLs in built CSS & `index.html` are properly prefixed with `/umrah-companion/fonts/amiri-*.woff2`.
 
-### End-to-end Chrome verification — 28/28 checks passed
+### End-to-end Chrome verification — 29/29 checks passed
 
 Headless Chrome (Windows Chrome via CDP, fresh profile, 390×844 @ 2x, production `dist/` served by
 `vite preview` at `/umrah-companion/`):
@@ -111,8 +111,9 @@ Headless Chrome (Windows Chrome via CDP, fresh profile, 390×844 @ 2x, productio
 20. Offline Document Vault stores a PNG image Blob in IndexedDB (`travelDocs`) and renders its preview.
 21. **Airplane Mode**: navigating to `/ritual/rawdah` offline shows `1 permit screenshot saved offline` and tapping `Open Nusuk Rawdah permit` opens the Emergency Drawer with the saved image loaded from IndexedDB.
 22. **Full-app Bahasa Melayu toggle (offline):** switches every tab (Ritual, Rawdah, My Duas, Rules, Seerah) cleanly while preserving all Arabic text & tashkeel.
-23. **Kirim Doa (`/kirim`) isolation & E2E encryption:** standalone friend form hides all personal vault data/navigation and encrypts name + dua + salam into `KD1.<base64url>` ciphertext (no plaintext leaked).
-24. **Kirim Doa auto-decryption:** opening the encrypted return link (`#kirim=KD1...`) on the pilgrim's device automatically unlocks and saves the request into **My Duas** (`Friends & family`) and **Salam**.
+23. **Kirim Doa (`/kirim`) isolation & direct submit:** standalone friend form hides all personal vault data/navigation and submits name + dua + Salam directly (no keys or copy-back step).
+24. **Kirim Doa strict privacy & auto-appear:** unauthorized `GET /inbox/:boxId` returns `403 Forbidden`, while the pilgrim's phone automatically receives Sarah's dua & Salam on screen.
+24b. **Multi-user isolation:** a second phone (e.g. Mother) automatically gets a different `/kirim#box=...` link and completely separate inbox.
 25. **Zero console errors and zero uncaught page errors** across the entire run.
 
 ## Populated content datasets (Phase 5 — proofread on device before travel)

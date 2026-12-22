@@ -22,9 +22,9 @@ Built with **React 18 + TypeScript + Vite + Tailwind CSS** and installable to th
   - _Recommended before departure:_ proofread Arabic tashkeel on your actual phone and run a 15-minute outdoor midday sunlight walk test in Airplane Mode.
 
 - ✅ **Bilingual UI (English ↔ Bahasa Melayu):** 1-tap `BM`/`EN` language toggle in the top bar & Settings translating all screens, ritual guidance, fiqh rules, Seerah stories, Rawdah greetings, and drawers offline while keeping every Arabic text & tashkeel untouched.
-- ✅ **Private Encrypted Kirim Doa Portal (`/kirim`):** shareable friend link secured with browser **ECDH P-256 + AES-256-GCM** end-to-end encryption — friends submit their name, dua, and optional Kirim Salam on an isolated page where nobody else can read anyone else's dua; only your device holds the private key to unlock requests directly into **My Duas** & **Salam**. Includes an optional zero-knowledge Cloudflare Worker relay ([`relay/worker.js`](./relay/worker.js)) for hands-free inbox sync.
+- ✅ **Multi-User Private Kirim Doa Portal (`/kirim`):** zero-jargon shareable link powered by a tiny multi-user Cloudflare Worker + KV ([`relay/worker.js`](./relay/worker.js)). Every phone (you, your mother, anyone) automatically gets its own unique link — friends enter their name, dua, and optional Kirim Salam and tap **Send Dua**; it appears automatically on the owner's **My Duas** screen, and nobody else opening the link can read anyone else's dua.
 
-See [`STATUS.md`](./STATUS.md) for detailed verification results (28/28 headless Chrome E2E checks passed, including Airplane Mode, full BM translation, and Kirim Doa E2E encryption) and the Phase 5 checklist.
+See [`STATUS.md`](./STATUS.md) for detailed verification results (29/29 headless Chrome E2E checks passed, including Airplane Mode, full BM translation, and multi-user Kirim Doa privacy) and the Phase 5 checklist.
 
 ## Modules
 
@@ -32,8 +32,8 @@ See [`STATUS.md`](./STATUS.md) for detailed verification results (28/28 headless
 | --- | --- | --- |
 | Ritual companion | `/ritual` | 7-stage Umrah guide (Miqat → Tahallul → Tawaf Wada') with debounced counters, Wudu Pause, Wake Lock & inline duas |
 | Madinah Rawdah guide | `/ritual/rawdah` | Time-boxed 10–15 min Rawdah flow, Al-Kafi #906 Haid reminder, Al-Kafi #462 salam slots & synced Salam checklist |
-| Dua Vault & Kirim Doa | `/duas` | Personal duas, categories, location pins, ordering, Salam Requests, private Kirim Doa portal, JSON backup |
-| Friend Kirim Doa form | `/kirim` | Isolated friend-facing form that encrypts each dua to the pilgrim's public key before sharing |
+| Dua Vault & Kirim Doa | `/duas` | Personal duas, categories, location pins, ordering, Salam Requests, private Kirim Doa link & auto-sync, JSON backup |
+| Friend Kirim Doa form | `/kirim` | Isolated friend-facing form where submitted duas go straight to the link owner's screen privately |
 | Rules & Fiqh | `/rules` | Mazhab Syafi'i Rukun, Wajib, Syarat Sah, Women's rulings, 13 Larangan Ihram search & editable Travel Logistics |
 | Seerah & Ziyarah | `/history` | Mecca / Madinah / Taif — Pre-Trip Study & 60-second On-Site Cards, read progress & Fiqh cross-links |
 | Travel & Emergency | top-right drawer | Full-screen Arabic Taxi Card, tap-to-call contacts & IndexedDB offline permit/document screenshots |

@@ -1,12 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   ArrowUpDown,
   Check,
   ClipboardPaste,
   Heart,
-  LockKeyhole,
   Plus,
   RotateCcw,
   Search,
@@ -26,11 +25,8 @@ import {
   type DuaCategory,
 } from '../lib/duaConstants';
 import { useT } from '../lib/i18n';
-import {
-  decryptKirimToken,
-  extractKirimToken,
-  importDecryptedKirim,
-} from '../lib/kirimCrypto';
+import { isKirimServiceConfigured } from '../lib/kirimConfig';
+import { syncKirimInbox } from '../lib/kirimInbox';
 import { DuaCard } from '../components/duas/DuaCard';
 import { DuaEditorSheet } from '../components/duas/DuaEditorSheet';
 import { BulkPasteSheet } from '../components/duas/BulkPasteSheet';
@@ -62,8 +58,6 @@ function isSeededRitualDua(dua: UnifiedDuaItem): boolean {
 
 export default function DuaVaultPage() {
   const { lang, t } = useT();
-  const location = useLocation();
-  const navigate = useNavigate();
   const duas = useLiveQuery(() => db.duas.orderBy('sortOrder').toArray(), []);
   const salamCount = useLiveQuery(() => db.salamRequests.count(), []);
 
@@ -75,58 +69,58 @@ export default function DuaVaultPage() {
   const [bulkOpen, setBulkOpen] = useState(false);
   const [resetArmed, setResetArmed] = useState(false);
   const [announcement, setAnnouncement] = useState('');
-  const [kirimBanner, setKirimBanner] = useState<{ kind: 'ok' | 'error'; text: string } | null>(
-    null,
-  );
+  const [kirimBanner, setKirimBanner] = useState<string | null>(null);
   const resetTimer = useRef<number | null>(null);
 
-  // Auto-decrypt incoming encrypted Kirim Doa return link (#kirim=KD1... or ?kirim=KD1...)
-  useEffect(() => {
-    const raw = `${location.hash} ${location.search}`;
-    const token = extractKirimToken(raw);
-    if (!token) return;
+  const announceNewKirim = useCallback(
+    (count: number, senders: string[]) => {
+      if (count <= 0) return;
+      const names = senders.join(', ');
+      setKirimBanner(
+        t(
+          `${count} new ${count === 1 ? 'dua' : 'duas'} received from ${names}!`,
+          `${count} doa baharu diterima daripada ${names}!`,
+        ),
+      );
+    },
+    [t],
+  );
 
-    let cancelled = false;
-    void decryptKirimToken(token)
-      .then((payload) => importDecryptedKirim(payload))
-      .then((outcome) => {
-        if (cancelled) return;
-        const parts: string[] = [];
-        if (outcome.addedDua) parts.push(t('My Duas', 'Doa Saya'));
-        if (outcome.addedSalam) parts.push(t('Salam list', 'senarai Salam'));
-        setKirimBanner({
-          kind: 'ok',
-          text:
-            parts.length > 0
-              ? t(
-                  `Private Kirim Doa from ${outcome.senderName} unlocked and added to ${parts.join(' & ')}!`,
-                  `Kirim Doa peribadi daripada ${outcome.senderName} berjaya dibuka dan ditambah ke ${parts.join(' & ')}!`,
-                )
-              : t(
-                  `Kirim Doa from ${outcome.senderName} was already imported.`,
-                  `Kirim Doa daripada ${outcome.senderName} telah pun diimport sebelum ini.`,
-                ),
+  // Automatically check this phone's private Kirim Doa inbox on open, focus, reconnect, and periodically
+  useEffect(() => {
+    if (!isKirimServiceConfigured()) return;
+    let active = true;
+
+    const runSync = () => {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      void syncKirimInbox()
+        .then((res) => {
+          if (!active || res.imported <= 0) return;
+          announceNewKirim(res.imported, res.senders);
+        })
+        .catch(() => {
+          // Offline or temporary network issue — stay silent and keep local vault working
         });
-        setTab('duas');
-        navigate('/duas', { replace: true });
-      })
-      .catch((err) => {
-        console.error('[kirim] URL auto-import failed:', err);
-        if (cancelled) return;
-        setKirimBanner({
-          kind: 'error',
-          text: t(
-            'This encrypted Kirim Doa link could not be unlocked on this device. Only the pilgrim whose phone created the original link can read it.',
-            'Pautan Kirim Doa berkunci ini tidak dapat dibuka pada peranti ini. Hanya telefon jemaah yang mencipta pautan asal dapat membacanya.',
-          ),
-        });
-        navigate('/duas', { replace: true });
-      });
+    };
+
+    runSync();
+    const interval = window.setInterval(runSync, 25_000);
+    const onFocus = () => runSync();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') runSync();
+    };
+    window.addEventListener('focus', onFocus);
+    window.addEventListener('online', onFocus);
+    document.addEventListener('visibilitychange', onVisible);
 
     return () => {
-      cancelled = true;
+      active = false;
+      window.clearInterval(interval);
+      window.removeEventListener('focus', onFocus);
+      window.removeEventListener('online', onFocus);
+      document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [location.hash, location.search, navigate, t]);
+  }, [announceNewKirim]);
 
   useEffect(() => {
     return () => {
@@ -222,17 +216,12 @@ export default function DuaVaultPage() {
 
       {kirimBanner && (
         <div
-          role={kirimBanner.kind === 'error' ? 'alert' : 'status'}
-          className={[
-            'mb-4 flex items-start justify-between gap-2.5 rounded-2xl border px-4 py-3 text-sm leading-relaxed',
-            kirimBanner.kind === 'error'
-              ? 'border-danger/40 bg-danger/10 text-danger'
-              : 'border-accent/50 bg-accent-soft/60 text-fg',
-          ].join(' ')}
+          role="status"
+          className="mb-4 flex items-start justify-between gap-2.5 rounded-2xl border border-accent/50 bg-accent-soft/60 px-4 py-3 text-sm leading-relaxed text-fg"
         >
           <span className="flex items-start gap-2">
-            <LockKeyhole aria-hidden="true" size={17} className="mt-0.5 shrink-0 text-accent" />
-            <span>{kirimBanner.text}</span>
+            <Heart aria-hidden="true" size={17} className="mt-0.5 shrink-0 text-accent" />
+            <span>{kirimBanner}</span>
           </span>
           <button
             type="button"
@@ -319,7 +308,7 @@ export default function DuaVaultPage() {
         </div>
       ) : tab === 'kirim' ? (
         <div id="vault-panel-kirim" role="tabpanel" aria-labelledby="vault-tab-kirim">
-          <KirimDoaPanel />
+          <KirimDoaPanel onNewDuasArrived={announceNewKirim} />
         </div>
       ) : (
         <div

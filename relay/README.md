@@ -1,16 +1,30 @@
-# Optional Free Zero-Knowledge Kirim Doa Relay (Cloudflare Workers)
+# Kirim Doa Backend Setup (Free Cloudflare Worker + KV — 2 Minutes Once)
 
-By default, **My Duas → Kirim Doa** works **immediately with zero setup**: friends encrypt their dua with your public key and send you back a locked link via WhatsApp/Telegram.
+This single tiny Cloudflare Worker powers **Kirim Doa** for **everyone** using the app (you, your mother, your family — each phone automatically gets its own completely separate private link & inbox, with zero logins and zero setup on their phones).
 
-If you want friends to simply tap **Submit** and have their private duas **automatically appear** in your app (when you tap **Sync Inbox**) without sending anything back on WhatsApp, you can deploy this free write-only relay in 2 minutes:
+## Why Cloudflare Workers + KV?
+- **Free forever** (100,000 requests/day, no credit card needed, never pauses on inactivity).
+- **Strictly private:** Anyone with a friend's share link can **only submit (`POST`)** a dua. Nobody can read anyone else's dua — only the phone that created that link holds the private token needed to read (`GET`) its own inbox.
+- **No environment variables needed:** Just 1 KV namespace binding (`KIRIM_KV`).
 
-1. Create a free account at [dash.cloudflare.com](https://dash.cloudflare.com/) → **Workers & Pages → Create Worker**.
-2. Paste the contents of [`worker.js`](./worker.js) and click **Deploy**.
-3. Create a KV Namespace (e.g. `KIRIM_KV`) under **Storage & Databases → KV** and bind it to your Worker with variable name **`KIRIM_KV`**.
-4. In your Umrah Companion app, open **My Duas → Kirim Doa → Auto-Sync Inbox**, copy your **Secret Read Token**, and add it to the Cloudflare Worker under **Settings → Variables and Secrets** as secret **`READ_TOKEN`**.
-5. Paste your Worker URL (e.g. `https://kirim-doa.<your-subdomain>.workers.dev`) into **Relay Worker URL** inside the app, then share your updated Kirim Doa link with friends.
+---
 
-### Privacy Guarantees
-- Friends only get a write-only `POST` link — **nobody can ever read or list other people's submissions**.
-- Every submission is encrypted in the friend's browser (`ECDH P-256 + AES-256-GCM`) with **your device's Public Key** before hitting the network, so even Cloudflare KV only ever stores unreadable ciphertext.
-- Entries automatically expire after 30 days and are deleted immediately once synced to your phone's offline IndexedDB.
+## 4-Step Setup (Browser Dashboard — No CLI Needed)
+
+1. **Create a free Cloudflare account** (or sign in) at <https://dash.cloudflare.com>.
+2. **Create a KV namespace:**
+   - Left sidebar → **Storage & Databases** → **Workers KV** → **Create**
+   - Name it: `KIRIM_KV` → **Create**.
+3. **Create the Worker:**
+   - Left sidebar → **Compute (Workers)** → **Workers & Pages** → **Create** → **Start with Hello World!**
+   - Name it something like `umrah-kirim-doa` → **Deploy**.
+   - Click **Edit code**, replace everything with the contents of [`relay/worker.js`](./worker.js), and click **Deploy**.
+4. **Bind `KIRIM_KV` to the Worker:**
+   - Go to your Worker's **Settings** → **Bindings** → **Add** → **KV namespace**.
+   - Variable name: `KIRIM_KV` (exact spelling)
+   - KV namespace: select `KIRIM_KV` → **Save / Deploy**.
+
+Copy your Worker URL (e.g. `https://umrah-kirim-doa.<your-subdomain>.workers.dev`) and paste it into:
+- `DEFAULT_KIRIM_API_URL` in [`src/lib/kirimConfig.ts`](../src/lib/kirimConfig.ts)
+
+Push to `main` — GitHub Pages rebuilds automatically, and **Kirim Doa** will work out of the box for you, your mother, and anyone who opens your app!

@@ -10,6 +10,8 @@ import { EmergencyDrawerProvider } from './context/EmergencyDrawerContext';
 import verifiedDuaSeeds from './data/verifiedDuas.json';
 import { seedVerifiedDuas } from './db/seed';
 import { useT } from './lib/i18n';
+import { isKirimServiceConfigured } from './lib/kirimConfig';
+import { syncKirimInbox } from './lib/kirimInbox';
 import DuaVaultPage from './pages/DuaVaultPage';
 import KirimDoaPage from './pages/KirimDoaPage';
 import RawdahPage from './pages/RawdahPage';
@@ -33,6 +35,11 @@ export default function App() {
     void seedVerifiedDuas(verifiedDuaSeeds).catch((error) => {
       console.error('[seed] verified duas failed:', error);
     });
+    if (isKirimServiceConfigured()) {
+      void syncKirimInbox().catch(() => {
+        // Offline or unreachable — stays completely silent
+      });
+    }
   }, [isKirimRoute]);
 
   useEffect(() => {
