@@ -8,7 +8,7 @@
  * That single URL serves unlimited pilgrims (you, your mother, anyone) — each
  * phone automatically creates its own private inbox and unique share link.
  */
-export const DEFAULT_KIRIM_API_URL = '';
+export const DEFAULT_KIRIM_API_URL = 'https://umrah-kirim-doa.aimibakri11.workers.dev';
 
 const LOCAL_TEST_OVERRIDE_KEY = '__umrah_kirim_test_api__';
 
