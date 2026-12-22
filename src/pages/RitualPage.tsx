@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Play } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
 import { GuardrailNote, PageHeader } from '../components/ui';
 import { StageStepper } from '../components/ritual/StageStepper';
@@ -70,6 +70,8 @@ export default function RitualPage() {
   const prevStage = index > 0 ? RITUAL_STAGES[index - 1] : null;
   const nextStage = index < TOTAL_STAGES - 1 ? RITUAL_STAGES[index + 1] : null;
   const done = isStageDone(stage, record);
+  // Live-Ritual Safety Lock: hide Practice Mode entry whenever a live Tawaf or Sa'ie is in progress.
+  const isLiveRitualActive = record.tawafLap > 0 || record.saiLap > 0;
 
   const goToStage = useCallback((target: RitualStage) => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
@@ -90,6 +92,21 @@ export default function RitualPage() {
           "Panduan sebelah tangan dari Miqat hingga Tawaf Wada'. Setiap ketikan disimpan di peranti ini.",
         )}
       />
+
+      {!isLoading && !isLiveRitualActive && (
+        <div className="mb-3.5 flex items-center justify-between gap-2">
+          <Link
+            to="/ritual/practice"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-accent/40 bg-accent-soft px-4 py-1.5 text-xs font-bold text-accent shadow-sm transition-colors hover:bg-accent hover:text-accent-fg"
+          >
+            <Play aria-hidden="true" size={14} className="fill-current" />
+            {t("Let's Practice Now", 'Latihan Sekarang')}
+          </Link>
+          <span className="text-[11px] text-muted">
+            {t('Rehearsal · Safe mode', 'Latihan · Tidak ubah rekod')}
+          </span>
+        </div>
+      )}
 
       <div className="mb-4">
         <StageStepper stage={stage} onSelect={goToStage} />
