@@ -28,7 +28,8 @@ export default function App() {
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
 
   // Standalone friend-facing Kirim Doa route: completely isolated from personal app chrome.
-  const isKirimRoute = location.pathname === '/kirim';
+  const isKirimRoute =
+    location.pathname === '/kirim' || location.pathname.startsWith('/kirim/');
 
   useEffect(() => {
     if (isKirimRoute) return;
@@ -76,6 +77,7 @@ export default function App() {
             <Route path="/rules" element={<RulesPage />} />
             <Route path="/history" element={<SeerahPage />} />
             <Route path="/kirim" element={<KirimDoaPage />} />
+            <Route path="/kirim/:boxId" element={<KirimDoaPage />} />
             <Route path="*" element={<Navigate to="/ritual" replace />} />
           </Routes>
         </main>

@@ -17,8 +17,8 @@ export default function KirimDoaPage() {
   const { settings, setLanguage } = useSettings();
 
   const invite = useMemo(
-    () => parseKirimInviteFromLocation(location.hash, location.search),
-    [location.hash, location.search],
+    () => parseKirimInviteFromLocation(location.pathname, location.search, location.hash),
+    [location.pathname, location.search, location.hash],
   );
 
   const [overrideLang, setOverrideLang] = useState<'en' | 'ms' | null>(invite?.lang ?? null);

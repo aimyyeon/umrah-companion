@@ -70,12 +70,12 @@ export function KirimDoaPanel({ onNewDuasArrived }: KirimDoaPanelProps) {
     if (!shareUrl) return;
     const text = pilgrimName.trim()
       ? t(
-          `Assalamualaikum! If you have any dua for me (${pilgrimName.trim()}) to recite during Umrah, please send it privately through my link here:`,
-          `Assalamualaikum! Jika ada doa yang ingin dikirim kepada saya (${pilgrimName.trim()}) untuk dibacakan semasa Umrah, boleh isi secara peribadi di pautan ini:`,
+          `Assalamualaikum! If you have any dua for me (${pilgrimName.trim()}) to recite during Umrah, please send it privately here`,
+          `Assalamualaikum! Jika ada doa yang ingin dikirim kepada saya (${pilgrimName.trim()}) untuk dibacakan semasa Umrah, boleh isi secara peribadi di sini`,
         )
       : t(
-          'Assalamualaikum! If you have any dua for me to recite during Umrah, please send it privately through my link here:',
-          'Assalamualaikum! Jika ada doa yang ingin dikirim untuk dibacakan semasa Umrah, boleh isi secara peribadi di pautan ini:',
+          'Assalamualaikum! If you have any dua for me to recite during Umrah, please send it privately here',
+          'Assalamualaikum! Jika ada doa yang ingin dikirim untuk dibacakan semasa Umrah, boleh isi secara peribadi di sini',
         );
 
     if (typeof navigator.share === 'function') {
@@ -87,11 +87,11 @@ export function KirimDoaPanel({ onNewDuasArrived }: KirimDoaPanelProps) {
         });
         return;
       } catch {
-        // User cancelled or share unavailable — fall back to WhatsApp/copy
+        // User cancelled or share unavailable — fall back to WhatsApp
       }
     }
 
-    const waUrl = `https://wa.me/?text=${encodeURIComponent(`${text}\n${shareUrl}`)}`;
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(`${text}\n\n${shareUrl}`)}`;
     window.open(waUrl, '_blank', 'noopener,noreferrer');
   };
 

@@ -99,26 +99,53 @@ export function buildShareableKirimUrl(profile: KirimProfile, lang?: 'en' | 'ms'
   const basePath = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
   const params = new URLSearchParams();
-  params.set('box', profile.boxId);
   if (profile.pilgrimName.trim()) {
     params.set('to', profile.pilgrimName.trim());
   }
   if (lang === 'ms') {
     params.set('lang', 'ms');
   }
-  return `${origin}${basePath}/kirim#${params.toString()}`;
+  const qs = params.toString();
+  return `${origin}${basePath}/kirim/${encodeURIComponent(profile.boxId)}${qs ? `?${qs}` : ''}`;
 }
 
-export function parseKirimInviteFromLocation(hash: string, search = ''): KirimInvite | null {
-  const cleanedHash = hash.replace(/^#/, '');
+function cleanBoxId(raw: string | null | undefined): string {
+  if (!raw) return '';
+  // Strip trailing slashes or stray punctuation that messaging apps sometimes attach
+  const trimmed = decodeURIComponent(raw).trim().replace(/[/?#.,;!)\]]+$/g, '');
+  return /^[A-Za-z0-9_-]{12,64}$/.test(trimmed) ? trimmed : '';
+}
+
+export function parseKirimInviteFromLocation(
+  pathname: string,
+  search = '',
+  hash = '',
+): KirimInvite | null {
   const cleanedSearch = search.replace(/^\?/, '');
+  const cleanedHash = hash.replace(/^#/, '');
 
-  const params = new URLSearchParams(cleanedHash || cleanedSearch);
-  const boxId = params.get('box')?.trim() || '';
-  if (!/^[A-Za-z0-9_-]{12,64}$/.test(boxId)) return null;
+  const searchParams = new URLSearchParams(cleanedSearch);
+  const hashParams = new URLSearchParams(cleanedHash);
 
-  const pilgrimName = params.get('to')?.trim() || undefined;
-  const rawLang = params.get('lang');
+  // 1. Primary: path segment /kirim/<boxId> (immune to WhatsApp/app fragment stripping)
+  const pathMatch = pathname.match(/\/kirim\/([^/?#]+)/);
+  let boxId = cleanBoxId(pathMatch?.[1]);
+
+  // 2. Fallback: ?box=<boxId>
+  if (!boxId) {
+    boxId = cleanBoxId(searchParams.get('box'));
+  }
+
+  // 3. Backward-compatible fallback: #box=<boxId>
+  if (!boxId) {
+    boxId = cleanBoxId(hashParams.get('box'));
+  }
+
+  if (!boxId) return null;
+
+  const pilgrimName =
+    searchParams.get('to')?.trim() || hashParams.get('to')?.trim() || undefined;
+  const rawLang = searchParams.get('lang') || hashParams.get('lang');
   const lang = rawLang === 'ms' || rawLang === 'en' ? rawLang : undefined;
 
   return { boxId, pilgrimName, lang };
