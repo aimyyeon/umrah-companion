@@ -21,6 +21,7 @@ import {
 import {
   ALL_CATEGORIES,
   getCategoryLabel,
+  getDuaGroupRank,
   matchesDuaQuery,
   type DuaCategory,
 } from '../lib/duaConstants';
@@ -153,7 +154,13 @@ export default function DuaVaultPage() {
             (effectiveCategory === 'all' || d.category === effectiveCategory) &&
             matchesDuaQuery(d, query),
         )
-        .sort((a, b) => a.sortOrder - b.sortOrder),
+        .sort((a, b) => {
+          if (effectiveCategory === 'all') {
+            const rankDiff = getDuaGroupRank(a.category) - getDuaGroupRank(b.category);
+            if (rankDiff !== 0) return rankDiff;
+          }
+          return a.sortOrder - b.sortOrder;
+        }),
     [all, effectiveCategory, query],
   );
 
@@ -174,6 +181,12 @@ export default function DuaVaultPage() {
     const index = filtered.findIndex((d) => d.id === dua.id);
     const target = filtered[index + direction];
     if (!target) return;
+    if (
+      effectiveCategory === 'all' &&
+      getDuaGroupRank(target.category) !== getDuaGroupRank(dua.category)
+    ) {
+      return;
+    }
     void swapDuaOrder(dua, target);
   };
 
@@ -523,20 +536,32 @@ export default function DuaVaultPage() {
                 </div>
               ) : (
                 <ul className="space-y-2.5">
-                  {filtered.map((dua, index) => (
-                    <li key={dua.id}>
-                      <DuaCard
-                        dua={dua}
-                        reorderMode={reorderMode}
-                        canMoveUp={index > 0}
-                        canMoveDown={index < filtered.length - 1}
-                        onEdit={(d) => setEditor({ initial: d })}
-                        onToggleCompleted={handleToggleCompleted}
-                        onMoveUp={(d) => handleMove(d, -1)}
-                        onMoveDown={(d) => handleMove(d, 1)}
-                      />
-                    </li>
-                  ))}
+                  {filtered.map((dua, index) => {
+                    const prev = filtered[index - 1];
+                    const next = filtered[index + 1];
+                    const canMoveUp =
+                      Boolean(prev) &&
+                      (effectiveCategory !== 'all' ||
+                        getDuaGroupRank(prev!.category) === getDuaGroupRank(dua.category));
+                    const canMoveDown =
+                      Boolean(next) &&
+                      (effectiveCategory !== 'all' ||
+                        getDuaGroupRank(next!.category) === getDuaGroupRank(dua.category));
+                    return (
+                      <li key={dua.id}>
+                        <DuaCard
+                          dua={dua}
+                          reorderMode={reorderMode}
+                          canMoveUp={canMoveUp}
+                          canMoveDown={canMoveDown}
+                          onEdit={(d) => setEditor({ initial: d })}
+                          onToggleCompleted={handleToggleCompleted}
+                          onMoveUp={(d) => handleMove(d, -1)}
+                          onMoveDown={(d) => handleMove(d, 1)}
+                        />
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </>

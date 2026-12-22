@@ -10,8 +10,8 @@ export const ALL_CATEGORIES: DuaCategory[] = [
   'self_akhirah',
   'self_dunia',
   'family',
-  'others_requests',
   'ummah',
+  'others_requests',
 ];
 
 /** Categories a user can pick for their own duas. */
@@ -19,9 +19,26 @@ export const PERSONAL_CATEGORIES: DuaCategory[] = [
   'self_akhirah',
   'self_dunia',
   'family',
-  'others_requests',
   'ummah',
+  'others_requests',
 ];
+
+/**
+ * Display priority when viewing "All" in My Duas:
+ * Sunnah on top -> Self (Akhirah / Dunia) second -> Family & Ummah -> Requests from Others at bottom.
+ */
+const DUA_ALL_GROUP_RANK: Record<DuaCategory, number> = {
+  verified_sunnah: 0,
+  self_akhirah: 1,
+  self_dunia: 1,
+  family: 2,
+  ummah: 3,
+  others_requests: 4,
+};
+
+export function getDuaGroupRank(category: DuaCategory): number {
+  return DUA_ALL_GROUP_RANK[category];
+}
 
 export const CATEGORY_LABELS: Record<DuaCategory, string> = {
   verified_sunnah: 'Verified Sunnah',
