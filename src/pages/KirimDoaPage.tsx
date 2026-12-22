@@ -2,6 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Check, Heart, Languages, Send, ShieldCheck } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
+import { TextSizeButton } from '../components/TextSizeButton';
 import { isKirimServiceConfigured } from '../lib/kirimConfig';
 import { parseKirimInviteFromLocation, submitFriendDua } from '../lib/kirimInbox';
 
@@ -108,14 +109,17 @@ export default function KirimDoaPage() {
             <Heart className="h-4 w-4 text-accent" aria-hidden="true" />
             <span>{t('Send a Dua · Umrah', 'Kirim Doa · Umrah')}</span>
           </div>
-          <button
-            type="button"
-            onClick={toggleLang}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-xs font-bold text-fg active:bg-surface-2"
-          >
-            <Languages className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-            {lang === 'ms' ? 'English' : 'Bahasa Melayu'}
-          </button>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <TextSizeButton showArabic={false} langOverride={lang} />
+            <button
+              type="button"
+              onClick={toggleLang}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-xs font-bold text-fg active:bg-surface-2"
+            >
+              <Languages className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+              {lang === 'ms' ? 'English' : 'Bahasa Melayu'}
+            </button>
+          </div>
         </div>
 
         {!invite ? (

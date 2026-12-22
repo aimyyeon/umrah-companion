@@ -4,6 +4,7 @@ import { useEmergencyDrawer } from '../context/EmergencyDrawerContext';
 import { useSettings } from '../context/SettingsContext';
 import { useT } from '../lib/i18n';
 import { LogoPreviewModal } from './LogoPreviewModal';
+import { TextSizeButton } from './TextSizeButton';
 
 const APP_LOGO_SRC = `${import.meta.env.BASE_URL}icons/pwa-192x192.png`;
 
@@ -60,13 +61,14 @@ export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-0.5">
+        <div className="flex shrink-0 items-center gap-1">
+          <TextSizeButton />
           <button
             type="button"
             onClick={toggleLanguage}
             aria-label={nextLangLabel}
             title={nextLangLabel}
-            className="tap-target flex items-center justify-center rounded-xl border border-line bg-surface px-2 text-xs font-extrabold tracking-wide text-fg transition-colors hover:border-accent"
+            className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-xl border border-line bg-surface px-2 text-xs font-extrabold tracking-wide text-fg transition-colors hover:border-accent"
           >
             {lang === 'en' ? 'BM' : 'EN'}
           </button>
@@ -75,12 +77,12 @@ export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
             onClick={toggleTheme}
             aria-label={nextThemeLabel}
             title={nextThemeLabel}
-            className="tap-target flex items-center justify-center rounded-xl text-muted transition-colors hover:text-fg"
+            className="flex min-h-[38px] min-w-[36px] items-center justify-center rounded-xl text-muted transition-colors hover:text-fg"
           >
             {settings.theme === 'night' ? (
-              <Sun aria-hidden="true" size={20} />
+              <Sun aria-hidden="true" size={19} />
             ) : (
-              <Moon aria-hidden="true" size={20} />
+              <Moon aria-hidden="true" size={19} />
             )}
           </button>
           <button
@@ -88,18 +90,18 @@ export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
             onClick={onOpenSettings}
             aria-label={t('Open settings', 'Buka tetapan')}
             title={t('Settings', 'Tetapan')}
-            className="tap-target flex items-center justify-center rounded-xl text-muted transition-colors hover:text-fg"
+            className="flex min-h-[38px] min-w-[36px] items-center justify-center rounded-xl text-muted transition-colors hover:text-fg"
           >
-            <Settings aria-hidden="true" size={20} />
+            <Settings aria-hidden="true" size={19} />
           </button>
           <button
             type="button"
             onClick={() => openDrawer('taxi')}
             aria-label={t('Open travel and emergency drawer', 'Buka laci perjalanan dan kecemasan')}
             title={t('Travel & Emergency', 'Perjalanan & Kecemasan')}
-            className="tap-target flex items-center justify-center rounded-xl border border-accent/40 bg-accent-soft px-2.5 text-accent transition-colors hover:bg-accent hover:text-accent-fg"
+            className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-xl border border-accent/40 bg-accent-soft px-2 text-accent transition-colors hover:bg-accent hover:text-accent-fg"
           >
-            <BriefcaseMedical aria-hidden="true" size={19} />
+            <BriefcaseMedical aria-hidden="true" size={18} />
           </button>
         </div>
       </div>

@@ -85,7 +85,7 @@ export function FocusUtilitiesBar() {
       : t('Screen wake lock unavailable in this browser', 'Kekal skrin tidak tersedia pada pelayar ini');
 
   return (
-    <div className="sticky top-[calc(64px+env(safe-area-inset-top,0px))] z-20 -mx-4 mb-4 border-b border-line bg-bg/95 px-2.5 py-1.5 backdrop-blur supports-[backdrop-filter]:bg-bg/85">
+    <div className="sticky top-[calc(55px+env(safe-area-inset-top,0px))] z-20 -mx-4 mb-4 border-b border-line bg-bg/95 px-2.5 py-1.5 backdrop-blur supports-[backdrop-filter]:bg-bg/85">
       <div className="mx-auto flex max-w-lg flex-wrap items-center justify-center gap-1.5">
         <button
           type="button"

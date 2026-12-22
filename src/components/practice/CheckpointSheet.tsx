@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   AlertTriangle,
@@ -9,6 +9,8 @@ import {
   Droplets,
   FastForward,
   Heart,
+  Maximize2,
+  Minimize2,
   RotateCcw,
 } from 'lucide-react';
 import verifiedDuasRaw from '../../data/verifiedDuas.json';
@@ -76,6 +78,8 @@ export interface CheckpointSheetProps {
   session: PracticeSessionState;
   profile: Profile;
   totalCheckpoints: number;
+  readingExpanded?: boolean;
+  onToggleReadingExpanded?: () => void;
   onContinue: () => void;
   onSkipAnimation: () => void;
   onSkipToLapSeven: (targetId: string) => void;
@@ -92,6 +96,8 @@ export function CheckpointSheet({
   session,
   profile,
   totalCheckpoints,
+  readingExpanded = false,
+  onToggleReadingExpanded,
   onContinue,
   onSkipAnimation,
   onSkipToLapSeven,
@@ -104,9 +110,11 @@ export function CheckpointSheet({
 }: CheckpointSheetProps) {
   const { lang, t } = useT();
   const [rulesExpanded, setRulesExpanded] = useState(false);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setRulesExpanded(false);
+    scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'auto' });
   }, [checkpoint.id]);
 
   // Strictly READ-ONLY preview of user's own personal duas (never writes to Dexie!)
@@ -201,29 +209,64 @@ export function CheckpointSheet({
       aria-label={t('Checkpoint guidance', 'Panduan hentian latihan')}
       className="flex min-h-0 flex-1 flex-col border-t border-line bg-surface"
     >
-      {/* Header Row */}
-      <div className="shrink-0 border-b border-line px-4 py-2.5">
+      {/* Compact Header Row */}
+      <div className="shrink-0 border-b border-line px-3.5 py-2">
         <div className="flex flex-wrap items-center gap-1.5">
           {checkpoint.badges.map((badge) => (
             <span
               key={badge}
-              className={`rounded-md border px-2 py-0.5 text-[10px] font-extrabold tracking-wide ${BADGE_STYLES[badge]}`}
+              className={`rounded-md border px-1.5 py-0.5 text-[10px] font-extrabold tracking-wide ${BADGE_STYLES[badge]}`}
             >
               {BADGE_LABELS[badge]}
             </span>
           ))}
-          <span className="ml-auto text-[11px] font-semibold tabular-nums text-muted">
-            {session.currentCheckpointIndex + 1} / {totalCheckpoints}
-          </span>
+          <div className="ml-auto flex items-center gap-1.5">
+            <span className="text-[11px] font-semibold tabular-nums text-muted">
+              {session.currentCheckpointIndex + 1} / {totalCheckpoints}
+            </span>
+            {onToggleReadingExpanded && (
+              <button
+                type="button"
+                onClick={onToggleReadingExpanded}
+                aria-expanded={readingExpanded}
+                aria-label={
+                  readingExpanded
+                    ? t('Restore animation height', 'Pulihkan saiz animasi')
+                    : t('Expand reading area', 'Besarkan ruang bacaan')
+                }
+                title={
+                  readingExpanded
+                    ? t('Show more animation', 'Papar lebih animasi')
+                    : t('More reading space', 'Lebih ruang bacaan')
+                }
+                className="inline-flex items-center gap-1 rounded-md border border-line bg-bg px-1.5 py-0.5 text-[10px] font-bold text-muted transition-colors hover:border-accent hover:text-fg"
+              >
+                {readingExpanded ? (
+                  <>
+                    <Minimize2 aria-hidden="true" size={11} />
+                    {t('Split', 'Biasa')}
+                  </>
+                ) : (
+                  <>
+                    <Maximize2 aria-hidden="true" size={11} />
+                    {t('Expand', 'Besar')}
+                  </>
+                )}
+              </button>
+            )}
+          </div>
         </div>
-        <h1 className="mt-1 text-base font-bold leading-snug text-fg">{title}</h1>
-        {badgeClarification && (
-          <p className="mt-0.5 text-[11px] leading-snug text-muted">{badgeClarification}</p>
-        )}
+        <h1 className="mt-1 text-[15px] font-bold leading-snug text-fg">{title}</h1>
       </div>
 
-      {/* Scrollable Content Area */}
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
+      {/* Generous Scrollable Content Area (Duas & Guidance) */}
+      <div
+        ref={scrollContainerRef}
+        className="min-h-0 flex-1 space-y-3 overflow-y-auto px-3.5 py-3"
+      >
+        {badgeClarification && (
+          <p className="text-xs leading-relaxed text-muted">{badgeClarification}</p>
+        )}
         {/* Completed Banner */}
         {isCompleted && (
           <div className="space-y-2 rounded-2xl border border-accent/40 bg-accent-soft p-3.5 text-center">
@@ -300,7 +343,7 @@ export function CheckpointSheet({
 
         {/* Profile-Specific Cue (Male / Female switch) */}
         {profileCue && (
-          <div className="rounded-xl border border-accent/30 bg-accent-soft/60 px-3 py-2 text-xs leading-relaxed text-fg">
+          <div className="rounded-xl border border-accent/30 bg-accent-soft/60 px-3 py-2 text-[13px] leading-relaxed text-fg">
             <span className="font-bold text-accent">
               {profile === 'male'
                 ? t('Male Profile · ', 'Profil Lelaki · ')
@@ -340,20 +383,24 @@ export function CheckpointSheet({
         {resolvedDuas.map((dua) => (
           <article
             key={dua.id}
-            className="space-y-2 rounded-2xl border border-line bg-bg p-3.5"
+            className="space-y-2.5 rounded-2xl border border-line bg-bg p-4"
           >
-            <p className="text-xs font-bold text-accent">{dua.title}</p>
+            <p className="text-[13px] font-bold text-accent">{dua.title}</p>
             {!dua.missing && dua.arabic && (
               <ArabicText className="text-right text-fg">{dua.arabic}</ArabicText>
             )}
             {!dua.missing && dua.transliteration && (
-              <p className="text-xs italic leading-relaxed text-fg/90">{dua.transliteration}</p>
+              <p className="text-[13px] italic leading-relaxed text-fg/90 sm:text-sm">
+                {dua.transliteration}
+              </p>
             )}
             {!dua.missing && dua.translation && (
-              <p className="text-xs leading-relaxed text-muted">{dua.translation}</p>
+              <p className="text-[13px] leading-relaxed text-fg/80 sm:text-sm">
+                {dua.translation}
+              </p>
             )}
             {!dua.missing && dua.sourceCitation && (
-              <p className="text-[10px] font-medium text-muted/80">{dua.sourceCitation}</p>
+              <p className="text-[11px] font-medium text-muted/80">{dua.sourceCitation}</p>
             )}
           </article>
         ))}
@@ -409,9 +456,9 @@ export function CheckpointSheet({
         )}
 
         {/* Concise Mazhab Syafi'i Note + Prayer Note */}
-        <div className="space-y-1.5 rounded-xl border border-line bg-bg/70 px-3 py-2.5 text-xs leading-relaxed text-muted">
+        <div className="space-y-1.5 rounded-xl border border-line bg-bg/70 px-3.5 py-2.5 text-[13px] leading-relaxed text-muted sm:text-sm">
           <p className="text-fg/90">{fiqhNote}</p>
-          {prayerNote && <p className="text-[11px] text-muted">{prayerNote}</p>}
+          {prayerNote && <p className="text-xs text-muted">{prayerNote}</p>}
         </div>
 
         {/* Tawaf Optional Wudu Break Drill Trigger */}
@@ -500,14 +547,14 @@ export function CheckpointSheet({
         )}
       </div>
 
-      {/* Bottom Sticky Action Bar (Thumb-Reachable, >= 48px) */}
-      <div className="safe-bottom shrink-0 border-t border-line bg-surface px-4 py-2.5">
-        <div className="flex items-center gap-2">
+      {/* Compact Single-Row Sticky Action Bar */}
+      <div className="safe-bottom shrink-0 border-t border-line bg-surface px-3 py-1.5">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             disabled={isWuduDrill}
             onClick={isAnimating ? onSkipAnimation : isCompleted ? onRestartPractice : onContinue}
-            className="tap-target flex min-h-[48px] flex-1 items-center justify-center rounded-xl bg-accent px-4 text-sm font-bold text-accent-fg shadow-sm transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-45"
+            className="flex min-h-[38px] flex-1 items-center justify-center rounded-xl bg-accent px-3 py-1.5 text-center text-xs font-bold leading-tight text-accent-fg shadow-sm transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-45 sm:text-[13px]"
           >
             {isAnimating
               ? t('Moving… Tap to arrive now', 'Bergerak… Ketik untuk tiba segera')
@@ -515,20 +562,28 @@ export function CheckpointSheet({
                 ? t('Restart Practice Walkthrough', 'Mula Semula Latihan')
                 : actionLabel}
           </button>
-        </div>
 
-        {checkpoint.canSkipToLapSeven && checkpoint.skipTargetId && !isWuduDrill && !isCompleted && (
-          <button
-            type="button"
-            onClick={() => onSkipToLapSeven(checkpoint.skipTargetId!)}
-            className="mt-1.5 flex w-full items-center justify-center gap-1.5 py-1 text-xs font-semibold text-accent hover:underline"
-          >
-            <FastForward aria-hidden="true" size={14} />
-            {checkpoint.scene === 'tawaf'
-              ? t('Skip to Round 7', 'Langkau ke Pusingan 7')
-              : t('Skip to Lap 7', 'Langkau ke Pusingan 7')}
-          </button>
-        )}
+          {checkpoint.canSkipToLapSeven && checkpoint.skipTargetId && !isWuduDrill && !isCompleted && (
+            <button
+              type="button"
+              onClick={() => onSkipToLapSeven(checkpoint.skipTargetId!)}
+              aria-label={
+                checkpoint.scene === 'tawaf'
+                  ? t('Skip to Round 7', 'Langkau ke Pusingan 7')
+                  : t('Skip to Lap 7', 'Langkau ke Pusingan 7')
+              }
+              title={
+                checkpoint.scene === 'tawaf'
+                  ? t('Skip to Round 7', 'Langkau ke Pusingan 7')
+                  : t('Skip to Lap 7', 'Langkau ke Pusingan 7')
+              }
+              className="flex min-h-[38px] shrink-0 items-center justify-center gap-1 rounded-xl border border-accent/40 bg-accent-soft px-2.5 py-1.5 text-[11px] font-bold text-accent transition-colors hover:bg-accent hover:text-accent-fg"
+            >
+              <FastForward aria-hidden="true" size={13} />
+              <span>{t('Skip → 7', 'Langkau → 7')}</span>
+            </button>
+          )}
+        </div>
       </div>
     </section>
   );
