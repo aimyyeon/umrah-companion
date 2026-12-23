@@ -147,13 +147,13 @@ export function SalamPanel({ title, subtitle }: SalamPanelProps = {}) {
                   }: ${req.senderName}`}
                   onClick={() => void setSalamConveyed(req.id, !req.isConveyed)}
                   className={[
-                    'tap-target flex shrink-0 items-center justify-center rounded-full border-2 transition-colors',
+                    'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors',
                     req.isConveyed
                       ? 'border-accent bg-accent text-accent-fg'
                       : 'border-line bg-bg text-transparent hover:border-accent',
                   ].join(' ')}
                 >
-                  <Check aria-hidden="true" size={22} strokeWidth={3} />
+                  <Check aria-hidden="true" size={13} strokeWidth={3} />
                 </button>
                 <div className="min-w-0 flex-1 py-1">
                   <p

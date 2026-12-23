@@ -4,7 +4,6 @@ import { useEmergencyDrawer } from '../context/EmergencyDrawerContext';
 import { useSettings } from '../context/SettingsContext';
 import { useT } from '../lib/i18n';
 import { LogoPreviewModal } from './LogoPreviewModal';
-import { TextSizeButton } from './TextSizeButton';
 
 const APP_LOGO_SRC = `${import.meta.env.BASE_URL}icons/pwa-192x192.png`;
 
@@ -44,7 +43,7 @@ export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
     lang === 'en' ? 'Switch language to Bahasa Melayu' : 'Tukar bahasa ke Bahasa Inggeris (English)';
 
   return (
-    <header className="safe-top sticky top-0 z-30 border-b border-line bg-bg/95 backdrop-blur supports-[backdrop-filter]:bg-bg/85">
+    <header className="safe-top border-b border-line bg-bg/95 backdrop-blur supports-[backdrop-filter]:bg-bg/85">
       <div className="mx-auto flex max-w-lg items-center justify-between gap-1.5 px-3 py-2 sm:px-4">
         <div className="flex min-w-0 items-center gap-2">
           <BrandMark
@@ -62,7 +61,6 @@ export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
-          <TextSizeButton />
           <button
             type="button"
             onClick={toggleLanguage}

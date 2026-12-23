@@ -5,6 +5,7 @@ import { EmergencyDrawer } from './components/EmergencyDrawer';
 import { PwaStatus } from './components/PwaStatus';
 import { SettingsSheet } from './components/SettingsSheet';
 import { TopBar } from './components/TopBar';
+import { FocusUtilitiesBar } from './components/ritual/FocusUtilitiesBar';
 import { RitualLayout } from './components/ritual/RitualLayout';
 import { EmergencyDrawerProvider } from './context/EmergencyDrawerContext';
 import verifiedDuaSeeds from './data/verifiedDuas.json';
@@ -78,11 +79,14 @@ export default function App() {
           {t('Skip to content', 'Langkau ke kandungan')}
         </a>
 
-        <TopBar onOpenSettings={openSettings} />
+        <div className="sticky top-0 z-30">
+          <TopBar onOpenSettings={openSettings} />
+          <FocusUtilitiesBar />
+        </div>
 
         <main
           id="main"
-          className="mx-auto w-full max-w-lg px-4 pb-[calc(92px+env(safe-area-inset-bottom,0px))] pt-5"
+          className="mx-auto w-full max-w-lg px-4 pb-[calc(92px+env(safe-area-inset-bottom,0px))] pt-4"
         >
           <Routes>
             <Route path="/" element={<Navigate to="/ritual" replace />} />

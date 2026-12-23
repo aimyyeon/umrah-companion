@@ -19,6 +19,7 @@ import fiqhRulesRaw from '../../data/fiqhRules.json';
 import fiqhRulesMsRaw from '../../data/fiqhRulesMs.json';
 import { db } from '../../db/dexieDb';
 import type { Profile } from '../../context/SettingsContext';
+import { getCategoryLabel, PERSONAL_CATEGORIES } from '../../lib/duaConstants';
 import { useT } from '../../lib/i18n';
 import type { FiqhRule, UnifiedDuaItem } from '../../types/umrah';
 import type {
@@ -118,10 +119,19 @@ export function CheckpointSheet({
   }, [checkpoint.id]);
 
   // Strictly READ-ONLY preview of user's own personal duas (never writes to Dexie!)
+  // Ordered strictly from myself (Akhirah -> Dunia) -> Family -> Ummah -> Requests from Others.
   const personalDuas = useLiveQuery<UnifiedDuaItem[]>(async () => {
     if (!checkpoint.showPersonalDuasPreview) return [];
     const all = await db.duas.orderBy('sortOrder').toArray();
-    return all.filter((d) => d.category !== 'verified_sunnah').slice(0, 6);
+    return all
+      .filter((d) => d.category !== 'verified_sunnah')
+      .sort((a, b) => {
+        const rankA = PERSONAL_CATEGORIES.indexOf(a.category);
+        const rankB = PERSONAL_CATEGORIES.indexOf(b.category);
+        const normalizedA = rankA === -1 ? PERSONAL_CATEGORIES.length : rankA;
+        const normalizedB = rankB === -1 ? PERSONAL_CATEGORIES.length : rankB;
+        return normalizedA - normalizedB || a.sortOrder - b.sortOrder;
+      });
   }, [checkpoint.showPersonalDuasPreview]);
 
   const resolvedDuas = useMemo(() => {
@@ -473,29 +483,41 @@ export function CheckpointSheet({
           </button>
         )}
 
-        {/* Read-Only Personal Duas Preview (Tawaf & Safa/Marwa) */}
+        {/* Read-Only Personal Duas Preview (Tawaf & Safa/Marwa) — Myself -> Family -> Ummah -> Others */}
         {checkpoint.showPersonalDuasPreview && personalDuas && personalDuas.length > 0 && (
-          <div className="space-y-1.5 rounded-xl border border-line bg-bg px-3 py-2.5">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-fg">
-              <Heart aria-hidden="true" size={14} className="text-accent" />
-              <span>
-                {t('Your Personal Duas (Read-Only Preview)', 'Doa Peribadi Anda (Pratonton Sahaja)')}
+          <div className="space-y-2 rounded-xl border border-line bg-bg px-3 py-2.5">
+            <div className="flex items-center justify-between gap-2 text-xs font-bold text-fg">
+              <span className="flex items-center gap-1.5">
+                <Heart aria-hidden="true" size={14} className="text-accent" />
+                <span>
+                  {t('Your Personal Duas (Myself → Others)', 'Doa Peribadi (Diri → Orang Lain)')}
+                </span>
+              </span>
+              <span className="text-[10px] font-semibold tabular-nums text-muted">
+                {personalDuas.length}
               </span>
             </div>
-            <ul className="space-y-1">
+            <ul className="space-y-1.5">
               {personalDuas.map((item) => (
                 <li
                   key={item.id}
-                  className="rounded-lg bg-surface px-2.5 py-1.5 text-xs text-fg/90"
+                  className="rounded-lg bg-surface px-2.5 py-2 text-xs text-fg/90"
                 >
-                  <span className="font-semibold">{item.title}</span>
-                  {item.requesterName && (
-                    <span className="ml-1.5 text-[10px] text-accent">
-                      ({t('from', 'daripada')} {item.requesterName})
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded bg-surface-2 px-1.5 py-0.5 text-[10px] font-bold text-accent">
+                      {getCategoryLabel(item.category, lang)}
                     </span>
-                  )}
+                    <span className="font-semibold text-fg">{item.title}</span>
+                    {item.requesterName && (
+                      <span className="text-[10px] text-accent">
+                        ({t('from', 'daripada')} {item.requesterName})
+                      </span>
+                    )}
+                  </div>
                   {item.body && (
-                    <p className="mt-0.5 line-clamp-2 text-[11px] text-muted">{item.body}</p>
+                    <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-fg/80">
+                      {item.body}
+                    </p>
                   )}
                 </li>
               ))}

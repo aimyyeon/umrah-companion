@@ -17,12 +17,14 @@ import { DuaCard } from './DuaCard';
 
 interface KirimDoaPanelProps {
   onNewDuasArrived?: (count: number, senders: string[]) => void;
+  onPreviewDua?: (dua: UnifiedDuaItem) => void;
   onEditDua?: (dua: UnifiedDuaItem) => void;
   onToggleCompleted?: (dua: UnifiedDuaItem) => void;
 }
 
 export function KirimDoaPanel({
   onNewDuasArrived,
+  onPreviewDua,
   onEditDua,
   onToggleCompleted,
 }: KirimDoaPanelProps) {
@@ -319,6 +321,7 @@ export function KirimDoaPanel({
                   reorderMode={false}
                   canMoveUp={false}
                   canMoveDown={false}
+                  onPreview={(d) => onPreviewDua?.(d)}
                   onEdit={(d) => onEditDua?.(d)}
                   onToggleCompleted={handleToggle}
                   onMoveUp={() => {}}

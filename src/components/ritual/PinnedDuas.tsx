@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { LockKeyhole, Pencil, Plus } from 'lucide-react';
 import { db } from '../../db/dexieDb';
-import { localizeDuaForDisplay } from '../../lib/duaConstants';
+import { ALL_CATEGORIES, localizeDuaForDisplay } from '../../lib/duaConstants';
 import { useT } from '../../lib/i18n';
 import { ArabicText } from '../ArabicText';
 import { DuaEditorSheet } from '../duas/DuaEditorSheet';
@@ -69,7 +69,15 @@ export function PinnedDuas({
         }
         return isPinnedToAny(dua, locations);
       })
-      .sort((a, b) => a.sortOrder - b.sortOrder);
+      .sort((a, b) => {
+        const rankA = ALL_CATEGORIES.indexOf(a.category);
+        const rankB = ALL_CATEGORIES.indexOf(b.category);
+        return (
+          (rankA === -1 ? ALL_CATEGORIES.length : rankA) -
+            (rankB === -1 ? ALL_CATEGORIES.length : rankB) ||
+          a.sortOrder - b.sortOrder
+        );
+      });
   }, [allDuas, locations, variant]);
 
   const nextSortOrder = useMemo(() => {

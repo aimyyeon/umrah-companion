@@ -29,7 +29,10 @@ export function TawafStage({ record, profile }: StageProps) {
   const showRamlCue = profile === 'male' && !completed && lap <= 3;
 
   return (
-    <div className="space-y-3.5">
+    <div
+      id="tawaf-lap-start"
+      className="scroll-mt-[calc(108px+env(safe-area-inset-top,0px))] space-y-3.5"
+    >
       {/* Circuit counter */}
       <section className="rounded-2xl border border-line bg-surface p-4">
         <div className="flex items-end justify-between gap-3">
@@ -289,6 +292,14 @@ export function TawafTapBar({ record }: { record: StageProps['record'] }) {
       if (r.tawafCompleted || r.tawafPausedForWudu) return {};
       if (r.tawafLap >= 7) return { tawafCompleted: true };
       return { tawafLap: r.tawafLap + 1 };
+    });
+    window.requestAnimationFrame(() => {
+      const anchor = document.getElementById('tawaf-lap-start');
+      if (anchor) {
+        anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     });
   };
 

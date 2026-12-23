@@ -30,7 +30,10 @@ export function SaiStage({ record }: StageProps) {
   };
 
   return (
-    <div className="space-y-3.5">
+    <div
+      id="sai-lap-start"
+      className="scroll-mt-[calc(108px+env(safe-area-inset-top,0px))] space-y-3.5"
+    >
       {/* Lap counter + direction indicator */}
       <section className="rounded-2xl border border-line bg-surface p-4">
         <div className="flex items-end justify-between gap-3">
@@ -238,6 +241,14 @@ export function SaiTapBar({ record }: { record: StageProps['record'] }) {
       if (r.saiCompleted) return {};
       if (r.saiLap >= 7) return { saiCompleted: true, saiTopCounter: 0 };
       return { saiLap: r.saiLap + 1, saiTopCounter: 0 };
+    });
+    window.requestAnimationFrame(() => {
+      const anchor = document.getElementById('sai-lap-start');
+      if (anchor) {
+        anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     });
   };
 

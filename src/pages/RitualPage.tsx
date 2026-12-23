@@ -76,8 +76,10 @@ export default function RitualPage() {
     void mutateRitual(() => ({ currentStage: target }));
   }, []);
 
+  const hasTapCounter = stage === 'tawaf' || stage === 'sai';
+
   return (
-    <div>
+    <div className={hasTapCounter ? 'pb-28' : 'pb-16'}>
       {/* Always-visible bright 3D Practice Mode CTA at the very top of /ritual */}
       <div className="mb-4">
         <Link
@@ -213,47 +215,6 @@ export default function RitualPage() {
               )}
             </div>
 
-            {/* Stage navigation */}
-            <div className="mt-5 flex items-stretch gap-2">
-              {prevStage && (
-                <button
-                  type="button"
-                  onClick={() => goToStage(prevStage)}
-                  aria-label={`${t('Previous stage', 'Tahap sebelum')}: ${getStageMeta(prevStage, lang).title}`}
-                  className="tap-target inline-flex shrink-0 items-center justify-center gap-1 rounded-xl border border-line bg-surface px-3.5 text-sm font-bold text-fg transition-colors hover:border-accent"
-                >
-                  <ChevronLeft aria-hidden="true" size={18} />
-                  {t('Back', 'Kembali')}
-                </button>
-              )}
-              {nextStage ? (
-                <button
-                  type="button"
-                  onClick={() => goToStage(nextStage)}
-                  className={[
-                    'tap-target inline-flex min-w-0 flex-1 items-center justify-between gap-2 rounded-xl px-4 py-2 text-left transition-colors',
-                    done
-                      ? 'bg-accent text-accent-fg hover:opacity-90'
-                      : 'border border-line bg-surface text-fg hover:border-accent',
-                  ].join(' ')}
-                >
-                  <span className="min-w-0">
-                    <span className="block text-[10px] font-bold uppercase tracking-wide opacity-80">
-                      {t('Next stage', 'Tahap seterusnya')}
-                    </span>
-                    <span className="block truncate text-sm font-bold">{meta.nextLabel}</span>
-                  </span>
-                  <ChevronRight aria-hidden="true" size={18} className="shrink-0" />
-                </button>
-              ) : (
-                <p className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-line px-4 py-3 text-center text-xs leading-relaxed text-muted">
-                  {t(
-                    'Final stage of the 7-step Umrah flow.',
-                    'Tahap akhir aliran 7 langkah Umrah.',
-                  )}
-                </p>
-              )}
-            </div>
           </section>
 
           <GuardrailNote>
@@ -263,8 +224,54 @@ export default function RitualPage() {
             )}
           </GuardrailNote>
 
-          {stage === 'tawaf' && <TawafTapBar record={record} />}
-          {stage === 'sai' && <SaiTapBar record={record} />}
+          {/* Always-visible bottom dock above BottomNav: Tawaf/Sa'ie lap button + Stage navigation */}
+          <div className="fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom,0px))] z-30 border-t border-line bg-bg/95 px-3 py-2 backdrop-blur supports-[backdrop-filter]:bg-bg/90">
+            <div className="mx-auto max-w-lg space-y-1.5">
+              {stage === 'tawaf' && <TawafTapBar record={record} />}
+              {stage === 'sai' && <SaiTapBar record={record} />}
+
+              <div className="flex items-stretch gap-1.5">
+                {prevStage && (
+                  <button
+                    type="button"
+                    onClick={() => goToStage(prevStage)}
+                    aria-label={`${t('Previous stage', 'Tahap sebelum')}: ${getStageMeta(prevStage, lang).title}`}
+                    className="inline-flex min-h-[36px] shrink-0 items-center justify-center gap-1 rounded-xl border border-line bg-surface px-3 text-xs font-bold text-fg transition-colors hover:border-accent"
+                  >
+                    <ChevronLeft aria-hidden="true" size={15} />
+                    {t('Back', 'Kembali')}
+                  </button>
+                )}
+                {nextStage ? (
+                  <button
+                    type="button"
+                    onClick={() => goToStage(nextStage)}
+                    className={[
+                      'inline-flex min-h-[36px] min-w-0 flex-1 items-center justify-between gap-2 rounded-xl px-3 py-1 text-left transition-colors',
+                      done
+                        ? 'bg-accent text-accent-fg hover:opacity-90'
+                        : 'border border-line bg-surface text-fg hover:border-accent',
+                    ].join(' ')}
+                  >
+                    <span className="flex min-w-0 items-baseline gap-1.5 truncate">
+                      <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide opacity-75">
+                        {t('Next:', 'Seterusnya:')}
+                      </span>
+                      <span className="truncate text-xs font-bold">{meta.nextLabel}</span>
+                    </span>
+                    <ChevronRight aria-hidden="true" size={16} className="shrink-0" />
+                  </button>
+                ) : (
+                  <p className="flex min-h-[36px] flex-1 items-center justify-center rounded-xl border border-dashed border-line px-3 text-center text-[11px] font-medium text-muted">
+                    {t(
+                      'Final stage of the 7-step Umrah flow.',
+                      'Tahap akhir aliran 7 langkah Umrah.',
+                    )}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
         </>
       )}
     </div>

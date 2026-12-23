@@ -30,6 +30,7 @@ import { isKirimServiceConfigured } from '../lib/kirimConfig';
 import { syncKirimInbox } from '../lib/kirimInbox';
 import { DuaCard } from '../components/duas/DuaCard';
 import { DuaEditorSheet } from '../components/duas/DuaEditorSheet';
+import { DuaPreviewSheet } from '../components/duas/DuaPreviewSheet';
 import { BulkPasteSheet } from '../components/duas/BulkPasteSheet';
 import { KirimDoaPanel } from '../components/duas/KirimDoaPanel';
 import { SalamPanel } from '../components/duas/SalamPanel';
@@ -73,6 +74,7 @@ export default function DuaVaultPage() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<CategoryFilter>('all');
   const [reorderMode, setReorderMode] = useState(false);
+  const [previewDuaId, setPreviewDuaId] = useState<string | null>(null);
   const [editor, setEditor] = useState<{ initial: UnifiedDuaItem | null } | null>(null);
   const [bulkOpen, setBulkOpen] = useState(false);
   const [resetArmed, setResetArmed] = useState(false);
@@ -138,6 +140,10 @@ export default function DuaVaultPage() {
 
   const rawDuas = useMemo(() => duas ?? [], [duas]);
   const all = useMemo(() => rawDuas.filter((d) => !isSeededRitualDua(d)), [rawDuas]);
+  const previewDua = useMemo(
+    () => (previewDuaId ? all.find((d) => d.id === previewDuaId) ?? null : null),
+    [all, previewDuaId],
+  );
   const ritualDuaCount = rawDuas.length - all.length;
   const isLoading = duas === undefined;
 
@@ -338,6 +344,7 @@ export default function DuaVaultPage() {
         <div id="vault-panel-kirim" role="tabpanel" aria-labelledby="vault-tab-kirim">
           <KirimDoaPanel
             onNewDuasArrived={announceNewKirim}
+            onPreviewDua={(d) => setPreviewDuaId(d.id)}
             onEditDua={(d) => setEditor({ initial: d })}
             onToggleCompleted={handleToggleCompleted}
           />
@@ -573,6 +580,7 @@ export default function DuaVaultPage() {
                           reorderMode={reorderMode}
                           canMoveUp={canMoveUp}
                           canMoveDown={canMoveDown}
+                          onPreview={(d) => setPreviewDuaId(d.id)}
                           onEdit={(d) => setEditor({ initial: d })}
                           onToggleCompleted={handleToggleCompleted}
                           onMoveUp={(d) => handleMove(d, -1)}
@@ -625,6 +633,12 @@ export default function DuaVaultPage() {
         </div>
       )}
 
+      <DuaPreviewSheet
+        dua={previewDua}
+        onClose={() => setPreviewDuaId(null)}
+        onEdit={(d) => setEditor({ initial: d })}
+        onToggleCompleted={handleToggleCompleted}
+      />
       <DuaEditorSheet
         open={editor !== null}
         initial={editor?.initial ?? null}

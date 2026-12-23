@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Minus, Moon, Plus, Sun } from 'lucide-react';
+import { Eye, EyeOff, Minus, Plus, RotateCcw } from 'lucide-react';
 import {
   ARABIC_SCALE_MAX,
   ARABIC_SCALE_MIN,
@@ -9,7 +9,7 @@ import {
 import { useT } from '../../lib/i18n';
 import { useWakeLock } from '../../lib/wakeLock';
 
-function StepperGroup({
+function CompactStepper({
   shortLabel,
   longLabel,
   percent,
@@ -34,7 +34,7 @@ function StepperGroup({
     <div
       role="group"
       aria-label={longLabel}
-      className="flex shrink-0 items-center rounded-xl border border-line bg-surface p-0.5"
+      className="flex shrink-0 items-center rounded-lg border border-line bg-surface p-0.5"
     >
       <button
         type="button"
@@ -42,16 +42,20 @@ function StepperGroup({
         disabled={!canDecrease}
         aria-label={decreaseAria}
         title={decreaseAria}
-        className="flex min-h-[44px] min-w-[36px] items-center justify-center rounded-lg text-fg transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-35 sm:min-w-[44px]"
+        className="flex h-7 w-7 items-center justify-center rounded-md text-fg transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-35"
       >
-        <Minus aria-hidden="true" size={16} />
+        <Minus aria-hidden="true" size={13} />
       </button>
       <span
         title={`${longLabel}: ${percent}%`}
-        className="min-w-[42px] px-1 text-center text-[11px] font-bold leading-tight text-fg"
+        className="min-w-[40px] px-0.5 text-center leading-none"
       >
-        <span className="block">{shortLabel}</span>
-        <span className="block text-[10px] font-semibold tabular-nums text-muted">{percent}%</span>
+        <span className="block text-[9px] font-bold uppercase tracking-wide text-fg">
+          {shortLabel}
+        </span>
+        <span className="mt-0.5 block text-[10px] font-semibold tabular-nums text-muted">
+          {percent}%
+        </span>
       </span>
       <button
         type="button"
@@ -59,49 +63,36 @@ function StepperGroup({
         disabled={!canIncrease}
         aria-label={increaseAria}
         title={increaseAria}
-        className="flex min-h-[44px] min-w-[36px] items-center justify-center rounded-lg text-fg transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-35 sm:min-w-[44px]"
+        className="flex h-7 w-7 items-center justify-center rounded-md text-fg transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-35"
       >
-        <Plus aria-hidden="true" size={16} />
+        <Plus aria-hidden="true" size={13} />
       </button>
     </div>
   );
 }
 
 export function FocusUtilitiesBar() {
-  const { settings, toggleTheme, adjustArabicScale, adjustTextScale } = useSettings();
+  const { settings, adjustArabicScale, adjustTextScale, resetTypography } = useSettings();
   const { t } = useT();
   const wake = useWakeLock();
 
   const arabicPercent = Math.round(settings.arabicScale * 100);
   const textPercent = Math.round(settings.textScale * 100);
-  const themeLabel =
-    settings.theme === 'night'
-      ? t('Switch to Sunlight mode', 'Tukar ke mod Siang')
-      : t('Switch to OLED Night mode', 'Tukar ke mod Malam OLED');
+  const isZoomed = settings.arabicScale !== 1 || settings.textScale !== 1;
+
   const wakeLabel = wake.enabled
     ? t('Turn off screen wake lock', 'Matikan kekal skrin menyala')
     : wake.supported
       ? t('Keep the screen awake (screen wake lock)', 'Kekalkan skrin menyala (wake lock)')
-      : t('Screen wake lock unavailable in this browser', 'Kekal skrin tidak tersedia pada pelayar ini');
+      : t(
+          'Screen wake lock unavailable in this browser',
+          'Kekal skrin tidak tersedia pada pelayar ini',
+        );
 
   return (
-    <div className="sticky top-[calc(55px+env(safe-area-inset-top,0px))] z-20 -mx-4 mb-4 border-b border-line bg-bg/95 px-2.5 py-1.5 backdrop-blur supports-[backdrop-filter]:bg-bg/85">
-      <div className="mx-auto flex max-w-lg flex-wrap items-center justify-center gap-1.5">
-        <button
-          type="button"
-          onClick={toggleTheme}
-          aria-label={themeLabel}
-          title={themeLabel}
-          className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-fg transition-colors hover:border-accent"
-        >
-          {settings.theme === 'night' ? (
-            <Sun aria-hidden="true" size={19} />
-          ) : (
-            <Moon aria-hidden="true" size={19} />
-          )}
-        </button>
-
-        <StepperGroup
+    <div className="border-b border-line bg-bg/95 px-2.5 py-1 backdrop-blur supports-[backdrop-filter]:bg-bg/85">
+      <div className="mx-auto flex max-w-lg items-center justify-center gap-1.5">
+        <CompactStepper
           shortLabel={t('Arabic', 'Arab')}
           longLabel={t('Arabic zoom', 'Zum tulisan Arab')}
           percent={arabicPercent}
@@ -113,7 +104,7 @@ export function FocusUtilitiesBar() {
           increaseAria={t('Zoom in Arabic text', 'Besarkan tulisan Arab')}
         />
 
-        <StepperGroup
+        <CompactStepper
           shortLabel={t('Text', 'Teks')}
           longLabel={t('Text zoom', 'Zum teks bacaan')}
           percent={textPercent}
@@ -125,6 +116,18 @@ export function FocusUtilitiesBar() {
           increaseAria={t('Zoom in reading text', 'Besarkan teks bacaan')}
         />
 
+        {isZoomed && (
+          <button
+            type="button"
+            onClick={resetTypography}
+            aria-label={t('Reset text size to 100%', 'Tetapkan semula saiz teks ke 100%')}
+            title={t('Reset zoom', 'Set semula zum')}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-muted transition-colors hover:border-accent hover:text-fg"
+          >
+            <RotateCcw aria-hidden="true" size={14} />
+          </button>
+        )}
+
         <button
           type="button"
           onClick={wake.toggle}
@@ -132,16 +135,16 @@ export function FocusUtilitiesBar() {
           aria-label={wakeLabel}
           title={wakeLabel}
           className={[
-            'flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border transition-colors',
+            'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors',
             wake.enabled
               ? 'border-accent bg-accent text-accent-fg'
-              : 'border-line bg-surface text-fg hover:border-accent',
+              : 'border-line bg-surface text-muted hover:border-accent hover:text-fg',
           ].join(' ')}
         >
           {wake.enabled ? (
-            <Eye aria-hidden="true" size={19} />
+            <Eye aria-hidden="true" size={15} />
           ) : (
-            <EyeOff aria-hidden="true" size={19} />
+            <EyeOff aria-hidden="true" size={15} />
           )}
         </button>
       </div>
@@ -150,7 +153,7 @@ export function FocusUtilitiesBar() {
         <p
           role="status"
           aria-live="polite"
-          className="mx-auto mt-1.5 max-w-lg rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[11px] leading-relaxed text-muted"
+          className="mx-auto mt-1 max-w-lg rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] leading-relaxed text-muted"
         >
           {t(
             wake.message,
