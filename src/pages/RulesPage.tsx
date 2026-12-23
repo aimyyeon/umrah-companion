@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Scale, Search, Sparkles, X } from 'lucide-react';
 import { LogisticsTab } from '../components/rules/LogisticsTab';
 import { RuleCard } from '../components/rules/RuleCard';
-import { GuardrailNote, PageHeader } from '../components/ui';
+import { GuardrailNote, PageHeader, ProfileToggle } from '../components/ui';
 import { useSettings } from '../context/SettingsContext';
 import {
   FRAMEWORK_RULES,
@@ -122,11 +122,7 @@ export default function RulesPage() {
     <div>
       <PageHeader
         title={t('Rules & Fiqh', 'Hukum & Fiqh')}
-        badge={
-          settings.profile === 'female'
-            ? t('Female profile', 'Profil wanita')
-            : t('Male profile', 'Profil lelaki')
-        }
+        action={<ProfileToggle />}
         subtitle={t(
           "Immutable Shafi'i jurisprudence, kept strictly separate from dynamic Saudi travel logistics.",
           "Hukum Mazhab Syafi'i yang tetap, diasingkan daripada logistik perjalanan Arab Saudi yang berubah-ubah.",

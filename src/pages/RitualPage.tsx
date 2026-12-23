@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Box, ChevronLeft, ChevronRight, Play } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
-import { GuardrailNote, PageHeader } from '../components/ui';
+import { GuardrailNote, PageHeader, ProfileToggle } from '../components/ui';
 import { StageStepper } from '../components/ritual/StageStepper';
 import { PinnedDuas } from '../components/ritual/PinnedDuas';
 import { MiqatStage } from '../components/ritual/stages/MiqatStage';
@@ -108,11 +108,7 @@ export default function RitualPage() {
 
       <PageHeader
         title={t('Ritual Companion', 'Panduan Ibadah')}
-        badge={
-          profile === 'female'
-            ? t('Female profile', 'Profil wanita')
-            : t('Male profile', 'Profil lelaki')
-        }
+        action={<ProfileToggle />}
         subtitle={t(
           "One-handed guide from Miqat to Tawaf Wada'. Every tap and tick is saved on this device.",
           "Panduan sebelah tangan dari Miqat hingga Tawaf Wada'. Setiap ketikan disimpan di peranti ini.",
