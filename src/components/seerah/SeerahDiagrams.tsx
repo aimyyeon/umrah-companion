@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { SeerahCity, SeerahLang } from '../../lib/seerahConstants';
+import type { SeerahFilter, SeerahLang } from '../../lib/seerahConstants';
 
 const C = {
   bg: 'rgb(var(--c-bg))',
@@ -41,42 +41,89 @@ function DiagramFrame({
 }
 
 /* -------------------------------------------------------------------------- */
-/* City Overview Banners (top of Mecca / Madinah / Taif tabs)                 */
+/* Overview Banners (Full Chronology + Mecca / Taif / Madinah tabs)           */
 /* -------------------------------------------------------------------------- */
 
-export function CityOverviewDiagram({ city, lang }: { city: SeerahCity; lang: SeerahLang }) {
+export function CityOverviewDiagram({ city, lang }: { city: SeerahFilter; lang: SeerahLang }) {
   const ms = lang === 'ms';
 
-  if (city === 'mecca') {
-    const stops = [
-      { x: 34, yr: ms ? 'Ibrahim' : 'Ibrahim', lbl: ms ? 'Kaabah' : 'Kaaba' },
-      { x: 108, yr: '610 M', lbl: ms ? "Gua Hira'" : 'Hira' },
-      { x: 182, yr: '1 H', lbl: ms ? 'Gua Thawr' : 'Thawr' },
-      { x: 256, yr: '6 H', lbl: ms ? 'Hudaibiyyah' : 'Hudaybiyyah' },
-      { x: 326, yr: '8 H', lbl: ms ? 'Fath Makkah' : 'Fath Makkah' },
+  if (city === 'all') {
+    const stages = [
+      { x: 30, ch: '1', place: ms ? 'Makkah' : 'Mecca', lbl: ms ? 'Ibrahim' : 'Ibrahim', hi: true },
+      { x: 90, ch: '2–3', place: ms ? 'Makkah' : 'Mecca', lbl: ms ? "Hira'–Duka" : 'Hira–Loss', hi: false },
+      { x: 150, ch: '4–7', place: 'Taif', lbl: ms ? 'Taif & Doa' : 'Taif & Dua', hi: true },
+      { x: 210, ch: '8', place: ms ? 'Makkah' : 'Mecca', lbl: ms ? 'Hijrah' : 'Hijrah', hi: false },
+      { x: 270, ch: '9–12', place: 'Madinah', lbl: ms ? "Quba'–Uhud" : 'Quba–Uhud', hi: true },
+      { x: 330, ch: '13–14', place: ms ? 'Makkah' : 'Mecca', lbl: ms ? 'Fath Makkah' : 'Return', hi: true },
     ];
     return (
       <DiagramFrame
-        caption={ms ? 'Garis Masa Sirah Makkah' : 'Mecca Seerah Timeline'}
-        badge={ms ? '6 kisah' : '6 stories'}
+        caption={ms ? 'Kronologi Penuh Sirah (Makkah → Taif → Madinah → Makkah)' : 'Full Seerah Chronology (Mecca → Taif → Madinah → Mecca)'}
+        badge={ms ? '14 bab' : '14 chapters'}
+      >
+        <svg viewBox="0 0 360 98" className="h-auto w-full" role="img" aria-label={ms ? 'Kronologi penuh sirah 14 bab' : 'Full 14-chapter Seerah chronology'}>
+          <line x1="30" y1="48" x2="330" y2="48" stroke={C.line} strokeWidth="2.5" strokeLinecap="round" />
+          <line x1="30" y1="48" x2="330" y2="48" stroke={C.accent} strokeWidth="2.5" strokeDasharray="4 5" strokeLinecap="round" opacity="0.7" />
+          {stages.map((s) => (
+            <g key={s.ch}>
+              <text x={s.x} y="16" textAnchor="middle" fontSize="8" fontWeight="700" fill={C.muted}>
+                {s.place}
+              </text>
+              <text x={s.x} y="30" textAnchor="middle" fontSize="9" fontWeight="800" fill={C.accent}>
+                {ms ? `Bab ${s.ch}` : `Ch ${s.ch}`}
+              </text>
+              <circle
+                cx={s.x}
+                cy="48"
+                r={s.hi ? 6.5 : 5.5}
+                fill={s.hi ? C.accent : C.surface}
+                stroke={C.accent}
+                strokeWidth="2.2"
+              />
+              <text x={s.x} y="70" textAnchor="middle" fontSize="8.5" fontWeight="700" fill={C.fg}>
+                {s.lbl}
+              </text>
+            </g>
+          ))}
+          <text x="180" y="90" textAnchor="middle" fontSize="8.3" fill={C.muted}>
+            {ms ? 'Disusun mengikut urutan sejarah dari Kaabah Nabi Ibrahim hingga Pembukaan Makkah' : "Ordered chronologically from Ibrahim's Kaaba to the Conquest of Mecca"}
+          </text>
+        </svg>
+      </DiagramFrame>
+    );
+  }
+
+  if (city === 'mecca') {
+    const stops = [
+      { x: 28, yr: ms ? 'Bab 1' : 'Ch 1', lbl: ms ? 'Ibrahim' : 'Ibrahim' },
+      { x: 88, yr: ms ? 'Bab 2' : 'Ch 2', lbl: ms ? "Gua Hira'" : 'Hira' },
+      { x: 149, yr: ms ? 'Bab 3' : 'Ch 3', lbl: ms ? "al-Mu'alla" : "Mu'alla" },
+      { x: 210, yr: ms ? 'Bab 8' : 'Ch 8', lbl: ms ? 'Thawr' : 'Thawr' },
+      { x: 271, yr: ms ? 'Bab 13' : 'Ch 13', lbl: ms ? 'Hudaibiyyah' : 'Hudaybiyyah' },
+      { x: 332, yr: ms ? 'Bab 14' : 'Ch 14', lbl: ms ? 'Fath' : 'Fath' },
+    ];
+    return (
+      <DiagramFrame
+        caption={ms ? 'Garis Masa Sirah Makkah (Kronologi)' : 'Mecca Seerah Timeline (Chronological)'}
+        badge={ms ? '6 bab' : '6 chapters'}
       >
         <svg viewBox="0 0 360 88" className="h-auto w-full" role="img" aria-label={ms ? 'Garis masa sirah Makkah' : 'Mecca Seerah timeline'}>
-          <line x1="34" y1="42" x2="326" y2="42" stroke={C.line} strokeWidth="2.5" strokeLinecap="round" />
-          <line x1="34" y1="42" x2="326" y2="42" stroke={C.accent} strokeWidth="2.5" strokeDasharray="4 5" strokeLinecap="round" opacity="0.65" />
+          <line x1="28" y1="42" x2="332" y2="42" stroke={C.line} strokeWidth="2.5" strokeLinecap="round" />
+          <line x1="28" y1="42" x2="332" y2="42" stroke={C.accent} strokeWidth="2.5" strokeDasharray="4 5" strokeLinecap="round" opacity="0.65" />
           {stops.map((s, idx) => (
             <g key={s.lbl}>
-              <text x={s.x} y="22" textAnchor="middle" fontSize="9.5" fontWeight="700" fill={C.accent}>
+              <text x={s.x} y="22" textAnchor="middle" fontSize="8.8" fontWeight="700" fill={C.accent}>
                 {s.yr}
               </text>
               <circle
                 cx={s.x}
                 cy="42"
-                r={idx === 0 || idx === 4 ? 7 : 5.5}
-                fill={idx === 0 || idx === 4 ? C.accent : C.surface}
+                r={idx === 0 || idx === 5 ? 6.5 : 5}
+                fill={idx === 0 || idx === 5 ? C.accent : C.surface}
                 stroke={C.accent}
                 strokeWidth="2.2"
               />
-              <text x={s.x} y="66" textAnchor="middle" fontSize="9.5" fontWeight="600" fill={C.fg}>
+              <text x={s.x} y="66" textAnchor="middle" fontSize="8.5" fontWeight="600" fill={C.fg}>
                 {s.lbl}
               </text>
             </g>
@@ -89,8 +136,8 @@ export function CityOverviewDiagram({ city, lang }: { city: SeerahCity; lang: Se
   if (city === 'madinah') {
     return (
       <DiagramFrame
-        caption={ms ? 'Peta Ringkas Ziarah Madinah' : 'Madinah Ziyarah Compass Map'}
-        badge={ms ? '4 lokasi' : '4 stops'}
+        caption={ms ? 'Kronologi & Peta Ziarah Madinah (Bab 9 → 12)' : 'Madinah Chronology & Ziyarah Map (Ch 9 → 12)'}
+        badge={ms ? '4 bab' : '4 chapters'}
       >
         <svg viewBox="0 0 360 124" className="h-auto w-full" role="img" aria-label={ms ? 'Peta ziarah Madinah' : 'Madinah ziyarah map'}>
           {/* Subtle compass cross */}
@@ -100,7 +147,7 @@ export function CityOverviewDiagram({ city, lang }: { city: SeerahCity; lang: Se
             {ms ? 'UTARA' : 'NORTH'}
           </text>
           <text x="180" y="121" textAnchor="middle" fontSize="8.5" fontWeight="700" fill={C.muted}>
-            {ms ? 'SELATAN (KE MAKKAH)' : 'SOUTH (TOWARD MECCA)'}
+            {ms ? 'SELATAN (ARAH TIBA HIJRAH DARI MAKKAH)' : 'SOUTH (HIJRAH ARRIVAL FROM MECCA)'}
           </text>
 
           {/* Connecting routes from Masjid an-Nabawi */}
@@ -108,47 +155,47 @@ export function CityOverviewDiagram({ city, lang }: { city: SeerahCity; lang: Se
           <line x1="180" y1="62" x2="88" y2="42" stroke={C.accent} strokeWidth="1.8" opacity="0.6" />
           <line x1="180" y1="62" x2="180" y2="96" stroke={C.accent} strokeWidth="1.8" opacity="0.6" />
 
-          {/* Uhud (North) */}
-          <rect x="136" y="17" width="88" height="22" rx="11" fill={C.surface} stroke={C.accent} strokeWidth="1.5" />
-          <text x="180" y="31" textAnchor="middle" fontSize="9.5" fontWeight="700" fill={C.fg}>
-            {ms ? 'Bukit Uhud' : 'Mount Uhud'}
+          {/* Uhud (North - Ch 12) */}
+          <rect x="128" y="17" width="104" height="22" rx="11" fill={C.surface} stroke={C.accent} strokeWidth="1.5" />
+          <text x="180" y="31" textAnchor="middle" fontSize="9" fontWeight="700" fill={C.fg}>
+            {ms ? '12 · Uhud (3H)' : '12 · Uhud (3 AH)'}
           </text>
 
-          {/* Qiblatayn (NW) */}
-          <rect x="20" y="31" width="96" height="22" rx="11" fill={C.surface} stroke={C.line} strokeWidth="1.5" />
-          <text x="68" y="45" textAnchor="middle" fontSize="9.5" fontWeight="600" fill={C.fg}>
-            {ms ? 'Al-Qiblatayn' : 'Al-Qiblatayn'}
+          {/* Qiblatayn (NW - Ch 11) */}
+          <rect x="10" y="31" width="114" height="22" rx="11" fill={C.surface} stroke={C.line} strokeWidth="1.5" />
+          <text x="67" y="45" textAnchor="middle" fontSize="8.8" fontWeight="600" fill={C.fg}>
+            {ms ? '11 · Qiblatayn (2H)' : '11 · Qiblatayn (2 AH)'}
           </text>
 
-          {/* Masjid an-Nabawi (Center) */}
-          <rect x="122" y="51" width="116" height="24" rx="12" fill={C.accent} />
-          <text x="180" y="66.5" textAnchor="middle" fontSize="10" fontWeight="800" fill={C.accentFg}>
-            {ms ? 'Masjid an-Nabawi' : 'Masjid an-Nabawi'}
+          {/* Masjid an-Nabawi (Center - Ch 10) */}
+          <rect x="112" y="51" width="136" height="24" rx="12" fill={C.accent} />
+          <text x="180" y="66.5" textAnchor="middle" fontSize="9.3" fontWeight="800" fill={C.accentFg}>
+            {ms ? '10 · Masjid an-Nabawi' : '10 · Masjid an-Nabawi'}
           </text>
 
           {/* Distance hint */}
-          <rect x="252" y="51" width="94" height="24" rx="8" fill={C.accentSoft} />
-          <text x="299" y="66" textAnchor="middle" fontSize="9" fontWeight="700" fill={C.accent}>
+          <rect x="256" y="51" width="94" height="24" rx="8" fill={C.accentSoft} />
+          <text x="303" y="66" textAnchor="middle" fontSize="8.8" fontWeight="700" fill={C.accent}>
             {ms ? 'Raudhah & Makam' : 'Rawdah & Maqam'}
           </text>
 
-          {/* Masjid Quba (South) */}
-          <rect x="128" y="86" width="104" height="22" rx="11" fill={C.surface} stroke={C.accent} strokeWidth="1.5" />
-          <text x="180" y="100" textAnchor="middle" fontSize="9.5" fontWeight="700" fill={C.fg}>
-            {ms ? "Masjid Quba'" : 'Masjid Quba'}
+          {/* Masjid Quba (South - Ch 9, First Arrival) */}
+          <rect x="118" y="86" width="124" height="22" rx="11" fill={C.surface} stroke={C.accent} strokeWidth="1.5" />
+          <text x="180" y="100" textAnchor="middle" fontSize="9" fontWeight="700" fill={C.fg}>
+            {ms ? "9 · Masjid Quba' (1H)" : '9 · Masjid Quba (1 AH)'}
           </text>
         </svg>
       </DiagramFrame>
     );
   }
 
-  // Taif elevation & Miqat overview
+  // Taif chronological route & Miqat overview (Ch 4 -> 5 -> 6 -> 7)
   return (
     <DiagramFrame
-      caption={ms ? 'Laluan Pergunungan Makkah ↔ Taif (~85 km)' : 'Mecca ↔ Taif Mountain Route (~85 km)'}
+      caption={ms ? 'Kronologi Perjalanan Taif (Bab 4 → 7 · ~80 km)' : 'Taif Journey Chronology (Ch 4 → 7 · ~80 km)'}
       badge={ms ? '> 2 marhalah' : '> 2 marhalah'}
     >
-      <svg viewBox="0 0 360 112" className="h-auto w-full" role="img" aria-label={ms ? 'Profil ketinggian Makkah ke Taif' : 'Mecca to Taif elevation profile'}>
+      <svg viewBox="0 0 360 116" className="h-auto w-full" role="img" aria-label={ms ? 'Kronologi perjalanan Makkah ke Taif' : 'Mecca to Taif chronological profile'}>
         {/* Mountain silhouette */}
         <path
           d="M 18 92 L 100 84 L 185 68 L 280 28 L 342 26 L 342 96 L 18 96 Z"
@@ -165,29 +212,29 @@ export function CityOverviewDiagram({ city, lang }: { city: SeerahCity; lang: Se
 
         {/* Mecca point */}
         <circle cx="42" cy="89" r="5.5" fill={C.accent} />
-        <text x="42" y="77" textAnchor="middle" fontSize="10" fontWeight="700" fill={C.fg}>
+        <text x="42" y="76" textAnchor="middle" fontSize="9.5" fontWeight="700" fill={C.fg}>
           {ms ? 'Makkah' : 'Mecca'}
         </text>
-        <text x="42" y="106" textAnchor="middle" fontSize="8.5" fill={C.muted}>
-          277 m
+        <text x="42" y="107" textAnchor="middle" fontSize="8.2" fill={C.muted}>
+          {ms ? 'Mula jalan' : 'Walk starts'}
         </text>
 
-        {/* Qarn al-Manazil */}
-        <circle cx="185" cy="68" r="6" fill={C.surface} stroke={C.accent} strokeWidth="2.5" />
-        <text x="185" y="54" textAnchor="middle" fontSize="9.5" fontWeight="700" fill={C.fg}>
-          Qarn al-Manazil
+        {/* Qarn al-Manazil (Ch 7 on return) */}
+        <circle cx="180" cy="68" r="6" fill={C.surface} stroke={C.accent} strokeWidth="2.5" />
+        <text x="180" y="54" textAnchor="middle" fontSize="9" fontWeight="700" fill={C.fg}>
+          {ms ? '7 · Qarn al-Manazil' : '7 · Qarn al-Manazil'}
         </text>
-        <text x="185" y="84" textAnchor="middle" fontSize="8.5" fontWeight="700" fill={C.accent}>
-          {ms ? 'Miqat & Awan Rahmat' : 'Miqat & Shade Cloud'}
+        <text x="180" y="85" textAnchor="middle" fontSize="8.2" fontWeight="700" fill={C.accent}>
+          {ms ? 'Pulang · Awan & Miqat' : 'Return · Cloud & Miqat'}
         </text>
 
-        {/* Taif point */}
-        <circle cx="308" cy="27" r="6" fill={C.accent} />
-        <text x="308" y="16" textAnchor="middle" fontSize="10" fontWeight="700" fill={C.fg}>
-          Taif (1,879 m)
+        {/* Taif point (Ch 4, 5, 6) */}
+        <circle cx="304" cy="27" r="6" fill={C.accent} />
+        <text x="304" y="15" textAnchor="middle" fontSize="9.5" fontWeight="800" fill={C.fg}>
+          {ms ? '4–6 · Taif (1,879 m)' : '4–6 · Taif (1,879 m)'}
         </text>
-        <text x="308" y="45" textAnchor="middle" fontSize="8.5" fill={C.muted}>
-          {ms ? 'Masjid Addas & Doa' : 'Addas & Dua'}
+        <text x="304" y="45" textAnchor="middle" fontSize="8.2" fill={C.muted}>
+          {ms ? 'Ditolak → Doa → Addas' : 'Stoned → Dua → Addas'}
         </text>
       </svg>
     </DiagramFrame>
@@ -690,18 +737,18 @@ export function SeerahStoryDiagram({ entryId, lang }: { entryId: string; lang: S
         </DiagramFrame>
       );
 
-    /* 11. Year of Sorrow */
+    /* 11. Year of Sorrow & Walk to Taif */
     case 'taif-year-of-sorrow':
       return (
         <DiagramFrame
-          caption={ms ? '80 km Mendaki: Diuji Batu, Dibalas Rahmat' : '80 km Uphill: Met With Stones, Answered With Mercy'}
+          caption={ms ? '80 km Mendaki Ke Taif: Ujian Paling Berat' : '80 km Uphill to Taif: The Hardest Day'}
           badge="Bukhari #3231"
         >
-          <svg viewBox="0 0 360 116" className="h-auto w-full" role="img" aria-label={ms ? 'Perjalanan ke Taif dan pilihan rahmat' : 'Journey to Taif diagram'}>
+          <svg viewBox="0 0 360 116" className="h-auto w-full" role="img" aria-label={ms ? 'Perjalanan kaki ke Taif bersama Zaid' : 'Journey on foot to Taif with Zayd'}>
             {[
-              { x: 10, t: ms ? 'Duka Berganda' : 'Double Loss', s: ms ? 'Khadijah &' : 'Khadijah &', s2: 'Abu Talib', hi: false },
-              { x: 130, t: ms ? 'Perisai Zaid' : "Zayd's Shield", s: ms ? '80 km jalan kaki,' : '80 km walk,', s2: ms ? 'tahan batu' : 'took wounds', hi: false },
-              { x: 250, t: ms ? 'Pilih Rahmat' : 'Chose Mercy', s: ms ? 'Tolak hempap,' : 'Refused wrath,', s2: ms ? 'doa zuriat' : 'prayed for heirs', hi: true },
+              { x: 10, t: ms ? '1. Duka Berganda' : '1. Double Loss', s: ms ? 'Khadijah &' : 'Khadijah &', s2: ms ? 'Abu Talib wafat' : 'Abu Talib gone', hi: false },
+              { x: 130, t: ms ? '2. 80 km Mendaki' : '2. 80 km Walk', s: ms ? 'Jalan kaki dengan' : 'On foot with', s2: ms ? 'Zaid bin Harithah' : 'Zayd ibn Harithah', hi: false },
+              { x: 250, t: ms ? '3. Perisai Zaid' : "3. Zayd's Shield", s: ms ? 'Dilontar batu,' : 'Stoned out,', s2: ms ? 'luka demi Nabi' : 'shielded Prophet', hi: true },
             ].map((b, i) => (
               <g key={b.t}>
                 <rect
@@ -714,20 +761,20 @@ export function SeerahStoryDiagram({ entryId, lang }: { entryId: string; lang: S
                   stroke={b.hi ? C.accent : C.line}
                   strokeWidth={b.hi ? 1.8 : 1.4}
                 />
-                <text x={b.x + 50} y="36" textAnchor="middle" fontSize="9.5" fontWeight="800" fill={b.hi ? C.accent : C.fg}>
+                <text x={b.x + 50} y="36" textAnchor="middle" fontSize="9.2" fontWeight="800" fill={b.hi ? C.accent : C.fg}>
                   {b.t}
                 </text>
-                <text x={b.x + 50} y="54" textAnchor="middle" fontSize="8.5" fill={C.muted}>
+                <text x={b.x + 50} y="54" textAnchor="middle" fontSize="8.3" fill={C.muted}>
                   {b.s}
                 </text>
-                <text x={b.x + 50} y="68" textAnchor="middle" fontSize="8.5" fontWeight={b.hi ? '700' : '400'} fill={b.hi ? C.fg : C.muted}>
+                <text x={b.x + 50} y="68" textAnchor="middle" fontSize="8.3" fontWeight={b.hi ? '700' : '400'} fill={b.hi ? C.fg : C.muted}>
                   {b.s2}
                 </text>
                 {i < 2 && <polygon points={`${b.x + 106},46 ${b.x + 114},50 ${b.x + 106},54`} fill={C.accent} />}
               </g>
             ))}
             <text x="180" y="105" textAnchor="middle" fontSize="8.5" fill={C.accent}>
-              {ms ? 'Hasil doa Baginda ﷺ: Taif hari ini bergema dengan azan' : "Result of his dua: Today Taif echoes with the Adhan"}
+              {ms ? 'Seterusnya: Berteduh di kebun anggur → Doa Taif (Bab 5)' : 'Next: Sheltering in the grape orchard → Dua of Taif (Ch 5)'}
             </text>
           </svg>
         </DiagramFrame>

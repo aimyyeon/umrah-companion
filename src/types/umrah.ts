@@ -70,13 +70,25 @@ export interface SeerahStorySection {
   paragraphs: string[];
 }
 
+export interface SeerahStoryBridge {
+  /** Short recap explaining what happened immediately before this chapter so the reader never wonders "why?". */
+  previously?: string;
+  /** Short lead-in showing what this chapter triggered next in the chronological arc. */
+  nextUp?: string;
+}
+
 export interface SeerahEntry {
   id: string;
   city: 'mecca' | 'madinah' | 'taif';
+  /** Chronological chapter number across the full 14-part Seerah journey (1..14). */
+  chapterNumber?: number;
+  /** Historical arc label (e.g., "Foundations", "Early Mecca", "The Taif Turning Point"). */
+  timelinePhase?: string;
   title: string;
   era?: string;
   readTime?: string;
   highlightQuote?: SeerahQuote;
+  storyBridge?: SeerahStoryBridge;
   umrahConnection: string;
   onSiteCard: {
     summary: string;
@@ -85,6 +97,8 @@ export interface SeerahEntry {
   };
   studyDeepDive: string;
   storySections?: SeerahStorySection[];
+  /** Trusted primary and classical sources verified for this chapter. */
+  sources?: string[];
   relatedDuaIds?: string[];
   relatedRuleIds?: string[]; // e.g., Taif entry links to Tawaf Wada' Shafi'i ruling
   isRead?: boolean;

@@ -3,18 +3,25 @@ import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowRight,
+  BookMarked,
   BookOpen,
   Check,
   CheckCircle2,
   Clock,
   Compass,
   Heart,
+  History,
   Landmark,
+  MapPin,
   Quote,
   Scale,
   Sparkles,
 } from 'lucide-react';
-import type { DisplaySeerahEntry, SeerahLang } from '../../lib/seerahConstants';
+import {
+  SEERAH_CITY_LABELS,
+  type DisplaySeerahEntry,
+  type SeerahLang,
+} from '../../lib/seerahConstants';
 import { SeerahStoryDiagram } from './SeerahDiagrams';
 
 export type ReadingMode = 'study' | 'onsite';
@@ -24,15 +31,19 @@ export interface SeerahCardProps {
   index: number;
   lang: SeerahLang;
   defaultMode?: ReadingMode;
+  showCityBadge?: boolean;
   isRead: boolean;
   onToggleRead: (next: boolean) => void;
+  onJumpToChapter?: (id: string) => void;
+  nextEntry?: { id: string; title: string; chapterNumber?: number };
 }
 
 const LABELS = {
   en: {
+    chapterPrefix: 'Ch',
     readBadge: 'Read',
     markRead: 'Mark read',
-    doneReading: 'Finished this story — mark as read',
+    doneReading: 'Finished this chapter — mark as read',
     markedDone: 'Marked as read',
     markReadAria: (isRead: boolean, title: string) =>
       `${isRead ? 'Mark as unread' : 'Mark as read'}: ${title}`,
@@ -42,7 +53,11 @@ const LABELS = {
     umrahLink: 'Link to your Umrah',
     adab: 'Recommended adab',
     avoid: 'Avoid / misconceptions',
+    previouslyHeading: 'How we got here',
     studyHeading: 'Setting the scene',
+    nextUpHeading: 'What happens next',
+    jumpNextBtn: 'Continue to next chapter',
+    sourcesHeading: 'Trusted sources & references',
     umrahLinkInline: 'Carry this into your Umrah',
     taifDuaLink: 'Read the full Dua of Taif (Arabic & translation) in My Duas',
     tawafWadaTitle: "Shafi'i Farewell Tawaf reminder (Mecca → Taif)",
@@ -53,9 +68,10 @@ const LABELS = {
     rawdahLink: 'Open Rawdah & Ziarah Maqam guide',
   },
   ms: {
+    chapterPrefix: 'Bab',
     readBadge: 'Dibaca',
     markRead: 'Tanda baca',
-    doneReading: 'Selesai baca kisah ini — tanda dibaca',
+    doneReading: 'Selesai baca bab ini — tanda dibaca',
     markedDone: 'Sudah ditanda dibaca',
     markReadAria: (isRead: boolean, title: string) =>
       `${isRead ? 'Batal tanda dibaca' : 'Tanda sudah dibaca'}: ${title}`,
@@ -65,7 +81,11 @@ const LABELS = {
     umrahLink: 'Kaitan dengan Umrah anda',
     adab: 'Adab yang digalakkan',
     avoid: 'Salah faham / elakkan',
+    previouslyHeading: 'Bagaimana kisah ini bersambung',
     studyHeading: 'Latar belakang kisah',
+    nextUpHeading: 'Apa yang berlaku seterusnya',
+    jumpNextBtn: 'Teruskan ke bab seterusnya',
+    sourcesHeading: 'Sumber & rujukan dipercayai',
     umrahLinkInline: 'Bawa renungan ini ke dalam Umrah anda',
     taifDuaLink: 'Baca Doa Taif lengkap (Arab & terjemahan) di My Duas',
     tawafWadaTitle: "Peringatan Tawaf Wada' Mazhab Syafi'i (Makkah → Taif)",
@@ -91,17 +111,21 @@ function splitParagraphs(text: string): string[] {
 }
 
 /**
- * Seerah & Ziyarah card with bespoke SVG visual diagrams, pull-quotes,
- * breathable multi-paragraph story sections, On-Site vs. Pre-Trip Study toggle,
+ * Seerah & Ziyarah card with chronological chapter numbering, causal story bridges
+ * ("How we got here" / "What happens next"), verified primary sources, bespoke SVG diagrams,
+ * pull-quotes, breathable multi-paragraph chapters, On-Site vs. Pre-Trip Study toggle,
  * English / Bahasa Melayu support, persistent read progress, and Fiqh / Ritual links.
  */
 export function SeerahCard({
   entry,
   index,
   lang,
-  defaultMode = 'onsite',
+  defaultMode = 'study',
+  showCityBadge = false,
   isRead,
   onToggleRead,
+  onJumpToChapter,
+  nextEntry,
 }: SeerahCardProps) {
   const [mode, setMode] = useState<ReadingMode>(defaultMode);
   const t = LABELS[lang];
@@ -109,6 +133,9 @@ export function SeerahCard({
   useEffect(() => {
     setMode(defaultMode);
   }, [defaultMode]);
+
+  const chapterNum = entry.chapterNumber ?? index + 1;
+  const cityLabel = SEERAH_CITY_LABELS[entry.city][lang];
 
   const hasTawafWadaLink = entry.relatedRuleIds?.includes('tawaf-wada-taif') ?? false;
   const hasRawdahLink = entry.id === 'madinah-nabawi-rawdah';
@@ -129,9 +156,15 @@ export function SeerahCard({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex h-5 min-w-[24px] items-center justify-center rounded-md bg-surface-2 px-1.5 text-[10px] font-extrabold tabular-nums text-muted">
-              {String(index + 1).padStart(2, '0')}
+            <span className="inline-flex h-5 items-center justify-center rounded-md bg-accent/15 px-1.5 text-[10px] font-extrabold tabular-nums text-accent">
+              {t.chapterPrefix} {String(chapterNum).padStart(2, '0')}
             </span>
+            {showCityBadge && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-[10px] font-bold text-fg ring-1 ring-line">
+                <MapPin aria-hidden="true" size={10} className="text-accent" />
+                {cityLabel}
+              </span>
+            )}
             {entry.era && (
               <span className="inline-flex items-center rounded-full bg-bg px-2 py-0.5 text-[10px] font-semibold text-muted ring-1 ring-line">
                 {entry.era}
@@ -181,21 +214,21 @@ export function SeerahCard({
       >
         <button
           type="button"
-          onClick={() => setMode('onsite')}
-          aria-pressed={mode === 'onsite'}
-          className={modeBtnClass(mode === 'onsite')}
-        >
-          <Compass aria-hidden="true" size={15} />
-          {t.onsiteBtn}
-        </button>
-        <button
-          type="button"
           onClick={() => setMode('study')}
           aria-pressed={mode === 'study'}
           className={modeBtnClass(mode === 'study')}
         >
           <BookOpen aria-hidden="true" size={15} />
           {t.studyBtn}
+        </button>
+        <button
+          type="button"
+          onClick={() => setMode('onsite')}
+          aria-pressed={mode === 'onsite'}
+          className={modeBtnClass(mode === 'onsite')}
+        >
+          <Compass aria-hidden="true" size={15} />
+          {t.onsiteBtn}
         </button>
       </div>
 
@@ -278,6 +311,19 @@ export function SeerahCard({
         </div>
       ) : (
         <div className="mt-4 space-y-4">
+          {/* Chronological Bridge: How we got here */}
+          {entry.storyBridge?.previously && (
+            <div className="rounded-xl border border-accent/30 bg-accent-soft/20 p-3.5">
+              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-accent">
+                <History aria-hidden="true" size={13} />
+                {t.previouslyHeading}
+              </p>
+              <p className="mt-1.5 text-sm leading-[1.7] text-fg/90">
+                {entry.storyBridge.previously}
+              </p>
+            </div>
+          )}
+
           {/* Opening scene */}
           <div className="rounded-xl border border-line bg-bg p-4">
             <p className="text-[11px] font-bold uppercase tracking-wider text-muted">
@@ -326,7 +372,7 @@ export function SeerahCard({
                       {section.heading}
                     </h4>
                   </div>
-                  <div className="mt-2.5 space-y-3 text-sm leading-[1.75] text-fg/90">
+                  <div className="mt-2.5 space-y-3 text-sm leading-[1.78] text-fg/90">
                     {section.paragraphs.map((para) => (
                       <p key={para}>{para}</p>
                     ))}
@@ -344,6 +390,52 @@ export function SeerahCard({
             </p>
             <p className="mt-1.5 text-sm leading-[1.7] text-fg/90">{entry.umrahConnection}</p>
           </div>
+
+          {/* Chronological Bridge: What happens next */}
+          {entry.storyBridge?.nextUp && (
+            <div className="rounded-xl border border-line bg-surface-2/60 p-3.5">
+              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted">
+                <ArrowRight aria-hidden="true" size={13} className="text-accent" />
+                {t.nextUpHeading}
+              </p>
+              <p className="mt-1.5 text-sm leading-[1.7] text-fg/90">
+                {entry.storyBridge.nextUp}
+              </p>
+              {nextEntry && onJumpToChapter && (
+                <button
+                  type="button"
+                  onClick={() => onJumpToChapter(nextEntry.id)}
+                  className="mt-2.5 inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-accent/40 bg-bg px-3 text-xs font-bold text-accent transition-colors hover:bg-accent hover:text-accent-fg"
+                >
+                  <span>
+                    {t.jumpNextBtn}
+                    {nextEntry.chapterNumber
+                      ? ` (${t.chapterPrefix} ${nextEntry.chapterNumber})`
+                      : ''}
+                  </span>
+                  <ArrowRight aria-hidden="true" size={14} />
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Trusted Primary & Classical Sources */}
+          {entry.sources && entry.sources.length > 0 && (
+            <div className="rounded-xl border border-line bg-bg p-3.5">
+              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted">
+                <BookMarked aria-hidden="true" size={13} className="text-accent" />
+                {t.sourcesHeading}
+              </p>
+              <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-muted">
+                {entry.sources.map((src) => (
+                  <li key={src} className="flex items-start gap-2">
+                    <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent/70" />
+                    <span>{src}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {/* Bottom finish-reading button so user doesn't have to scroll back up */}
           <button
