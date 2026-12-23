@@ -1,6 +1,7 @@
 import { Check, ChevronDown, ChevronUp, LockKeyhole, MapPin, Pencil } from 'lucide-react';
 import { ArabicText } from '../ArabicText';
 import {
+  getCategoryFlagTheme,
   getCategoryLabel,
   getLocationLabel,
   localizeDuaForDisplay,
@@ -42,11 +43,13 @@ export function DuaCard({
   const isSeeded = !dua.isCustom;
   const isCompleted = dua.isCompleted;
   const extraPins = Math.max(0, dua.pinnedLocations.length - 2);
+  const flag = getCategoryFlagTheme(dua.category);
 
   return (
     <article
       className={[
-        'rounded-2xl border p-3.5 transition-colors',
+        'rounded-2xl border border-l-4 p-3.5 transition-colors',
+        flag.borderLeftClass,
         isCompleted ? 'border-accent/50 bg-accent-soft/40' : 'border-line bg-surface',
       ].join(' ')}
     >
@@ -198,7 +201,10 @@ export function DuaCard({
 
       {/* Compact metadata chips */}
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-        <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[10px] font-medium text-muted">
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-bold ${flag.badgeClass}`}
+        >
+          <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${flag.dotClass}`} />
           {getCategoryLabel(dua.category, lang)}
         </span>
         {dua.pinnedLocations.slice(0, 2).map((loc) => (

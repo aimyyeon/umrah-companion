@@ -48,6 +48,32 @@
     --text-scale: 1;
     --arabic-size: 26px;
 
+    /* Category color flags (Sunlight mode) */
+    --flag-self-bg: 219 234 254;
+    --flag-self-fg: 29 78 216;
+    --flag-self-border: 147 197 253;
+    --flag-self-dot: 37 99 235;
+
+    --flag-family-bg: 209 250 229;
+    --flag-family-fg: 4 120 87;
+    --flag-family-border: 110 231 183;
+    --flag-family-dot: 16 185 129;
+
+    --flag-others-bg: 255 228 230;
+    --flag-others-fg: 190 18 60;
+    --flag-others-border: 253 164 175;
+    --flag-others-dot: 244 63 94;
+
+    --flag-ummah-bg: 237 233 254;
+    --flag-ummah-fg: 109 40 217;
+    --flag-ummah-border: 196 181 253;
+    --flag-ummah-dot: 139 92 246;
+
+    --flag-sunnah-bg: 254 243 199;
+    --flag-sunnah-fg: 180 83 9;
+    --flag-sunnah-border: 252 211 77;
+    --flag-sunnah-dot: 217 119 6;
+
     color-scheme: light;
   }
 
@@ -63,6 +89,32 @@
     --c-accent-fg: 0 0 0;
     --c-accent-soft: 6 45 34;
     --c-danger: 248 113 113;
+
+    /* Category color flags (OLED Night mode) */
+    --flag-self-bg: 23 37 84;
+    --flag-self-fg: 147 197 253;
+    --flag-self-border: 59 130 246;
+    --flag-self-dot: 96 165 250;
+
+    --flag-family-bg: 6 58 43;
+    --flag-family-fg: 110 231 183;
+    --flag-family-border: 16 185 129;
+    --flag-family-dot: 52 211 153;
+
+    --flag-others-bg: 76 5 25;
+    --flag-others-fg: 253 164 175;
+    --flag-others-border: 244 63 94;
+    --flag-others-dot: 251 113 133;
+
+    --flag-ummah-bg: 46 16 101;
+    --flag-ummah-fg: 196 181 253;
+    --flag-ummah-border: 139 92 246;
+    --flag-ummah-dot: 167 139 250;
+
+    --flag-sunnah-bg: 69 26 3;
+    --flag-sunnah-fg: 252 211 77;
+    --flag-sunnah-border: 217 119 6;
+    --flag-sunnah-dot: 251 191 36;
 
     color-scheme: dark;
   }

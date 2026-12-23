@@ -14,6 +14,10 @@ export interface PracticeMotionState {
   splineId: PracticeSplineId;
   t: number;
   isBusMoving: boolean;
+  isMoving: boolean;
+  inGreenLights: boolean;
+  pilgrimPos: THREE.Vector3;
+  pilgrimYaw: number;
 }
 
 export interface PracticeCameraRigProps {
@@ -79,7 +83,7 @@ export function buildPracticeSplines(): Record<PracticeSplineId, THREE.CatmullRo
     wadaPoints.push(
       new THREE.Vector3(
         TAWAF_CX + WADA_RX * Math.cos(theta),
-        2.35 + Math.sin(frac * Math.PI) * 0.65,
+        EYE_HEIGHT,
         TAWAF_CZ + WADA_RZ * Math.sin(theta),
       ),
     );
@@ -87,12 +91,6 @@ export function buildPracticeSplines(): Record<PracticeSplineId, THREE.CatmullRo
 
   // Full journey from Miqat outside Mecca -> Bus highway across Tanah Haram border
   // -> Outer Haram Entrance Colonnade (First Sight far away!) -> Walk across Mataf to Hajar Aswad
-  // Segment breakdown:
-  // - t = 0.00..0.07: Miqat Mosque / Pre-Ihram gate (-60, 46)
-  // - t = 0.07..0.16: Miqat Ihram line & waiting Pilgrim Bus (-52, 40)
-  // - t = 0.16..0.58: Bus drives down highway through Tanah Haram border (-37, 29) -> Haram Outer Plaza (-24, 19.5)
-  // - t = 0.58..0.74: Walk from plaza into Grand Haram Entrance Colonnade (-15.2, 13.8) — First Sight of Kaaba ~21 units away!
-  // - t = 0.74..1.00: Walk across wide Mataf floor from Entrance -> Hajar Aswad green start line (4.38, 4.17)
   const miqatToHaram = new THREE.CatmullRomCurve3(
     [
       new THREE.Vector3(-62.0, 2.8, 47.5), // t=0.00: Miqat prayer gate (outside Mecca)
@@ -100,7 +98,7 @@ export function buildPracticeSplines(): Record<PracticeSplineId, THREE.CatmullRo
       new THREE.Vector3(-48.5, 3.0, 37.5), // t~0.22: Departing Miqat by bus
       new THREE.Vector3(-37.0, 3.4, 29.0), // t~0.38: Crossing Tanah Haram border arch
       new THREE.Vector3(-24.5, 2.8, 20.0), // t~0.58: Haram Outer Bus Drop-off Plaza
-      new THREE.Vector3(-15.2, 1.95, 13.8), // t~0.74: Inside Grand Haram Entrance (First Sight — far from Kaaba!)
+      new THREE.Vector3(-14.6, 1.95, 13.2), // t~0.74: Inside Grand Haram Entrance (First Sight!)
       new THREE.Vector3(-5.5, 1.75, 8.6), // t~0.88: Crossing wide Mataf courtyard
       new THREE.Vector3(tawafStart.x, EYE_HEIGHT, tawafStart.z), // t=1.00: Hajar Aswad start line
     ],
@@ -163,81 +161,193 @@ export function buildPracticeSplines(): Record<PracticeSplineId, THREE.CatmullRo
   };
 }
 
-function computeLookTarget(
+interface ThirdPersonPose {
+  pilgrimPos: THREE.Vector3;
+  pilgrimYaw: number;
+  camPos: THREE.Vector3;
+  camLook: THREE.Vector3;
+}
+
+const _splinePos = new THREE.Vector3();
+const _tangent = new THREE.Vector3();
+const _forward = new THREE.Vector3();
+const _toKaaba = new THREE.Vector3();
+const _outward = new THREE.Vector3();
+
+/**
+ * Computes the pilgrim's grounded position & facing yaw, plus the elevated
+ * 3rd-person chase camera behind the pilgrim's back so floor lines, Hijr Ismail,
+ * Hajar Aswad line, Green Lights, and landmark tags remain clearly visible.
+ */
+function computeThirdPersonPose(
   splineId: PracticeSplineId,
   curve: THREE.CatmullRomCurve3,
   t: number,
-  pos: THREE.Vector3,
   scene: PracticeCheckpoint['scene'],
-  out: THREE.Vector3,
+  out: ThirdPersonPose,
 ): void {
   const clamped = Math.max(0, Math.min(1, t));
+  curve.getPointAt(clamped, _splinePos);
+  curve.getTangentAt(clamped, _tangent);
 
+  // Horizontal tangent
+  _tangent.y = 0;
+  if (_tangent.lengthSq() < 1e-6) {
+    _tangent.set(0, 0, -1);
+  } else {
+    _tangent.normalize();
+  }
+
+  // Grounded floor elevation (0 on flat terrain/Mataf/corridor, smoothly rises to 0.7 on Safa/Marwa mounds)
+  let floorY = 0;
+  if (splineId === 'haram_to_sai' || splineId === 'sai_outbound' || splineId === 'sai_return') {
+    floorY = Math.max(0, Math.min(0.7, ((_splinePos.y - EYE_HEIGHT) / 0.6) * 0.7));
+  }
+  out.pilgrimPos.set(_splinePos.x, floorY, _splinePos.z);
+
+  // Unit horizontal vector from pilgrim toward Kaaba (0, 0, 0)
+  _toKaaba.set(-out.pilgrimPos.x, 0, -out.pilgrimPos.z);
+  if (_toKaaba.lengthSq() > 1e-6) {
+    _toKaaba.normalize();
+  } else {
+    _toKaaba.set(0, 0, -1);
+  }
+  _outward.copy(_toKaaba).negate();
+
+  // ---- 1. Tawaf Orbit (Anti-clockwise, Kaaba strictly to the pilgrim's LEFT) ----
   if (splineId === 'tawaf_orbit') {
-    // Look ahead along the anti-clockwise tangent angled gently inward so the
-    // Kaaba stays prominently to the camera's LEFT while keeping the path clear.
-    const tangent = curve.getTangentAt(clamped).normalize();
-    const toKaaba = new THREE.Vector3(0, 1.9, 0).sub(pos).normalize();
-    const blendedDir = tangent.multiplyScalar(0.85).add(toKaaba.multiplyScalar(0.35)).normalize();
-    out.copy(pos).addScaledVector(blendedDir, 6.5);
-    out.y = 1.85;
+    _forward.copy(_tangent);
+    out.pilgrimYaw = Math.atan2(_forward.x, _forward.z);
+
+    // 3rd-person behind the pilgrim's back & slightly outward so both the pilgrim,
+    // the Kaaba on their left, Hajar Aswad line, and Hijr Ismail are framed clearly.
+    out.camPos
+      .copy(out.pilgrimPos)
+      .addScaledVector(_forward, -4.6)
+      .addScaledVector(_outward, 1.5);
+    out.camPos.y = floorY + 3.85;
+
+    out.camLook
+      .copy(out.pilgrimPos)
+      .addScaledVector(_forward, 3.2)
+      .addScaledVector(_toKaaba, 2.2);
+    out.camLook.y = floorY + 1.35;
     return;
   }
 
+  // ---- 2. Tawaf Wada' (Farewell wide orbit) ----
   if (splineId === 'wada_orbit') {
-    out.set(0, 2.0, 0);
+    _forward.copy(_tangent);
+    out.pilgrimYaw = Math.atan2(_forward.x, _forward.z);
+
+    out.camPos
+      .copy(out.pilgrimPos)
+      .addScaledVector(_forward, -4.8)
+      .addScaledVector(_outward, 1.6);
+    out.camPos.y = floorY + 4.0;
+
+    out.camLook.set(0, 1.85, 0).lerp(out.pilgrimPos, 0.32);
+    out.camLook.y = 1.6;
     return;
   }
 
+  // ---- 3. Miqat -> Bus Highway -> Masjid al-Haram Entrance -> Mataf ----
   if (splineId === 'miqat_to_haram') {
     if (clamped < 0.16) {
-      // At Miqat outside Mecca: look toward the Miqat Ihram gate & waiting pilgrim bus
-      curve.getPointAt(Math.min(0.24, clamped + 0.09), out);
-      out.y = 1.7;
-    } else if (clamped < 0.58) {
-      // Bus journey along Mecca highway: follow the moving bus driving toward the Haram horizon
-      curve.getPointAt(Math.min(0.64, clamped + 0.08), out);
-      out.y = 1.6;
-    } else if (clamped < 0.76) {
-      // Entering Masjid al-Haram Entrance Colonnade: look straight across the wide courtyard
-      // at the Kaaba appearing majestically in the distance (~21 units away!)
-      out.set(0, 2.15, 0);
-    } else {
-      // Walking across the Mataf to Hajar Aswad line: smoothly look toward the Kaaba
-      out.set(0, 1.9, 0);
+      // Standing at Miqat courtyard facing the Miqat Ihram gate & waiting bus
+      _forward.copy(_tangent);
+      out.pilgrimYaw = Math.atan2(_forward.x, _forward.z);
+
+      out.camPos.copy(out.pilgrimPos).addScaledVector(_forward, -4.3);
+      out.camPos.y = floorY + 3.0;
+
+      out.camLook.copy(out.pilgrimPos).addScaledVector(_forward, 5.5);
+      out.camLook.y = floorY + 1.55;
+      return;
     }
+
+    if (clamped < 0.58) {
+      // Bus ride along Mecca highway toward Tanah Haram border (camera trails behind coach bus)
+      _forward.copy(_tangent);
+      out.pilgrimYaw = Math.atan2(_forward.x, _forward.z);
+
+      out.camPos.copy(out.pilgrimPos).addScaledVector(_forward, -5.0);
+      out.camPos.y = 3.6;
+
+      out.camLook.copy(out.pilgrimPos).addScaledVector(_forward, 9.0);
+      out.camLook.y = 1.55;
+      return;
+    }
+
+    // Entering Masjid al-Haram (First Sight of Kaaba) & walking across Mataf to Hajar Aswad line
+    _forward.copy(clamped < 0.8 ? _toKaaba : _tangent);
+    out.pilgrimYaw = Math.atan2(_forward.x, _forward.z);
+
+    // Stay slightly below the 5.4 colonnade arcade beam so camera looks cleanly past pilgrim at Kaaba
+    out.camPos.copy(out.pilgrimPos).addScaledVector(_forward, -4.4);
+    out.camPos.y = floorY + 3.25;
+
+    out.camLook.set(0, 2.0, 0).lerp(out.pilgrimPos, 0.25);
+    out.camLook.y = 1.8;
     return;
   }
 
+  // ---- 4. Post-Tawaf (Maqam Ibrahim -> Zamzam -> Approaching Safa) ----
   if (splineId === 'haram_to_sai') {
     if (scene === 'maqam_ibrahim' || scene === 'zamzam' || clamped < 0.68) {
-      out.set(0, 1.9, 0);
-    } else {
-      out.set(15.5, 1.8, 12.2);
+      // Pilgrim faces Qibla (Kaaba) behind Maqam Ibrahim or at Zamzam
+      _forward.copy(_toKaaba);
+      out.pilgrimYaw = Math.atan2(_forward.x, _forward.z);
+
+      out.camPos.copy(out.pilgrimPos).addScaledVector(_forward, -4.2);
+      out.camPos.y = floorY + 3.2;
+
+      out.camLook.set(0, 1.8, 0).lerp(out.pilgrimPos, 0.3);
+      out.camLook.y = 1.5;
+      return;
     }
+
+    // Walking toward Safa mound
+    _forward.copy(_tangent);
+    out.pilgrimYaw = Math.atan2(_forward.x, _forward.z);
+
+    out.camPos.copy(out.pilgrimPos).addScaledVector(_forward, -4.3);
+    out.camPos.y = floorY + 3.2;
+
+    out.camLook.copy(out.pilgrimPos).addScaledVector(_forward, 5.0);
+    out.camLook.y = floorY + 1.3;
     return;
   }
 
-  if (splineId === 'sai_outbound' || splineId === 'sai_return') {
-    // At the summit of Safa or Marwa, smoothly face the Kaaba direction;
-    // along the corridor, look forward down the lane toward the opposite mound.
-    const kaabaTarget = new THREE.Vector3(0, 2.0, 0);
-    const lookT = Math.min(1, clamped + 0.15);
-    const forwardTarget = curve.getPointAt(lookT);
-    forwardTarget.y = 1.7;
-
-    if (clamped <= 0.08) {
-      const k = 1 - clamped / 0.08;
-      out.lerpVectors(forwardTarget, kaabaTarget, k);
-      return;
-    }
-    if (clamped >= 0.88) {
-      const k = (clamped - 0.88) / 0.12;
-      out.lerpVectors(forwardTarget, kaabaTarget, k);
-      return;
-    }
-    out.copy(forwardTarget);
+  // ---- 5. Mas'a Sa'ie Outbound & Return Lanes ----
+  // Along the corridor: walk forward with 3rd-person camera cleanly underneath the 4.15 green light arches.
+  // At Safa / Marwa hilltops: smoothly turn the pilgrim & camera to face the Kaaba (Qibla).
+  let qiblaBlend = 0;
+  if (clamped <= 0.08) {
+    qiblaBlend = 1 - clamped / 0.08;
+  } else if (clamped >= 0.88) {
+    qiblaBlend = (clamped - 0.88) / 0.12;
   }
+
+  _forward.copy(_tangent).lerp(_toKaaba, qiblaBlend);
+  if (_forward.lengthSq() < 1e-6) {
+    _forward.copy(_toKaaba);
+  } else {
+    _forward.normalize();
+  }
+  out.pilgrimYaw = Math.atan2(_forward.x, _forward.z);
+
+  const backDist = 4.25;
+  // Keep corridor camera height around 2.95 so it glides cleanly below the 4.15 Green Light arch beams
+  const camHeight = 2.95 + qiblaBlend * 0.35;
+  out.camPos.copy(out.pilgrimPos).addScaledVector(_forward, -backDist);
+  out.camPos.y = floorY + camHeight;
+
+  const corridorLook = out.pilgrimPos.clone().addScaledVector(_tangent, 5.8);
+  corridorLook.y = floorY + 1.2;
+  const kaabaLook = new THREE.Vector3(0, 1.9, 0).lerp(out.pilgrimPos, 0.35);
+  kaabaLook.y = 1.65;
+  out.camLook.lerpVectors(corridorLook, kaabaLook, qiblaBlend);
 }
 
 export function PracticeCameraRig({
@@ -258,9 +368,13 @@ export function PracticeCameraRig({
   const completedRef = useRef(false);
   const greenActiveRef = useRef(false);
   const busActiveRef = useRef(false);
-  const currentLookRef = useRef(new THREE.Vector3(-54, 1.7, 41));
-  const desiredPosRef = useRef(new THREE.Vector3());
-  const desiredLookRef = useRef(new THREE.Vector3());
+  const currentLookRef = useRef(new THREE.Vector3(-56, 1.5, 43));
+  const poseRef = useRef<ThirdPersonPose>({
+    pilgrimPos: new THREE.Vector3(-62, 0, 47.5),
+    pilgrimYaw: 0,
+    camPos: new THREE.Vector3(-65.5, 3.0, 50.0),
+    camLook: new THREE.Vector3(-56, 1.5, 43),
+  });
   const initializedRef = useRef(false);
 
   const onCompleteRef = useRef(onSegmentComplete);
@@ -272,7 +386,7 @@ export function PracticeCameraRig({
 
   const { cameraSegment } = checkpoint;
 
-  // Sync camera & spline parameter when checkpoint changes
+  // Sync camera & pilgrim pose when checkpoint changes
   useEffect(() => {
     completedRef.current = false;
     const curve = splines[cameraSegment.splineId];
@@ -284,23 +398,28 @@ export function PracticeCameraRig({
 
     const isBus =
       cameraSegment.splineId === 'miqat_to_haram' && initialT >= 0.16 && initialT <= 0.58;
-    motionRef.current = {
-      splineId: cameraSegment.splineId,
-      t: initialT,
-      isBusMoving: isBus && playbackStatus === 'animating',
-    };
+    const pose = poseRef.current;
+    computeThirdPersonPose(cameraSegment.splineId, curve, initialT, checkpoint.scene, pose);
 
-    const pos = curve.getPointAt(Math.max(0, Math.min(1, initialT)));
-    const target = new THREE.Vector3();
-    computeLookTarget(cameraSegment.splineId, curve, initialT, pos, checkpoint.scene, target);
+    motionRef.current.splineId = cameraSegment.splineId;
+    motionRef.current.t = initialT;
+    motionRef.current.isBusMoving = isBus && playbackStatus === 'animating';
+    motionRef.current.isMoving = playbackStatus === 'animating';
+    motionRef.current.inGreenLights = false;
+    motionRef.current.pilgrimPos.copy(pose.pilgrimPos);
+    motionRef.current.pilgrimYaw = pose.pilgrimYaw;
 
     if (!initializedRef.current) {
       initializedRef.current = true;
-      camera.position.copy(pos);
-      currentLookRef.current.copy(target);
-      camera.lookAt(target);
+      camera.position.copy(pose.camPos);
+      currentLookRef.current.copy(pose.camLook);
+      camera.lookAt(pose.camLook);
       if (controlsRef.current) {
-        controlsRef.current.target.copy(target);
+        controlsRef.current.target.set(
+          pose.pilgrimPos.x,
+          pose.pilgrimPos.y + 1.35,
+          pose.pilgrimPos.z,
+        );
         controlsRef.current.update();
       }
     }
@@ -326,29 +445,37 @@ export function PracticeCameraRig({
 
   // Snap target when user skips animation or enters paused/completed state
   useEffect(() => {
-    if (playbackStatus === 'paused_at_checkpoint' || playbackStatus === 'completed') {
+    if (
+      playbackStatus === 'paused_at_checkpoint' ||
+      playbackStatus === 'completed' ||
+      playbackStatus === 'wudu_break_drill'
+    ) {
       const curve = splines[cameraSegment.splineId];
-      progressTRef.current = cameraSegment.endT;
-      motionRef.current = {
-        splineId: cameraSegment.splineId,
-        t: cameraSegment.endT,
-        isBusMoving: false,
-      };
-      const pos = curve.getPointAt(Math.max(0, Math.min(1, cameraSegment.endT)));
-      const target = new THREE.Vector3();
-      computeLookTarget(
-        cameraSegment.splineId,
-        curve,
-        cameraSegment.endT,
-        pos,
-        checkpoint.scene,
-        target,
-      );
-      camera.position.copy(pos);
-      currentLookRef.current.copy(target);
-      camera.lookAt(target);
+      const snapT =
+        playbackStatus === 'wudu_break_drill' ? progressTRef.current : cameraSegment.endT;
+      progressTRef.current = snapT;
+
+      const pose = poseRef.current;
+      computeThirdPersonPose(cameraSegment.splineId, curve, snapT, checkpoint.scene, pose);
+
+      motionRef.current.splineId = cameraSegment.splineId;
+      motionRef.current.t = snapT;
+      motionRef.current.isBusMoving = false;
+      motionRef.current.isMoving = false;
+      motionRef.current.inGreenLights = false;
+      motionRef.current.pilgrimPos.copy(pose.pilgrimPos);
+      motionRef.current.pilgrimYaw = pose.pilgrimYaw;
+
+      camera.position.copy(pose.camPos);
+      currentLookRef.current.copy(pose.camLook);
+      camera.lookAt(pose.camLook);
       if (controlsRef.current) {
-        controlsRef.current.target.copy(target);
+        // Orbit around the pilgrim when paused so dragging smoothly inspects surroundings
+        controlsRef.current.target.set(
+          pose.pilgrimPos.x,
+          pose.pilgrimPos.y + 1.35,
+          pose.pilgrimPos.z,
+        );
         controlsRef.current.update();
       }
       if (greenActiveRef.current) {
@@ -379,15 +506,22 @@ export function PracticeCameraRig({
     const { splineId, startT, endT, durationMs, greenLightRange } = cameraSegment;
     const curve = splines[splineId];
     const distance = Math.abs(endT - startT);
+    const pose = poseRef.current;
 
     if (distance < 0.0001 || durationMs <= 0) {
-      const endPos = curve.getPointAt(Math.max(0, Math.min(1, endT)));
-      computeLookTarget(splineId, curve, endT, endPos, checkpoint.scene, desiredLookRef.current);
+      computeThirdPersonPose(splineId, curve, endT, checkpoint.scene, pose);
+      motionRef.current.splineId = splineId;
+      motionRef.current.t = endT;
+      motionRef.current.isMoving = false;
+      motionRef.current.isBusMoving = false;
+      motionRef.current.pilgrimPos.copy(pose.pilgrimPos);
+      motionRef.current.pilgrimYaw = pose.pilgrimYaw;
+
       const blend = 1 - Math.exp(-8 * dt);
-      camera.position.lerp(endPos, blend);
-      currentLookRef.current.lerp(desiredLookRef.current, blend);
+      camera.position.lerp(pose.camPos, blend);
+      currentLookRef.current.lerp(pose.camLook, blend);
       camera.lookAt(currentLookRef.current);
-      if (camera.position.distanceTo(endPos) < 0.08 && !completedRef.current) {
+      if (camera.position.distanceTo(pose.camPos) < 0.12 && !completedRef.current) {
         completedRef.current = true;
         onCompleteRef.current();
       }
@@ -424,34 +558,35 @@ export function PracticeCameraRig({
     progressTRef.current = nextT;
 
     const clampedT = Math.max(0, Math.min(1, nextT));
-    motionRef.current = {
-      splineId,
-      t: clampedT,
-      isBusMoving: splineId === 'miqat_to_haram' && clampedT >= 0.16 && clampedT < 0.58,
-    };
+    computeThirdPersonPose(splineId, curve, clampedT, checkpoint.scene, pose);
 
-    curve.getPointAt(clampedT, desiredPosRef.current);
-    computeLookTarget(
-      splineId,
-      curve,
-      clampedT,
-      desiredPosRef.current,
-      checkpoint.scene,
-      desiredLookRef.current,
-    );
+    motionRef.current.splineId = splineId;
+    motionRef.current.t = clampedT;
+    motionRef.current.isBusMoving =
+      splineId === 'miqat_to_haram' && clampedT >= 0.16 && clampedT < 0.58;
+    motionRef.current.isMoving = !reachedEnd;
+    motionRef.current.inGreenLights = inGreenZone;
+    motionRef.current.pilgrimPos.copy(pose.pilgrimPos);
+    motionRef.current.pilgrimYaw = pose.pilgrimYaw;
 
-    // Smoothly interpolate back onto the guided spline after user drag-to-orbit
+    // Smoothly interpolate back onto the guided 3rd-person chase camera
     const smooth = 1 - Math.exp(-7.5 * dt);
-    camera.position.lerp(desiredPosRef.current, smooth);
-    currentLookRef.current.lerp(desiredLookRef.current, smooth);
+    camera.position.lerp(pose.camPos, smooth);
+    currentLookRef.current.lerp(pose.camLook, smooth);
     camera.lookAt(currentLookRef.current);
 
     if (controlsRef.current) {
-      controlsRef.current.target.copy(currentLookRef.current);
+      controlsRef.current.target.set(
+        pose.pilgrimPos.x,
+        pose.pilgrimPos.y + 1.35,
+        pose.pilgrimPos.z,
+      );
     }
 
     if (reachedEnd && !completedRef.current) {
       completedRef.current = true;
+      motionRef.current.isMoving = false;
+      motionRef.current.inGreenLights = false;
       if (greenActiveRef.current) {
         greenActiveRef.current = false;
         onGreenRef.current?.(false);
@@ -477,9 +612,9 @@ export function PracticeCameraRig({
       dampingFactor={0.08}
       enablePan={false}
       minDistance={2.8}
-      maxDistance={32}
+      maxDistance={26}
       minPolarAngle={0.2}
-      maxPolarAngle={Math.PI * 0.46}
+      maxPolarAngle={Math.PI * 0.45}
     />
   );
 }

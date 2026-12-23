@@ -62,6 +62,52 @@ export function getCategoryLabel(category: DuaCategory, lang: Language = 'en'): 
   return lang === 'ms' ? CATEGORY_LABELS_MS[category] : CATEGORY_LABELS[category];
 }
 
+export interface CategoryFlagTheme {
+  badgeClass: string;
+  dotClass: string;
+  borderLeftClass: string;
+}
+
+const SELF_FLAG: CategoryFlagTheme = {
+  badgeClass:
+    'border-[rgb(var(--flag-self-border)/0.65)] bg-[rgb(var(--flag-self-bg))] text-[rgb(var(--flag-self-fg))]',
+  dotClass: 'bg-[rgb(var(--flag-self-dot))]',
+  borderLeftClass: 'border-l-[rgb(var(--flag-self-dot))]',
+};
+
+const CATEGORY_FLAG_THEMES: Record<DuaCategory, CategoryFlagTheme> = {
+  verified_sunnah: {
+    badgeClass:
+      'border-[rgb(var(--flag-sunnah-border)/0.65)] bg-[rgb(var(--flag-sunnah-bg))] text-[rgb(var(--flag-sunnah-fg))]',
+    dotClass: 'bg-[rgb(var(--flag-sunnah-dot))]',
+    borderLeftClass: 'border-l-[rgb(var(--flag-sunnah-dot))]',
+  },
+  self_akhirah: SELF_FLAG,
+  self_dunia: SELF_FLAG,
+  family: {
+    badgeClass:
+      'border-[rgb(var(--flag-family-border)/0.65)] bg-[rgb(var(--flag-family-bg))] text-[rgb(var(--flag-family-fg))]',
+    dotClass: 'bg-[rgb(var(--flag-family-dot))]',
+    borderLeftClass: 'border-l-[rgb(var(--flag-family-dot))]',
+  },
+  ummah: {
+    badgeClass:
+      'border-[rgb(var(--flag-ummah-border)/0.65)] bg-[rgb(var(--flag-ummah-bg))] text-[rgb(var(--flag-ummah-fg))]',
+    dotClass: 'bg-[rgb(var(--flag-ummah-dot))]',
+    borderLeftClass: 'border-l-[rgb(var(--flag-ummah-dot))]',
+  },
+  others_requests: {
+    badgeClass:
+      'border-[rgb(var(--flag-others-border)/0.65)] bg-[rgb(var(--flag-others-bg))] text-[rgb(var(--flag-others-fg))]',
+    dotClass: 'bg-[rgb(var(--flag-others-dot))]',
+    borderLeftClass: 'border-l-[rgb(var(--flag-others-dot))]',
+  },
+};
+
+export function getCategoryFlagTheme(category: DuaCategory): CategoryFlagTheme {
+  return CATEGORY_FLAG_THEMES[category];
+}
+
 /** Every LocationPin in ritual order (matches PRD Section 5). */
 export const ALL_LOCATIONS: LocationPin[] = [
   'miqat',

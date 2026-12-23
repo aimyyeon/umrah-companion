@@ -19,7 +19,11 @@ import fiqhRulesRaw from '../../data/fiqhRules.json';
 import fiqhRulesMsRaw from '../../data/fiqhRulesMs.json';
 import { db } from '../../db/dexieDb';
 import type { Profile } from '../../context/SettingsContext';
-import { getCategoryLabel, PERSONAL_CATEGORIES } from '../../lib/duaConstants';
+import {
+  getCategoryFlagTheme,
+  getCategoryLabel,
+  PERSONAL_CATEGORIES,
+} from '../../lib/duaConstants';
 import { useT } from '../../lib/i18n';
 import type { FiqhRule, UnifiedDuaItem } from '../../types/umrah';
 import type {
@@ -498,29 +502,35 @@ export function CheckpointSheet({
               </span>
             </div>
             <ul className="space-y-1.5">
-              {personalDuas.map((item) => (
-                <li
-                  key={item.id}
-                  className="rounded-lg bg-surface px-2.5 py-2 text-xs text-fg/90"
-                >
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="rounded bg-surface-2 px-1.5 py-0.5 text-[10px] font-bold text-accent">
-                      {getCategoryLabel(item.category, lang)}
-                    </span>
-                    <span className="font-semibold text-fg">{item.title}</span>
-                    {item.requesterName && (
-                      <span className="text-[10px] text-accent">
-                        ({t('from', 'daripada')} {item.requesterName})
+              {personalDuas.map((item) => {
+                const flag = getCategoryFlagTheme(item.category);
+                return (
+                  <li
+                    key={item.id}
+                    className={`rounded-lg border border-l-4 border-line bg-surface px-2.5 py-2 text-xs text-fg/90 ${flag.borderLeftClass}`}
+                  >
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${flag.badgeClass}`}
+                      >
+                        <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${flag.dotClass}`} />
+                        {getCategoryLabel(item.category, lang)}
                       </span>
+                      <span className="font-semibold text-fg">{item.title}</span>
+                      {item.requesterName && (
+                        <span className="text-[10px] text-accent">
+                          ({t('from', 'daripada')} {item.requesterName})
+                        </span>
+                      )}
+                    </div>
+                    {item.body && (
+                      <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-fg/80">
+                        {item.body}
+                      </p>
                     )}
-                  </div>
-                  {item.body && (
-                    <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-fg/80">
-                      {item.body}
-                    </p>
-                  )}
-                </li>
-              ))}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         )}

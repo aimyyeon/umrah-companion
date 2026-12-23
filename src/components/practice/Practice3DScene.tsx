@@ -74,23 +74,35 @@ function PilgrimBus({
     if (!group) return;
 
     const { splineId, t } = motionRef.current;
-    let busT = 0.19; // Parked at Miqat boarding bay by default
+    let busT = 0.2; // Parked at Miqat boarding bay ahead of the pilgrim
+    let sideOffset = 0;
 
     if (splineId !== 'miqat_to_haram') {
-      // Once inside Tawaf / Post-Tawaf / Sa'ie / etc., bus stays parked at Haram outer plaza
-      busT = 0.61;
+      // Once inside Tawaf / Post-Tawaf / Sa'ie / etc., bus stays parked aside at Haram outer plaza
+      busT = 0.55;
+      sideOffset = 2.6;
     } else if (t < 0.16) {
-      busT = 0.19;
-    } else if (t <= 0.58) {
-      // Drive right in front of the chase camera along the Mecca highway!
-      busT = Math.min(0.61, t + 0.055);
+      busT = 0.2;
+    } else if (t < 0.58) {
+      // Drive right in front of the 3rd-person chase camera along the Mecca highway
+      busT = Math.min(0.57, t + 0.025);
     } else {
-      // Dropped off at Masjid al-Haram outer plaza
-      busT = 0.61;
+      // Dropped off at Masjid al-Haram outer plaza — parked neatly to the side so path is clear
+      busT = 0.55;
+      sideOffset = 2.6;
     }
 
     spline.getPointAt(busT, posRef.current);
     spline.getTangentAt(busT, tangentRef.current);
+
+    if (sideOffset !== 0) {
+      const tx = tangentRef.current.x;
+      const tz = tangentRef.current.z;
+      const len = Math.hypot(tx, tz) || 1;
+      // Right-hand side perpendicular to highway direction
+      posRef.current.x += (-tz / len) * sideOffset;
+      posRef.current.z += (tx / len) * sideOffset;
+    }
 
     group.position.set(posRef.current.x, 0.04, posRef.current.z);
     lookRef.current.set(
@@ -176,12 +188,280 @@ function PilgrimBus({
   );
 }
 
-function ProceduralHaramDiorama({
+/**
+ * 100% procedural stylized 3rd-person pilgrim figure.
+ * Local forward is +Z (so +X is the pilgrim's LEFT shoulder, -X is RIGHT shoulder).
+ * - Male profile: two unstitched white Ihram cloths (Izar + Rida'), uncovered head,
+ *   open sandals, and Idtiba' (right shoulder uncovered) strictly during Tawaf!
+ * - Female profile: modest full-length white/pearl Abaya/Jubah, long sleeves covering wrists,
+ *   modest draped Hijab/Khimar/Telekung over head, neck & shoulders, face uncovered (no niqab in Ihram).
+ */
+function PilgrimAvatar({
+  profile,
   checkpoint,
   isNight,
   motionRef,
 }: {
+  profile: Profile;
   checkpoint: PracticeCheckpoint;
+  isNight: boolean;
+  motionRef: MutableRefObject<PracticeMotionState>;
+}) {
+  const rootRef = useRef<THREE.Group>(null);
+  const bodyRef = useRef<THREE.Group>(null);
+  const leftArmRef = useRef<THREE.Group>(null);
+  const rightArmRef = useRef<THREE.Group>(null);
+  const phaseRef = useRef(0);
+
+  const showIdtiba = profile === 'male' && checkpoint.scene === 'tawaf';
+  const skinColor = isNight ? '#D4A57A' : '#DCAA7E';
+  const clothWhite = isNight ? '#E8E6E1' : '#FFFFFF';
+  const clothSoft = isNight ? '#D8D4CC' : '#F4F1EA';
+  const clothTrim = isNight ? '#C2B9A7' : '#DDD6C7';
+
+  useFrame((_, rawDelta) => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const motion = motionRef.current;
+    // Hide the walking pilgrim figure while seated inside the coach bus on the Mecca highway
+    const insideBus =
+      motion.splineId === 'miqat_to_haram' && motion.t >= 0.16 && motion.t < 0.58;
+    root.visible = !insideBus;
+    if (insideBus) return;
+
+    root.position.copy(motion.pilgrimPos);
+
+    // Smooth angular wrap toward target yaw
+    let deltaYaw = motion.pilgrimYaw - root.rotation.y;
+    while (deltaYaw > Math.PI) deltaYaw -= Math.PI * 2;
+    while (deltaYaw < -Math.PI) deltaYaw += Math.PI * 2;
+    const dt = Math.min(0.06, rawDelta);
+    root.rotation.y += deltaYaw * Math.min(1, dt * 12);
+
+    const body = bodyRef.current;
+    const leftArm = leftArmRef.current;
+    const rightArm = rightArmRef.current;
+
+    if (motion.isMoving) {
+      const jogging = profile === 'male' && motion.inGreenLights;
+      const rate = jogging ? 11.5 : 6.4;
+      const swing = jogging ? 0.58 : 0.3;
+      const bob = jogging ? 0.065 : 0.028;
+      phaseRef.current += dt * rate;
+      const s = Math.sin(phaseRef.current);
+      if (body) body.position.y = Math.abs(s) * bob;
+      if (leftArm) leftArm.rotation.x = s * swing;
+      if (rightArm) rightArm.rotation.x = -s * swing;
+    } else {
+      const damp = Math.min(1, dt * 10);
+      if (body) body.position.y += (0 - body.position.y) * damp;
+      if (leftArm) leftArm.rotation.x += (0 - leftArm.rotation.x) * damp;
+      if (rightArm) rightArm.rotation.x += (0 - rightArm.rotation.x) * damp;
+    }
+  });
+
+  return (
+    <group ref={rootRef}>
+      {/* Ground contact shadow disc so pilgrim reads clearly over marble & floor lines */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
+        <circleGeometry args={[0.38, 24]} />
+        <meshBasicMaterial color="#000000" transparent opacity={isNight ? 0.42 : 0.22} />
+      </mesh>
+
+      <group ref={bodyRef}>
+        {profile === 'male' ? (
+          /* ================= MALE PILGRIM IN IHRAM ================= */
+          <>
+            {/* Open sandals & ankles */}
+            {[-0.11, 0.11].map((x) => (
+              <group key={x} position={[x, 0, 0]}>
+                <mesh position={[0, 0.03, 0.03]}>
+                  <boxGeometry args={[0.11, 0.05, 0.24]} />
+                  <meshStandardMaterial color="#78350F" roughness={0.85} />
+                </mesh>
+                <mesh position={[0, 0.1, 0]}>
+                  <cylinderGeometry args={[0.052, 0.05, 0.12, 10]} />
+                  <meshStandardMaterial color={skinColor} roughness={0.75} />
+                </mesh>
+              </group>
+            ))}
+
+            {/* Lower Ihram wrap (Izar) — unstitched white cloth waist to above ankles */}
+            <mesh position={[0, 0.54, 0]}>
+              <cylinderGeometry args={[0.23, 0.27, 0.82, 20]} />
+              <meshStandardMaterial color={clothWhite} roughness={0.82} />
+            </mesh>
+            {/* Ihram waist fold / belt */}
+            <mesh position={[0, 0.94, 0]}>
+              <cylinderGeometry args={[0.24, 0.24, 0.08, 20]} />
+              <meshStandardMaterial color={clothTrim} roughness={0.8} />
+            </mesh>
+
+            {/* Torso base */}
+            <mesh position={[0, 1.18, 0]}>
+              <cylinderGeometry args={[0.22, 0.21, 0.44, 18]} />
+              <meshStandardMaterial
+                color={showIdtiba ? skinColor : clothWhite}
+                roughness={0.8}
+              />
+            </mesh>
+
+            {/* Upper Ihram wrap (Rida') */}
+            {showIdtiba ? (
+              /* Idtiba' during Tawaf: diagonal white wrap over LEFT (+X) shoulder, RIGHT (-X) shoulder uncovered */
+              <>
+                <mesh position={[0.04, 1.19, 0]} rotation={[0, 0, -0.48]}>
+                  <boxGeometry args={[0.3, 0.56, 0.42]} />
+                  <meshStandardMaterial color={clothWhite} roughness={0.82} />
+                </mesh>
+                {/* Left shoulder drape (+X) */}
+                <mesh position={[0.19, 1.35, 0]}>
+                  <sphereGeometry args={[0.135, 14, 12]} />
+                  <meshStandardMaterial color={clothWhite} roughness={0.82} />
+                </mesh>
+                {/* Uncovered right shoulder (-X) */}
+                <mesh position={[-0.22, 1.33, 0]}>
+                  <sphereGeometry args={[0.1, 14, 12]} />
+                  <meshStandardMaterial color={skinColor} roughness={0.75} />
+                </mesh>
+              </>
+            ) : (
+              /* Both shoulders draped with white Rida' outside Tawaf */
+              <>
+                <mesh position={[0, 1.24, 0]}>
+                  <cylinderGeometry args={[0.26, 0.24, 0.38, 20]} />
+                  <meshStandardMaterial color={clothWhite} roughness={0.82} />
+                </mesh>
+                <mesh position={[0, 1.4, 0]} scale={[1.25, 0.48, 0.85]}>
+                  <sphereGeometry args={[0.24, 16, 12]} />
+                  <meshStandardMaterial color={clothSoft} roughness={0.82} />
+                </mesh>
+              </>
+            )}
+
+            {/* Left Arm (+X) */}
+            <group ref={leftArmRef} position={[0.27, 1.32, 0]}>
+              <mesh position={[0, -0.14, 0]}>
+                <cylinderGeometry args={[0.068, 0.062, 0.24, 12]} />
+                <meshStandardMaterial color={clothWhite} roughness={0.82} />
+              </mesh>
+              <mesh position={[0, -0.34, 0.02]}>
+                <cylinderGeometry args={[0.054, 0.045, 0.26, 10]} />
+                <meshStandardMaterial color={skinColor} roughness={0.75} />
+              </mesh>
+            </group>
+
+            {/* Right Arm (-X) */}
+            <group ref={rightArmRef} position={[-0.27, 1.32, 0]}>
+              <mesh position={[0, -0.14, 0]}>
+                <cylinderGeometry args={[0.068, 0.062, 0.24, 12]} />
+                <meshStandardMaterial
+                  color={showIdtiba ? skinColor : clothWhite}
+                  roughness={0.8}
+                />
+              </mesh>
+              <mesh position={[0, -0.34, 0.02]}>
+                <cylinderGeometry args={[0.054, 0.045, 0.26, 10]} />
+                <meshStandardMaterial color={skinColor} roughness={0.75} />
+              </mesh>
+            </group>
+
+            {/* Neck & Uncovered Head (Male Ihram — no cap/head covering) */}
+            <mesh position={[0, 1.44, 0]}>
+              <cylinderGeometry args={[0.07, 0.08, 0.1, 12]} />
+              <meshStandardMaterial color={skinColor} roughness={0.75} />
+            </mesh>
+            <mesh position={[0, 1.6, 0]}>
+              <sphereGeometry args={[0.165, 18, 16]} />
+              <meshStandardMaterial color={skinColor} roughness={0.72} />
+            </mesh>
+            {/* Dark hair cap on top & back of head */}
+            <mesh position={[0, 1.63, -0.025]}>
+              <sphereGeometry args={[0.168, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.58]} />
+              <meshStandardMaterial color="#1C1917" roughness={0.9} />
+            </mesh>
+          </>
+        ) : (
+          /* ================= FEMALE PILGRIM IN MODEST ABAYA & HIJAB/TELEKUNG ================= */
+          <>
+            {/* Modest closed footwear */}
+            {[-0.1, 0.1].map((x) => (
+              <mesh key={x} position={[x, 0.035, 0.03]}>
+                <boxGeometry args={[0.1, 0.06, 0.22]} />
+                <meshStandardMaterial color="#334155" roughness={0.85} />
+              </mesh>
+            ))}
+
+            {/* Flowing full-length modest white/pearl Abaya / Jubah */}
+            <mesh position={[0, 0.68, 0]}>
+              <cylinderGeometry args={[0.2, 0.36, 1.24, 24]} />
+              <meshStandardMaterial color={clothSoft} roughness={0.82} />
+            </mesh>
+            {/* Subtle hem trim */}
+            <mesh position={[0, 0.09, 0]}>
+              <cylinderGeometry args={[0.355, 0.365, 0.05, 24]} />
+              <meshStandardMaterial color={clothTrim} roughness={0.8} />
+            </mesh>
+
+            {/* Long loose modest sleeves + exposed hands (no gloves in Ihram) */}
+            <group ref={leftArmRef} position={[0.24, 1.27, 0]}>
+              <mesh position={[0.02, -0.22, 0]}>
+                <cylinderGeometry args={[0.075, 0.085, 0.44, 12]} />
+                <meshStandardMaterial color={clothSoft} roughness={0.82} />
+              </mesh>
+              <mesh position={[0.02, -0.47, 0.02]}>
+                <sphereGeometry args={[0.048, 10, 10]} />
+                <meshStandardMaterial color={skinColor} roughness={0.75} />
+              </mesh>
+            </group>
+
+            <group ref={rightArmRef} position={[-0.24, 1.27, 0]}>
+              <mesh position={[-0.02, -0.22, 0]}>
+                <cylinderGeometry args={[0.075, 0.085, 0.44, 12]} />
+                <meshStandardMaterial color={clothSoft} roughness={0.82} />
+              </mesh>
+              <mesh position={[-0.02, -0.47, 0.02]}>
+                <sphereGeometry args={[0.048, 10, 10]} />
+                <meshStandardMaterial color={skinColor} roughness={0.75} />
+              </mesh>
+            </group>
+
+            {/* Draped Hijab / Khimar / Telekung covering shoulders, upper back, neck & chest */}
+            <mesh position={[0, 1.2, 0]}>
+              <cylinderGeometry args={[0.17, 0.34, 0.46, 24]} />
+              <meshStandardMaterial color={clothWhite} roughness={0.78} />
+            </mesh>
+            {/* Back khimar rounded hem drape */}
+            <mesh position={[0, 1.0, -0.04]} scale={[1.05, 0.5, 0.95]}>
+              <sphereGeometry args={[0.32, 18, 12, 0, Math.PI * 2, Math.PI * 0.45, Math.PI * 0.55]} />
+              <meshStandardMaterial color={clothWhite} roughness={0.78} />
+            </mesh>
+            {/* Hijab head wrap */}
+            <mesh position={[0, 1.56, -0.01]}>
+              <sphereGeometry args={[0.185, 20, 18]} />
+              <meshStandardMaterial color={clothWhite} roughness={0.78} />
+            </mesh>
+            {/* Uncovered face (+Z front — no niqab in Ihram) */}
+            <mesh position={[0, 1.55, 0.095]} scale={[0.78, 0.88, 0.65]}>
+              <sphereGeometry args={[0.145, 16, 14]} />
+              <meshStandardMaterial color={skinColor} roughness={0.72} />
+            </mesh>
+          </>
+        )}
+      </group>
+    </group>
+  );
+}
+
+function ProceduralHaramDiorama({
+  checkpoint,
+  profile,
+  isNight,
+  motionRef,
+}: {
+  checkpoint: PracticeCheckpoint;
+  profile: Profile;
   isNight: boolean;
   motionRef: MutableRefObject<PracticeMotionState>;
 }) {
@@ -281,6 +561,9 @@ function ProceduralHaramDiorama({
         pathActive: '#2E7D32',
       };
 
+  const isMiqat = checkpoint.scene === 'miqat';
+  const showHaramInterior = !isMiqat;
+  const showHaramEntrance = !isMiqat || checkpoint.id === '1c_talbiyah';
   const isTawaf = checkpoint.scene === 'tawaf' || checkpoint.scene === 'tawaf_wada';
   const isSai = checkpoint.scene === 'sai' || checkpoint.scene === 'tahallul';
 
@@ -294,9 +577,9 @@ function ProceduralHaramDiorama({
 
   return (
     <group>
-      {/* Sky / Background & wide atmospheric fog so Miqat sits clearly outside Mecca */}
+      {/* Sky / Background & atmospheric fog (tighter horizon haze at Miqat so Mecca feels truly far away) */}
       <color attach="background" args={[colors.sky]} />
-      <fog attach="fog" args={[colors.sky, 48, 125]} />
+      <fog attach="fog" args={[colors.sky, isMiqat ? 34 : 48, isMiqat ? 88 : 125]} />
 
       {/* Lighting — calm Sunlight or gentle OLED Night */}
       <ambientLight intensity={isNight ? 0.55 : 0.9} />
@@ -410,61 +693,97 @@ function ProceduralHaramDiorama({
         />
       </group>
 
-      {/* ================= ANIMATED PROCEDURAL PILGRIM BUS ================= */}
+      {/* ================= ANIMATED PROCEDURAL PILGRIM BUS & 3RD-PERSON PILGRIM ================= */}
       <PilgrimBus spline={splines.miqat_to_haram} motionRef={motionRef} isNight={isNight} />
+      <PilgrimAvatar
+        profile={profile}
+        checkpoint={checkpoint}
+        isNight={isNight}
+        motionRef={motionRef}
+      />
+
+      {/* Distant desert mountains/dunes visible during Miqat (emphasizes distance from Masjid al-Haram) */}
+      {isMiqat && (
+        <group>
+          {(
+            [
+              [-28, 8, 52, 16, 7],
+              [-52, 6, 12, 18, 6],
+              [-14, 7, 22, 14, 6.5],
+              [-76, 8, 28, 17, 7.5],
+              [-36, 5, 62, 15, 5.5],
+            ] as const
+          ).map(([hx, hy, hz, r, h], idx) => (
+            <mesh key={idx} position={[hx, hy / 2 - 0.5, hz]}>
+              <coneGeometry args={[r, h, 7]} />
+              <meshStandardMaterial
+                color={isNight ? '#1A1815' : '#DFD5C3'}
+                roughness={0.96}
+              />
+            </mesh>
+          ))}
+        </group>
+      )}
 
       {/* ================= GRAND MASJID AL-HARAM OUTER PLAZA & ENTRANCE COLONNADE ================= */}
-      {/* Outer Masjid al-Haram Marble Courtyard extending far out to radius 22 */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.015, 0]}>
-        <circleGeometry args={[22.5, 64]} />
-        <meshStandardMaterial color={colors.outerPlaza} roughness={0.86} />
-      </mesh>
-
-      {/* Grand Haram Entrance Archway / Colonnade at (-16.8, 0, 15.0) — ~22.5 units from Kaaba! */}
-      <group position={[-16.8, 0, 15.0]} rotation={[0, entranceYaw, 0]}>
-        {/* Flanking marble colonnade walls & columns framing the distant Kaaba */}
-        {[-6.5, -4.3, -2.4, 2.4, 4.3, 6.5].map((cx) => (
-          <mesh key={cx} position={[cx, 2.6, 0]}>
-            <cylinderGeometry args={[0.34, 0.4, 5.2, 16]} />
-            <meshStandardMaterial color={colors.colonnade} roughness={0.65} />
+      {showHaramEntrance && (
+        <>
+          {/* Outer Masjid al-Haram Marble Courtyard extending far out to radius 22 */}
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.015, 0]}>
+            <circleGeometry args={[22.5, 64]} />
+            <meshStandardMaterial color={colors.outerPlaza} roughness={0.86} />
           </mesh>
-        ))}
-        {/* Upper arcade beam */}
-        <mesh position={[0, 5.4, 0]}>
-          <boxGeometry args={[14.2, 0.75, 1.1]} />
-          <meshStandardMaterial color={colors.colonnade} roughness={0.65} />
-        </mesh>
-        {/* Gold entrance frieze band */}
-        <mesh position={[0, 5.85, 0]}>
-          <boxGeometry args={[14.3, 0.2, 1.15]} />
-          <meshStandardMaterial
-            color="#D4A017"
-            emissive="#D4A017"
-            emissiveIntensity={isNight ? 0.35 : 0.1}
-            metalness={0.45}
-          />
-        </mesh>
-        {/* Twin stylized Haram minarets flanking the entrance */}
-        {[-7.2, 7.2].map((mx) => (
-          <group key={mx} position={[mx, 0, 0]}>
-            <mesh position={[0, 5.5, 0]}>
-              <cylinderGeometry args={[0.42, 0.55, 11.0, 16]} />
+
+          {/* Grand Haram Entrance Archway / Colonnade at (-16.8, 0, 15.0) — ~22.5 units from Kaaba! */}
+          <group position={[-16.8, 0, 15.0]} rotation={[0, entranceYaw, 0]}>
+            {/* Flanking marble colonnade walls & columns framing the distant Kaaba */}
+            {[-6.5, -4.3, -2.4, 2.4, 4.3, 6.5].map((cx) => (
+              <mesh key={cx} position={[cx, 2.6, 0]}>
+                <cylinderGeometry args={[0.34, 0.4, 5.2, 16]} />
+                <meshStandardMaterial color={colors.colonnade} roughness={0.65} />
+              </mesh>
+            ))}
+            {/* Upper arcade beam */}
+            <mesh position={[0, 5.4, 0]}>
+              <boxGeometry args={[14.2, 0.75, 1.1]} />
               <meshStandardMaterial color={colors.colonnade} roughness={0.65} />
             </mesh>
-            <mesh position={[0, 11.4, 0]}>
-              <coneGeometry args={[0.48, 1.2, 16]} />
-              <meshStandardMaterial color="#D4A017" roughness={0.35} metalness={0.55} />
+            {/* Gold entrance frieze band */}
+            <mesh position={[0, 5.85, 0]}>
+              <boxGeometry args={[14.3, 0.2, 1.15]} />
+              <meshStandardMaterial
+                color="#D4A017"
+                emissive="#D4A017"
+                emissiveIntensity={isNight ? 0.35 : 0.1}
+                metalness={0.45}
+              />
             </mesh>
+            {/* Twin stylized Haram minarets flanking the entrance */}
+            {[-7.2, 7.2].map((mx) => (
+              <group key={mx} position={[mx, 0, 0]}>
+                <mesh position={[0, 5.5, 0]}>
+                  <cylinderGeometry args={[0.42, 0.55, 11.0, 16]} />
+                  <meshStandardMaterial color={colors.colonnade} roughness={0.65} />
+                </mesh>
+                <mesh position={[0, 11.4, 0]}>
+                  <coneGeometry args={[0.48, 1.2, 16]} />
+                  <meshStandardMaterial color="#D4A017" roughness={0.35} metalness={0.55} />
+                </mesh>
+              </group>
+            ))}
+            <LandmarkLabel
+              position={[0, 6.7, 0]}
+              label={t('Masjid al-Haram Entrance', 'Pintu Masuk Masjidil Haram')}
+              tone="gold"
+            />
           </group>
-        ))}
-        <LandmarkLabel
-          position={[0, 6.7, 0]}
-          label={t('Masjid al-Haram Entrance', 'Pintu Masuk Masjidil Haram')}
-          tone="gold"
-        />
-      </group>
+        </>
+      )}
 
-      {/* ================= INNER MATAF MARBLE FLOOR ================= */}
+      {/* ================= MASJID AL-HARAM INTERIOR (HIDDEN AT MIQAT UNTIL HARAM ENTRY!) ================= */}
+      {showHaramInterior && (
+        <group>
+          {/* ================= INNER MATAF MARBLE FLOOR ================= */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
         <circleGeometry args={[12.5, 64]} />
         <meshStandardMaterial color={colors.marble} roughness={0.82} />
@@ -733,6 +1052,8 @@ function ProceduralHaramDiorama({
           emissiveIntensity={isSai ? (isNight ? 0.35 : 0.1) : 0}
         />
       </mesh>
+        </group>
+      )}
     </group>
   );
 }
@@ -755,6 +1076,10 @@ export function Practice3DScene({
     splineId: checkpoint.cameraSegment.splineId,
     t: checkpoint.cameraSegment.startT,
     isBusMoving: false,
+    isMoving: false,
+    inGreenLights: false,
+    pilgrimPos: new THREE.Vector3(-62.0, 0, 47.5),
+    pilgrimYaw: 0,
   });
 
   const handleCreated = useCallback(
@@ -802,12 +1127,13 @@ export function Practice3DScene({
     <div className="relative h-full w-full overflow-hidden">
       <Canvas
         dpr={[1, 1.75]}
-        camera={{ fov: 50, near: 0.1, far: 200, position: [-62.0, 2.8, 47.5] }}
+        camera={{ fov: 50, near: 0.1, far: 200, position: [-65.5, 3.0, 50.0] }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
         onCreated={handleCreated}
       >
         <ProceduralHaramDiorama
           checkpoint={checkpoint}
+          profile={profile}
           isNight={isNight}
           motionRef={motionRef}
         />

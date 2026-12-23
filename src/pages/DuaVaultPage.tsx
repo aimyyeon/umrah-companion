@@ -20,6 +20,7 @@ import {
 } from '../db/duaRepository';
 import {
   ALL_CATEGORIES,
+  getCategoryFlagTheme,
   getCategoryLabel,
   getDuaGroupRank,
   matchesDuaQuery,
@@ -451,6 +452,7 @@ export default function DuaVaultPage() {
                       key={c}
                       label={getCategoryLabel(c, lang)}
                       count={count}
+                      dotClass={getCategoryFlagTheme(c).dotClass}
                       selected={effectiveCategory === c}
                       onClick={() => setCategory(c)}
                     />
@@ -657,11 +659,13 @@ export default function DuaVaultPage() {
 function FilterChip({
   label,
   count,
+  dotClass,
   selected,
   onClick,
 }: {
   label: string;
   count: number;
+  dotClass?: string;
   selected: boolean;
   onClick: () => void;
 }) {
@@ -677,6 +681,15 @@ function FilterChip({
           : 'border-line bg-surface text-muted hover:text-fg',
       ].join(' ')}
     >
+      {dotClass && (
+        <span
+          aria-hidden="true"
+          className={[
+            'h-2 w-2 shrink-0 rounded-full',
+            selected ? 'bg-accent-fg' : dotClass,
+          ].join(' ')}
+        />
+      )}
       {label}
       <span className="text-[11px] font-bold tabular-nums opacity-70">{count}</span>
     </button>

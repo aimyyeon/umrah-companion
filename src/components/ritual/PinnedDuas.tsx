@@ -2,7 +2,12 @@ import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { LockKeyhole, Pencil, Plus } from 'lucide-react';
 import { db } from '../../db/dexieDb';
-import { ALL_CATEGORIES, localizeDuaForDisplay } from '../../lib/duaConstants';
+import {
+  ALL_CATEGORIES,
+  getCategoryFlagTheme,
+  getCategoryLabel,
+  localizeDuaForDisplay,
+} from '../../lib/duaConstants';
 import { useT } from '../../lib/i18n';
 import { ArabicText } from '../ArabicText';
 import { DuaEditorSheet } from '../duas/DuaEditorSheet';
@@ -154,11 +159,25 @@ function RitualDuaCard({
   const display = localizeDuaForDisplay(dua, lang);
   const title = display.title.trim() || t('Untitled dua', 'Doa tanpa tajuk');
   const isSeeded = !dua.isCustom;
+  const flag = getCategoryFlagTheme(dua.category);
 
   return (
-    <article className="rounded-xl border border-line bg-bg p-3.5">
+    <article
+      className={[
+        'rounded-xl border border-line bg-bg p-3.5',
+        !isSeeded ? `border-l-4 ${flag.borderLeftClass}` : '',
+      ].join(' ')}
+    >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
+          {!isSeeded && (
+            <span
+              className={`mb-1 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${flag.badgeClass}`}
+            >
+              <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${flag.dotClass}`} />
+              {getCategoryLabel(dua.category, lang)}
+            </span>
+          )}
           <h4 className="text-sm font-bold leading-snug break-words">{title}</h4>
           {display.requesterName && (
             <p className="mt-0.5 text-xs text-muted">

@@ -3,6 +3,7 @@ import { ArabicText } from '../ArabicText';
 import { Sheet } from '../Sheet';
 import { TextSizeButton } from '../TextSizeButton';
 import {
+  getCategoryFlagTheme,
   getCategoryLabel,
   getLocationLabel,
   localizeDuaForDisplay,
@@ -31,6 +32,7 @@ export function DuaPreviewSheet({
   const title = display.title.trim() || t('Untitled dua', 'Doa tanpa tajuk');
   const isSeeded = !dua.isCustom;
   const isCompleted = dua.isCompleted;
+  const flag = getCategoryFlagTheme(dua.category);
 
   // Primary readable text shown directly below the Arabic script
   const mainBody = display.body?.trim() || '';
@@ -88,7 +90,10 @@ export function DuaPreviewSheet({
                 {t('Verified', 'Sahih')}
               </span>
             )}
-            <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-muted">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${flag.badgeClass}`}
+            >
+              <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${flag.dotClass}`} />
               {getCategoryLabel(dua.category, lang)}
             </span>
             {dua.pinnedLocations.map((loc) => (
