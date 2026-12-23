@@ -33,11 +33,11 @@ export interface PracticeCameraRigProps {
 
 const EYE_HEIGHT = 1.65;
 const TAWAF_CX = 0;
-const TAWAF_CZ = -0.5;
-const TAWAF_RX = 6.2;
-const TAWAF_RZ = 6.6;
-const WADA_RX = 7.6;
-const WADA_RZ = 7.8;
+const TAWAF_CZ = 0;
+const TAWAF_RX = 9.4;
+const TAWAF_RZ = 9.6;
+const WADA_RX = 11.4;
+const WADA_RZ = 11.6;
 
 /**
  * Generates deterministic 3D spline curves matching every `PracticeSplineId`.
@@ -90,16 +90,16 @@ export function buildPracticeSplines(): Record<PracticeSplineId, THREE.CatmullRo
   }
 
   // Full journey from Miqat outside Mecca -> Bus highway across Tanah Haram border
-  // -> Outer Haram Entrance Colonnade (First Sight far away!) -> Walk across Mataf to Hajar Aswad
+  // -> Outer Haram Entrance Colonnade (First Sight across spacious courtyard!) -> Walk across Mataf to Hajar Aswad
   const miqatToHaram = new THREE.CatmullRomCurve3(
     [
-      new THREE.Vector3(-62.0, 2.8, 47.5), // t=0.00: Miqat prayer gate (outside Mecca)
-      new THREE.Vector3(-56.0, 2.5, 43.0), // t~0.10: Miqat Niyyah & bus bay
-      new THREE.Vector3(-48.5, 3.0, 37.5), // t~0.22: Departing Miqat by bus
-      new THREE.Vector3(-37.0, 3.4, 29.0), // t~0.38: Crossing Tanah Haram border arch
-      new THREE.Vector3(-24.5, 2.8, 20.0), // t~0.58: Haram Outer Bus Drop-off Plaza
-      new THREE.Vector3(-14.6, 1.95, 13.2), // t~0.74: Inside Grand Haram Entrance (First Sight!)
-      new THREE.Vector3(-5.5, 1.75, 8.6), // t~0.88: Crossing wide Mataf courtyard
+      new THREE.Vector3(-76.0, 2.8, 60.0), // t=0.00: Miqat prayer gate (outside Mecca)
+      new THREE.Vector3(-69.5, 2.5, 55.0), // t~0.10: Miqat Niyyah & bus bay
+      new THREE.Vector3(-61.5, 3.0, 49.0), // t~0.22: Departing Miqat by bus
+      new THREE.Vector3(-49.0, 3.4, 39.5), // t~0.38: Crossing Tanah Haram border arch
+      new THREE.Vector3(-34.5, 2.8, 29.0), // t~0.58: Haram Outer Bus Drop-off Plaza
+      new THREE.Vector3(-21.2, 1.95, 19.2), // t~0.74: Inside Grand Haram Entrance (First Sight!)
+      new THREE.Vector3(-7.5, 1.75, 12.2), // t~0.88: Crossing wide Mataf courtyard
       new THREE.Vector3(tawafStart.x, EYE_HEIGHT, tawafStart.z), // t=1.00: Hajar Aswad start line
     ],
     false,
@@ -111,40 +111,40 @@ export function buildPracticeSplines(): Record<PracticeSplineId, THREE.CatmullRo
   const haramToSai = new THREE.CatmullRomCurve3(
     [
       new THREE.Vector3(tawafStart.x, EYE_HEIGHT, tawafStart.z),
-      new THREE.Vector3(6.6, EYE_HEIGHT, 0.5),
-      new THREE.Vector3(9.4, EYE_HEIGHT, 4.4),
-      new THREE.Vector3(12.6, 1.85, 8.8),
-      new THREE.Vector3(15.5, 2.25, 11.8),
+      new THREE.Vector3(10.2, EYE_HEIGHT, 0.8),
+      new THREE.Vector3(15.4, EYE_HEIGHT, 7.6),
+      new THREE.Vector3(20.2, 1.85, 13.8),
+      new THREE.Vector3(24.5, 2.25, 18.0),
     ],
     false,
     'catmullrom',
     0.5,
   );
 
-  // Mas'a outbound lane: Safa (z=+11.8) -> Green Lights (z=+3.4..-3.4) -> Marwa (z=-11.8)
+  // Mas'a outbound lane: Safa (z=+18.0) -> Green Lights (z=+5.5..-5.5) -> Marwa (z=-18.0)
   const saiOutbound = new THREE.CatmullRomCurve3(
     [
-      new THREE.Vector3(15.5, 2.25, 11.8),
-      new THREE.Vector3(14.3, EYE_HEIGHT, 8.4),
-      new THREE.Vector3(14.3, EYE_HEIGHT, 3.4),
-      new THREE.Vector3(14.3, EYE_HEIGHT, -3.4),
-      new THREE.Vector3(14.3, EYE_HEIGHT, -8.4),
-      new THREE.Vector3(15.5, 2.25, -11.8),
+      new THREE.Vector3(24.5, 2.25, 18.0),
+      new THREE.Vector3(22.7, EYE_HEIGHT, 13.0),
+      new THREE.Vector3(22.7, EYE_HEIGHT, 5.5),
+      new THREE.Vector3(22.7, EYE_HEIGHT, -5.5),
+      new THREE.Vector3(22.7, EYE_HEIGHT, -13.0),
+      new THREE.Vector3(24.5, 2.25, -18.0),
     ],
     false,
     'catmullrom',
     0.35,
   );
 
-  // Mas'a return lane: Marwa (z=-11.8) -> Green Lights -> Safa (z=+11.8)
+  // Mas'a return lane: Marwa (z=-18.0) -> Green Lights -> Safa (z=+18.0)
   const saiReturn = new THREE.CatmullRomCurve3(
     [
-      new THREE.Vector3(15.5, 2.25, -11.8),
-      new THREE.Vector3(16.7, EYE_HEIGHT, -8.4),
-      new THREE.Vector3(16.7, EYE_HEIGHT, -3.4),
-      new THREE.Vector3(16.7, EYE_HEIGHT, 3.4),
-      new THREE.Vector3(16.7, EYE_HEIGHT, 8.4),
-      new THREE.Vector3(15.5, 2.25, 11.8),
+      new THREE.Vector3(24.5, 2.25, -18.0),
+      new THREE.Vector3(26.3, EYE_HEIGHT, -13.0),
+      new THREE.Vector3(26.3, EYE_HEIGHT, -5.5),
+      new THREE.Vector3(26.3, EYE_HEIGHT, 5.5),
+      new THREE.Vector3(26.3, EYE_HEIGHT, 13.0),
+      new THREE.Vector3(24.5, 2.25, 18.0),
     ],
     false,
     'catmullrom',
@@ -337,16 +337,16 @@ function computeThirdPersonPose(
   }
   out.pilgrimYaw = Math.atan2(_forward.x, _forward.z);
 
-  const backDist = 4.25;
-  // Keep corridor camera height around 2.95 so it glides cleanly below the 4.15 Green Light arch beams
-  const camHeight = 2.95 + qiblaBlend * 0.35;
+  const backDist = 4.5;
+  // Keep corridor camera height around 3.15 so it glides cleanly below the 4.6 Green Light arch beams
+  const camHeight = 3.15 + qiblaBlend * 0.35;
   out.camPos.copy(out.pilgrimPos).addScaledVector(_forward, -backDist);
   out.camPos.y = floorY + camHeight;
 
-  const corridorLook = out.pilgrimPos.clone().addScaledVector(_tangent, 5.8);
-  corridorLook.y = floorY + 1.2;
-  const kaabaLook = new THREE.Vector3(0, 1.9, 0).lerp(out.pilgrimPos, 0.35);
-  kaabaLook.y = 1.65;
+  const corridorLook = out.pilgrimPos.clone().addScaledVector(_tangent, 7.0);
+  corridorLook.y = floorY + 1.25;
+  const kaabaLook = new THREE.Vector3(0, 2.1, 0).lerp(out.pilgrimPos, 0.35);
+  kaabaLook.y = 1.75;
   out.camLook.lerpVectors(corridorLook, kaabaLook, qiblaBlend);
 }
 
@@ -368,12 +368,12 @@ export function PracticeCameraRig({
   const completedRef = useRef(false);
   const greenActiveRef = useRef(false);
   const busActiveRef = useRef(false);
-  const currentLookRef = useRef(new THREE.Vector3(-56, 1.5, 43));
+  const currentLookRef = useRef(new THREE.Vector3(-70, 1.5, 55));
   const poseRef = useRef<ThirdPersonPose>({
-    pilgrimPos: new THREE.Vector3(-62, 0, 47.5),
+    pilgrimPos: new THREE.Vector3(-76, 0, 60),
     pilgrimYaw: 0,
-    camPos: new THREE.Vector3(-65.5, 3.0, 50.0),
-    camLook: new THREE.Vector3(-56, 1.5, 43),
+    camPos: new THREE.Vector3(-79.5, 3.0, 62.5),
+    camLook: new THREE.Vector3(-70, 1.5, 55),
   });
   const initializedRef = useRef(false);
 

@@ -40,9 +40,9 @@ function LandmarkLabel({
           : 'border-line bg-surface/90 text-fg';
 
   return (
-    <Html position={position} center distanceFactor={16} zIndexRange={[10, 0]}>
+    <Html position={position} center distanceFactor={13} zIndexRange={[10, 0]}>
       <span
-        className={`pointer-events-none whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-bold shadow-sm backdrop-blur-sm ${toneClass}`}
+        className={`pointer-events-none whitespace-nowrap rounded-full border px-1.5 py-0.5 text-[9.5px] font-bold shadow-sm backdrop-blur-sm ${toneClass}`}
       >
         {label}
       </span>
@@ -567,45 +567,55 @@ function ProceduralHaramDiorama({
   const isTawaf = checkpoint.scene === 'tawaf' || checkpoint.scene === 'tawaf_wada';
   const isSai = checkpoint.scene === 'sai' || checkpoint.scene === 'tahallul';
 
-  // Exact highway geometry & perpendicular archway yaw from Miqat (-62, 47.5) -> Haram Plaza (-24.5, 20)
-  const roadDx = -24.5 - -62.0;
-  const roadDz = 20.0 - 47.5;
+  // Context-aware label visibility so distant labels from other stages never overlap
+  const showMiqatLabels = isMiqat;
+  const showEntranceLabel = checkpoint.scene === 'haram_entry' || checkpoint.id === '1c_talbiyah';
+  const showKaabaLabel = showHaramInterior;
+  const showTawafCornerLabels = isTawaf || checkpoint.scene === 'haram_entry';
+  const showHijrLabel = isTawaf;
+  const showMaqamLabel = isTawaf || checkpoint.scene === 'maqam_ibrahim';
+  const showZamzamLabel = checkpoint.scene === 'zamzam';
+  const showSaiLabels = isSai || checkpoint.scene === 'zamzam';
+
+  // Exact highway geometry & perpendicular archway yaw from Miqat (-76, 60) -> Haram Plaza (-34.5, 29)
+  const roadDx = -34.5 - -76.0;
+  const roadDz = 29.0 - 60.0;
   const roadLength = Math.hypot(roadDx, roadDz);
   const roadPlaneRotZ = Math.atan2(-roadDz, roadDx); // plane +X aligns with (roadDx, roadDz)
   const roadYaw = Math.atan2(roadDx, roadDz); // group +Z aligns directly down the highway
-  const entranceYaw = Math.atan2(16.8, -15.0); // entrance colonnade faces directly toward Kaaba (0,0,0)
+  const entranceYaw = Math.atan2(24.0, -21.5); // entrance colonnade faces directly toward Kaaba (0,0,0)
 
   return (
     <group>
       {/* Sky / Background & atmospheric fog (tighter horizon haze at Miqat so Mecca feels truly far away) */}
       <color attach="background" args={[colors.sky]} />
-      <fog attach="fog" args={[colors.sky, isMiqat ? 34 : 48, isMiqat ? 88 : 125]} />
+      <fog attach="fog" args={[colors.sky, isMiqat ? 38 : 60, isMiqat ? 96 : 155]} />
 
       {/* Lighting — calm Sunlight or gentle OLED Night */}
       <ambientLight intensity={isNight ? 0.55 : 0.9} />
       <directionalLight
-        position={[18, 28, 16]}
+        position={[22, 32, 20]}
         intensity={isNight ? 0.85 : 1.15}
         color={isNight ? '#E2E8F0' : '#FFFDF7'}
       />
       <directionalLight
-        position={[-24, 14, 20]}
+        position={[-28, 16, 24]}
         intensity={isNight ? 0.35 : 0.4}
         color={isNight ? '#34D399' : '#FDE68A'}
       />
 
       {/* Wide Ground Terrain (covers Miqat outside Mecca -> Masjid al-Haram -> Mas'a) */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-20, -0.04, 15]}>
-        <planeGeometry args={[240, 240]} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-25, -0.04, 18]}>
+        <planeGeometry args={[300, 300]} />
         <meshStandardMaterial color={colors.desert} roughness={0.96} />
       </mesh>
 
       {/* ================= MECCA HIGHWAY (MIQAT -> HARAM OUTER PLAZA) ================= */}
       <mesh
-        position={[-43.25, -0.01, 33.75]}
+        position={[-55.25, -0.01, 44.5]}
         rotation={[-Math.PI / 2, 0, roadPlaneRotZ]}
       >
-        <planeGeometry args={[roadLength + 6, 4.6]} />
+        <planeGeometry args={[roadLength + 8, 5.2]} />
         <meshStandardMaterial color={colors.road} roughness={0.9} />
       </mesh>
       {/* Dashed center guide ribbon along highway */}
@@ -618,41 +628,41 @@ function ProceduralHaramDiorama({
       </mesh>
 
       {/* ================= MIQAT STATION (OUTSIDE MECCA BORDER) ================= */}
-      <group position={[-57.5, 0, 44.2]} rotation={[0, roadYaw, 0]}>
+      <group position={[-71.0, 0, 56.2]} rotation={[0, roadYaw, 0]}>
         {/* Miqat marble courtyard pad */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
-          <planeGeometry args={[12, 12]} />
+          <planeGeometry args={[14, 14]} />
           <meshStandardMaterial color={colors.outerPlaza} roughness={0.85} />
         </mesh>
         {/* Stylized Miqat Mosque building beside the Ihram gate */}
-        <mesh position={[-4.4, 1.5, -0.8]}>
-          <boxGeometry args={[3.8, 3.0, 4.6]} />
+        <mesh position={[-5.0, 1.5, -0.8]}>
+          <boxGeometry args={[3.8, 3.0, 4.8]} />
           <meshStandardMaterial color={colors.arch} roughness={0.75} />
         </mesh>
-        <mesh position={[-4.4, 3.4, -0.8]}>
+        <mesh position={[-5.0, 3.4, -0.8]}>
           <sphereGeometry args={[1.35, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2]} />
           <meshStandardMaterial color="#D4A017" roughness={0.4} metalness={0.45} />
         </mesh>
         {/* Minaret */}
-        <mesh position={[-5.8, 3.6, 1.0]}>
+        <mesh position={[-6.4, 3.6, 1.0]}>
           <cylinderGeometry args={[0.28, 0.36, 7.2, 14]} />
           <meshStandardMaterial color={colors.arch} roughness={0.7} />
         </mesh>
-        <mesh position={[-5.8, 7.4, 1.0]}>
+        <mesh position={[-6.4, 7.4, 1.0]}>
           <coneGeometry args={[0.35, 0.9, 14]} />
           <meshStandardMaterial color="#D4A017" roughness={0.4} metalness={0.5} />
         </mesh>
         {/* Miqat Ihram Boundary Archway over the departure road */}
-        <mesh position={[-2.7, 2.2, 1.6]}>
-          <boxGeometry args={[0.55, 4.4, 0.55]} />
+        <mesh position={[-3.0, 2.3, 1.8]}>
+          <boxGeometry args={[0.55, 4.6, 0.55]} />
           <meshStandardMaterial color={colors.arch} roughness={0.7} />
         </mesh>
-        <mesh position={[2.7, 2.2, 1.6]}>
-          <boxGeometry args={[0.55, 4.4, 0.55]} />
+        <mesh position={[3.0, 2.3, 1.8]}>
+          <boxGeometry args={[0.55, 4.6, 0.55]} />
           <meshStandardMaterial color={colors.arch} roughness={0.7} />
         </mesh>
-        <mesh position={[0, 4.45, 1.6]}>
-          <boxGeometry args={[6.0, 0.6, 0.65]} />
+        <mesh position={[0, 4.65, 1.8]}>
+          <boxGeometry args={[6.6, 0.6, 0.65]} />
           <meshStandardMaterial
             color="#D4A017"
             emissive="#D4A017"
@@ -661,36 +671,40 @@ function ProceduralHaramDiorama({
             metalness={0.45}
           />
         </mesh>
-        <LandmarkLabel
-          position={[0, 5.4, 1.6]}
-          label={t('Miqat Border (Outside Mecca)', 'Sempadan Miqat (Luar Makkah)')}
-          tone="gold"
-        />
+        {showMiqatLabels && (
+          <LandmarkLabel
+            position={[0, 5.65, 1.8]}
+            label={t('Miqat Border (Outside Mecca)', 'Sempadan Miqat (Luar Makkah)')}
+            tone="gold"
+          />
+        )}
       </group>
 
       {/* ================= TANAH HARAM BORDER ARCHWAY (MID-HIGHWAY) ================= */}
-      <group position={[-37.0, 0, 29.0]} rotation={[0, roadYaw, 0]}>
-        <mesh position={[-3.0, 2.6, 0]}>
-          <boxGeometry args={[0.55, 5.2, 0.55]} />
+      <group position={[-49.0, 0, 39.5]} rotation={[0, roadYaw, 0]}>
+        <mesh position={[-3.3, 2.7, 0]}>
+          <boxGeometry args={[0.55, 5.4, 0.55]} />
           <meshStandardMaterial color={colors.arch} roughness={0.7} />
         </mesh>
-        <mesh position={[3.0, 2.6, 0]}>
-          <boxGeometry args={[0.55, 5.2, 0.55]} />
+        <mesh position={[3.3, 2.7, 0]}>
+          <boxGeometry args={[0.55, 5.4, 0.55]} />
           <meshStandardMaterial color={colors.arch} roughness={0.7} />
         </mesh>
-        <mesh position={[0, 5.2, 0]}>
-          <boxGeometry args={[6.6, 0.55, 0.6]} />
+        <mesh position={[0, 5.4, 0]}>
+          <boxGeometry args={[7.2, 0.55, 0.6]} />
           <meshStandardMaterial
             color="#10B981"
             emissive="#10B981"
             emissiveIntensity={isNight ? 0.7 : 0.25}
           />
         </mesh>
-        <LandmarkLabel
-          position={[0, 6.2, 0]}
-          label={t('Tanah Haram Border', 'Sempadan Tanah Haram')}
-          tone="emerald"
-        />
+        {showMiqatLabels && (
+          <LandmarkLabel
+            position={[0, 6.45, 0]}
+            label={t('Tanah Haram Border', 'Sempadan Tanah Haram')}
+            tone="emerald"
+          />
+        )}
       </group>
 
       {/* ================= ANIMATED PROCEDURAL PILGRIM BUS & 3RD-PERSON PILGRIM ================= */}
@@ -702,22 +716,22 @@ function ProceduralHaramDiorama({
         motionRef={motionRef}
       />
 
-      {/* Distant desert mountains/dunes visible during Miqat (emphasizes distance from Masjid al-Haram) */}
+      {/* Far-off desert ridges visible ONLY on pre-departure Miqat horizon (strictly far away from road & Haram!) */}
       {isMiqat && (
         <group>
           {(
             [
-              [-28, 8, 52, 16, 7],
-              [-52, 6, 12, 18, 6],
-              [-14, 7, 22, 14, 6.5],
-              [-76, 8, 28, 17, 7.5],
-              [-36, 5, 62, 15, 5.5],
+              [-98, 76, 15, 7],
+              [-102, 34, 16, 6.5],
+              [-72, 92, 16, 6],
+              [-62, 4, 14, 5.5],
+              [-36, 74, 14, 5.5],
             ] as const
-          ).map(([hx, hy, hz, r, h], idx) => (
-            <mesh key={idx} position={[hx, hy / 2 - 0.5, hz]}>
+          ).map(([hx, hz, r, h], idx) => (
+            <mesh key={idx} position={[hx, h / 2 - 0.4, hz]}>
               <coneGeometry args={[r, h, 7]} />
               <meshStandardMaterial
-                color={isNight ? '#1A1815' : '#DFD5C3'}
+                color={isNight ? '#171512' : '#E2D8C7'}
                 roughness={0.96}
               />
             </mesh>
@@ -728,29 +742,29 @@ function ProceduralHaramDiorama({
       {/* ================= GRAND MASJID AL-HARAM OUTER PLAZA & ENTRANCE COLONNADE ================= */}
       {showHaramEntrance && (
         <>
-          {/* Outer Masjid al-Haram Marble Courtyard extending far out to radius 22 */}
+          {/* Spacious Outer Masjid al-Haram Marble Courtyard extending to radius 32 */}
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.015, 0]}>
-            <circleGeometry args={[22.5, 64]} />
+            <circleGeometry args={[32.0, 64]} />
             <meshStandardMaterial color={colors.outerPlaza} roughness={0.86} />
           </mesh>
 
-          {/* Grand Haram Entrance Archway / Colonnade at (-16.8, 0, 15.0) — ~22.5 units from Kaaba! */}
-          <group position={[-16.8, 0, 15.0]} rotation={[0, entranceYaw, 0]}>
-            {/* Flanking marble colonnade walls & columns framing the distant Kaaba */}
-            {[-6.5, -4.3, -2.4, 2.4, 4.3, 6.5].map((cx) => (
-              <mesh key={cx} position={[cx, 2.6, 0]}>
-                <cylinderGeometry args={[0.34, 0.4, 5.2, 16]} />
+          {/* Grand Haram Entrance Archway / Colonnade at (-24.0, 0, 21.5) — ~32 units from Kaaba! */}
+          <group position={[-24.0, 0, 21.5]} rotation={[0, entranceYaw, 0]}>
+            {/* Flanking marble colonnade columns with wide central archway */}
+            {[-8.4, -5.8, -3.4, 3.4, 5.8, 8.4].map((cx) => (
+              <mesh key={cx} position={[cx, 3.0, 0]}>
+                <cylinderGeometry args={[0.38, 0.44, 6.0, 16]} />
                 <meshStandardMaterial color={colors.colonnade} roughness={0.65} />
               </mesh>
             ))}
             {/* Upper arcade beam */}
-            <mesh position={[0, 5.4, 0]}>
-              <boxGeometry args={[14.2, 0.75, 1.1]} />
+            <mesh position={[0, 6.2, 0]}>
+              <boxGeometry args={[18.2, 0.85, 1.2]} />
               <meshStandardMaterial color={colors.colonnade} roughness={0.65} />
             </mesh>
             {/* Gold entrance frieze band */}
-            <mesh position={[0, 5.85, 0]}>
-              <boxGeometry args={[14.3, 0.2, 1.15]} />
+            <mesh position={[0, 6.72, 0]}>
+              <boxGeometry args={[18.3, 0.22, 1.25]} />
               <meshStandardMaterial
                 color="#D4A017"
                 emissive="#D4A017"
@@ -759,23 +773,25 @@ function ProceduralHaramDiorama({
               />
             </mesh>
             {/* Twin stylized Haram minarets flanking the entrance */}
-            {[-7.2, 7.2].map((mx) => (
+            {[-9.4, 9.4].map((mx) => (
               <group key={mx} position={[mx, 0, 0]}>
-                <mesh position={[0, 5.5, 0]}>
-                  <cylinderGeometry args={[0.42, 0.55, 11.0, 16]} />
+                <mesh position={[0, 6.2, 0]}>
+                  <cylinderGeometry args={[0.45, 0.58, 12.4, 16]} />
                   <meshStandardMaterial color={colors.colonnade} roughness={0.65} />
                 </mesh>
-                <mesh position={[0, 11.4, 0]}>
-                  <coneGeometry args={[0.48, 1.2, 16]} />
+                <mesh position={[0, 12.9, 0]}>
+                  <coneGeometry args={[0.52, 1.35, 16]} />
                   <meshStandardMaterial color="#D4A017" roughness={0.35} metalness={0.55} />
                 </mesh>
               </group>
             ))}
-            <LandmarkLabel
-              position={[0, 6.7, 0]}
-              label={t('Masjid al-Haram Entrance', 'Pintu Masuk Masjidil Haram')}
-              tone="gold"
-            />
+            {showEntranceLabel && (
+              <LandmarkLabel
+                position={[0, 7.8, 0]}
+                label={t('Masjid al-Haram Entrance', 'Pintu Masuk Masjidil Haram')}
+                tone="gold"
+              />
+            )}
           </group>
         </>
       )}
@@ -783,242 +799,258 @@ function ProceduralHaramDiorama({
       {/* ================= MASJID AL-HARAM INTERIOR (HIDDEN AT MIQAT UNTIL HARAM ENTRY!) ================= */}
       {showHaramInterior && (
         <group>
-          {/* ================= INNER MATAF MARBLE FLOOR ================= */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
-        <circleGeometry args={[12.5, 64]} />
-        <meshStandardMaterial color={colors.marble} roughness={0.82} />
-      </mesh>
-
-      {/* Subtle Radial Marble Guide Rings */}
-      {[5.0, 7.6, 10.2, 15.0].map((radius) => (
-        <mesh key={radius} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.008, 0]}>
-          <ringGeometry args={[radius - 0.04, radius + 0.04, 64]} />
-          <meshBasicMaterial color={colors.marbleRing} />
-        </mesh>
-      ))}
-
-      {/* ================= KAABA ================= */}
-      <group position={[0, 0, 0]}>
-        {/* Syazarwan base plinth */}
-        <mesh position={[0, 0.1, 0]}>
-          <boxGeometry args={[3.9, 0.2, 3.9]} />
-          <meshStandardMaterial color={colors.syazarwan} roughness={0.7} />
-        </mesh>
-
-        {/* Kaaba Main Cube (matte charcoal) */}
-        <mesh position={[0, 2.2, 0]}>
-          <boxGeometry args={[3.4, 4.0, 3.4]} />
-          <meshStandardMaterial color="#1A1A1A" roughness={0.85} metalness={0.08} />
-        </mesh>
-
-        {/* Raised Mustard-Gold Kiswah Belt (Hizam) */}
-        <mesh position={[0, 3.15, 0]}>
-          <boxGeometry args={[3.48, 0.42, 3.48]} />
-          <meshStandardMaterial
-            color="#D4A017"
-            emissive="#D4A017"
-            emissiveIntensity={isNight ? 0.32 : 0.08}
-            roughness={0.38}
-            metalness={0.55}
-          />
-        </mesh>
-
-        {/* Gold Kaaba Door (East +X face) */}
-        <mesh position={[1.72, 1.85, 0.55]}>
-          <boxGeometry args={[0.08, 1.75, 0.9]} />
-          <meshStandardMaterial
-            color="#E0AC2B"
-            emissive="#D4A017"
-            emissiveIntensity={isNight ? 0.25 : 0.05}
-            roughness={0.32}
-            metalness={0.65}
-          />
-        </mesh>
-
-        {/* Hajar Aswad Corner Indicator (SE: +X, +Z) */}
-        <group position={[1.72, 1.35, 1.72]}>
-          <mesh>
-            <sphereGeometry args={[0.22, 16, 16]} />
-            <meshStandardMaterial color="#0A0A0A" roughness={0.25} metalness={0.3} />
+          {/* ================= SPACIOUS INNER MATAF MARBLE FLOOR ================= */}
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
+            <circleGeometry args={[20.0, 64]} />
+            <meshStandardMaterial color={colors.marble} roughness={0.82} />
           </mesh>
-          <mesh rotation={[0, Math.PI / 4, 0]}>
-            <torusGeometry args={[0.25, 0.045, 10, 24]} />
-            <meshStandardMaterial color="#E5E7EB" roughness={0.2} metalness={0.8} />
-          </mesh>
-        </group>
 
-        {/* Rukun Yamani Corner Indicator (SW: -X, +Z) */}
-        <mesh position={[-1.72, 1.35, 1.72]}>
-          <sphereGeometry args={[0.16, 12, 12]} />
-          <meshStandardMaterial
-            color="#D4A017"
-            emissive="#D4A017"
-            emissiveIntensity={isNight ? 0.35 : 0.1}
-          />
-        </mesh>
+          {/* Subtle Radial Marble Guide Rings */}
+          {[7.0, 10.6, 14.5, 18.5].map((radius) => (
+            <mesh key={radius} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.008, 0]}>
+              <ringGeometry args={[radius - 0.05, radius + 0.05, 64]} />
+              <meshBasicMaterial color={colors.marbleRing} />
+            </mesh>
+          ))}
 
-        <LandmarkLabel position={[0, 4.75, 0]} label={t('Kaaba', 'Kaabah')} tone="gold" />
-      </group>
+          {/* ================= KAABA ================= */}
+          <group position={[0, 0, 0]}>
+            {/* Syazarwan base plinth */}
+            <mesh position={[0, 0.11, 0]}>
+              <boxGeometry args={[4.6, 0.22, 4.6]} />
+              <meshStandardMaterial color={colors.syazarwan} roughness={0.7} />
+            </mesh>
 
-      {/* Hajar Aswad Emerald Green Start Line extending straight SE on the floor */}
-      <mesh position={[5.05, 0.02, 5.05]} rotation={[-Math.PI / 2, 0, -Math.PI / 4]}>
-        <planeGeometry args={[8.4, 0.26]} />
-        <meshStandardMaterial
-          color="#2E7D32"
-          emissive="#10B981"
-          emissiveIntensity={isNight ? 0.65 : 0.2}
-        />
-      </mesh>
-      <LandmarkLabel
-        position={[6.8, 0.55, 6.8]}
-        label={t('Hajar Aswad Line', 'Garisan Hajar Aswad')}
-        tone="emerald"
-      />
-      <LandmarkLabel position={[-4.5, 0.55, 4.6]} label="Rukun Yamani" tone="gold" />
+            {/* Kaaba Main Cube (matte charcoal) */}
+            <mesh position={[0, 2.5, 0]}>
+              <boxGeometry args={[4.0, 4.6, 4.0]} />
+              <meshStandardMaterial color="#1A1A1A" roughness={0.85} metalness={0.08} />
+            </mesh>
 
-      {/* ================= HIJR ISMAIL (HATIM) ================= */}
-      {/* North (-Z) semi-circular low marble wall + translucent "Keep Outside" floor tint */}
-      <group position={[0, 0, -1.7]}>
-        <mesh position={[0, 0.55, 0]} rotation={[Math.PI / 2, 0, Math.PI]}>
-          <torusGeometry args={[2.0, 0.22, 12, 36, Math.PI]} />
-          <meshStandardMaterial color={colors.hijrWall} roughness={0.65} />
-        </mesh>
-        <mesh position={[0, 0.025, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <circleGeometry args={[1.92, 32, 0, Math.PI]} />
-          <meshBasicMaterial
-            color={isNight ? '#EF4444' : '#DC2626'}
-            transparent
-            opacity={isNight ? 0.28 : 0.18}
-          />
-        </mesh>
-        <LandmarkLabel
-          position={[0, 1.35, -1.3]}
-          label={t('Hijr Ismail · Keep Outside', 'Hijr Ismail · Di Luar')}
-          tone="danger"
-        />
-      </group>
+            {/* Raised Mustard-Gold Kiswah Belt (Hizam) */}
+            <mesh position={[0, 3.6, 0]}>
+              <boxGeometry args={[4.08, 0.48, 4.08]} />
+              <meshStandardMaterial
+                color="#D4A017"
+                emissive="#D4A017"
+                emissiveIntensity={isNight ? 0.32 : 0.08}
+                roughness={0.38}
+                metalness={0.55}
+              />
+            </mesh>
 
-      {/* ================= MAQAM IBRAHIM ================= */}
-      <group position={[4.3, 0, 0.4]}>
-        <mesh position={[0, 0.25, 0]}>
-          <cylinderGeometry args={[0.65, 0.78, 0.5, 24]} />
-          <meshStandardMaterial color={colors.syazarwan} roughness={0.6} />
-        </mesh>
-        <mesh position={[0, 1.05, 0]}>
-          <cylinderGeometry args={[0.45, 0.45, 1.1, 24]} />
-          <meshStandardMaterial
-            color="#FDE68A"
-            transparent
-            opacity={0.48}
-            roughness={0.15}
-            metalness={0.3}
-          />
-        </mesh>
-        <mesh position={[0, 1.62, 0]}>
-          <sphereGeometry args={[0.48, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          <meshStandardMaterial
-            color="#D4A017"
-            emissive="#D4A017"
-            emissiveIntensity={isNight ? 0.4 : 0.12}
-            roughness={0.28}
-            metalness={0.7}
-          />
-        </mesh>
-        <LandmarkLabel position={[0, 2.55, 0]} label="Maqam Ibrahim" tone="gold" />
-      </group>
+            {/* Gold Kaaba Door (East +X face) */}
+            <mesh position={[2.02, 2.05, 0.65]}>
+              <boxGeometry args={[0.09, 2.0, 1.05]} />
+              <meshStandardMaterial
+                color="#E0AC2B"
+                emissive="#D4A017"
+                emissiveIntensity={isNight ? 0.25 : 0.05}
+                roughness={0.32}
+                metalness={0.65}
+              />
+            </mesh>
 
-      {/* ================= ZAMZAM STATION ================= */}
-      <group position={[8.6, 0, 3.8]}>
-        <mesh position={[0, 0.4, 0]}>
-          <cylinderGeometry args={[0.7, 0.8, 0.8, 20]} />
-          <meshStandardMaterial color={colors.syazarwan} roughness={0.65} />
-        </mesh>
-        <mesh position={[0, 0.84, 0]}>
-          <cylinderGeometry args={[0.55, 0.55, 0.08, 20]} />
-          <meshStandardMaterial
-            color="#0EA5E9"
-            emissive="#0284C7"
-            emissiveIntensity={isNight ? 0.55 : 0.15}
-            roughness={0.2}
-          />
-        </mesh>
-        <LandmarkLabel position={[0, 1.45, 0]} label="Zamzam" />
-      </group>
+            {/* Hajar Aswad Corner Indicator (SE: +X, +Z) */}
+            <group position={[2.02, 1.5, 2.02]}>
+              <mesh>
+                <sphereGeometry args={[0.25, 16, 16]} />
+                <meshStandardMaterial color="#0A0A0A" roughness={0.25} metalness={0.3} />
+              </mesh>
+              <mesh rotation={[0, Math.PI / 4, 0]}>
+                <torusGeometry args={[0.29, 0.05, 10, 24]} />
+                <meshStandardMaterial color="#E5E7EB" roughness={0.2} metalness={0.8} />
+              </mesh>
+            </group>
 
-      {/* ================= MAS'A (SA'IE CORRIDOR) ================= */}
-      <group position={[15.5, 0, 0]}>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
-          <planeGeometry args={[5.4, 27.0]} />
-          <meshStandardMaterial color={colors.corridor} roughness={0.82} />
-        </mesh>
-        <mesh position={[0, 0.12, 0]}>
-          <boxGeometry args={[0.18, 0.24, 20.5]} />
-          <meshStandardMaterial color={colors.marbleRing} roughness={0.7} />
-        </mesh>
+            {/* Rukun Yamani Corner Indicator (SW: -X, +Z) */}
+            <mesh position={[-2.02, 1.5, 2.02]}>
+              <sphereGeometry args={[0.18, 12, 12]} />
+              <meshStandardMaterial
+                color="#D4A017"
+                emissive="#D4A017"
+                emissiveIntensity={isNight ? 0.35 : 0.1}
+              />
+            </mesh>
 
-        {/* Safa Mound (+Z end) */}
-        <group position={[0, 0, 12.2]}>
-          <mesh position={[0, 0.35, 0]}>
-            <cylinderGeometry args={[2.1, 2.7, 0.7, 24]} />
-            <meshStandardMaterial color={colors.mound} roughness={0.85} />
-          </mesh>
-          <LandmarkLabel position={[0, 1.55, 0]} label="Safa" tone="gold" />
-        </group>
+            {showKaabaLabel && (
+              <LandmarkLabel position={[0, 5.55, 0]} label={t('Kaaba', 'Kaabah')} tone="gold" />
+            )}
+          </group>
 
-        {/* Marwa Mound (-Z end) */}
-        <group position={[0, 0, -12.2]}>
-          <mesh position={[0, 0.35, 0]}>
-            <cylinderGeometry args={[2.1, 2.7, 0.7, 24]} />
+          {/* Hajar Aswad Emerald Green Start Line extending straight SE on the floor */}
+          <mesh position={[7.2, 0.02, 7.2]} rotation={[-Math.PI / 2, 0, -Math.PI / 4]}>
+            <planeGeometry args={[14.6, 0.36]} />
             <meshStandardMaterial
-              color={checkpoint.scene === 'tahallul' ? '#D4A017' : colors.mound}
-              roughness={0.85}
+              color="#2E7D32"
+              emissive="#10B981"
+              emissiveIntensity={isNight ? 0.65 : 0.2}
             />
           </mesh>
-          <LandmarkLabel position={[0, 1.55, 0]} label="Marwa" tone="gold" />
-        </group>
+          {showTawafCornerLabels && (
+            <>
+              <LandmarkLabel
+                position={[11.2, 0.85, 11.2]}
+                label={t('Hajar Aswad Line', 'Garisan Hajar Aswad')}
+                tone="emerald"
+              />
+              <LandmarkLabel position={[-7.6, 0.85, 7.8]} label="Rukun Yamani" tone="gold" />
+            </>
+          )}
 
-        {/* Two Glowing Green Light Arches (Milain al-Akhdarain) at z = +3.45 & z = -3.45 */}
-        {[3.45, -3.45].map((zPos) => (
-          <group key={zPos} position={[0, 0, zPos]}>
-            <mesh position={[-2.6, 2.1, 0]}>
-              <boxGeometry args={[0.24, 4.2, 0.24]} />
-              <meshStandardMaterial
-                color="#10B981"
-                emissive="#10B981"
-                emissiveIntensity={isNight ? 0.9 : 0.45}
+          {/* ================= HIJR ISMAIL (HATIM) ================= */}
+          {/* North (-Z) semi-circular low marble wall + translucent "Keep Outside" floor tint */}
+          <group position={[0, 0, -2.0]}>
+            <mesh position={[0, 0.6, 0]} rotation={[Math.PI / 2, 0, Math.PI]}>
+              <torusGeometry args={[2.6, 0.24, 12, 36, Math.PI]} />
+              <meshStandardMaterial color={colors.hijrWall} roughness={0.65} />
+            </mesh>
+            <mesh position={[0, 0.025, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+              <circleGeometry args={[2.52, 32, 0, Math.PI]} />
+              <meshBasicMaterial
+                color={isNight ? '#EF4444' : '#DC2626'}
+                transparent
+                opacity={isNight ? 0.28 : 0.18}
               />
             </mesh>
-            <mesh position={[2.6, 2.1, 0]}>
-              <boxGeometry args={[0.24, 4.2, 0.24]} />
-              <meshStandardMaterial
-                color="#10B981"
-                emissive="#10B981"
-                emissiveIntensity={isNight ? 0.9 : 0.45}
+            {showHijrLabel && (
+              <LandmarkLabel
+                position={[0, 1.55, -3.2]}
+                label={t('Hijr Ismail · Keep Outside', 'Hijr Ismail · Di Luar')}
+                tone="danger"
               />
-            </mesh>
-            <mesh position={[0, 4.15, 0]}>
-              <boxGeometry args={[5.5, 0.26, 0.3]} />
-              <meshStandardMaterial
-                color="#10B981"
-                emissive="#10B981"
-                emissiveIntensity={isNight ? 1.15 : 0.6}
-              />
-            </mesh>
+            )}
           </group>
-        ))}
 
-        {/* Soft glowing emerald floor strip between the two Green Light Arches */}
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, 0]}>
-          <planeGeometry args={[5.1, 6.9]} />
-          <meshBasicMaterial color="#10B981" transparent opacity={isNight ? 0.2 : 0.14} />
-        </mesh>
+          {/* ================= MAQAM IBRAHIM ================= */}
+          <group position={[6.6, 0, 0.5]}>
+            <mesh position={[0, 0.28, 0]}>
+              <cylinderGeometry args={[0.72, 0.86, 0.56, 24]} />
+              <meshStandardMaterial color={colors.syazarwan} roughness={0.6} />
+            </mesh>
+            <mesh position={[0, 1.15, 0]}>
+              <cylinderGeometry args={[0.5, 0.5, 1.2, 24]} />
+              <meshStandardMaterial
+                color="#FDE68A"
+                transparent
+                opacity={0.48}
+                roughness={0.15}
+                metalness={0.3}
+              />
+            </mesh>
+            <mesh position={[0, 1.78, 0]}>
+              <sphereGeometry args={[0.54, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
+              <meshStandardMaterial
+                color="#D4A017"
+                emissive="#D4A017"
+                emissiveIntensity={isNight ? 0.4 : 0.12}
+                roughness={0.28}
+                metalness={0.7}
+              />
+            </mesh>
+            {showMaqamLabel && (
+              <LandmarkLabel position={[0, 2.85, 0]} label="Maqam Ibrahim" tone="gold" />
+            )}
+          </group>
 
-        <LandmarkLabel
-          position={[0, 4.75, 0]}
-          label={t('Green Lights (Milain)', 'Lampu Hijau')}
-          tone="emerald"
-        />
-      </group>
+          {/* ================= ZAMZAM STATION ================= */}
+          <group position={[14.0, 0, 6.8]}>
+            <mesh position={[0, 0.45, 0]}>
+              <cylinderGeometry args={[0.8, 0.92, 0.9, 20]} />
+              <meshStandardMaterial color={colors.syazarwan} roughness={0.65} />
+            </mesh>
+            <mesh position={[0, 0.94, 0]}>
+              <cylinderGeometry args={[0.62, 0.62, 0.08, 20]} />
+              <meshStandardMaterial
+                color="#0EA5E9"
+                emissive="#0284C7"
+                emissiveIntensity={isNight ? 0.55 : 0.15}
+                roughness={0.2}
+              />
+            </mesh>
+            {showZamzamLabel && <LandmarkLabel position={[0, 1.65, 0]} label="Zamzam" />}
+          </group>
+
+          {/* ================= SPACIOUS MAS'A (SA'IE CORRIDOR) ================= */}
+          <group position={[24.5, 0, 0]}>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
+              <planeGeometry args={[7.6, 42.0]} />
+              <meshStandardMaterial color={colors.corridor} roughness={0.82} />
+            </mesh>
+            <mesh position={[0, 0.12, 0]}>
+              <boxGeometry args={[0.2, 0.24, 31.0]} />
+              <meshStandardMaterial color={colors.marbleRing} roughness={0.7} />
+            </mesh>
+
+            {/* Safa Mound (+Z end) */}
+            <group position={[0, 0, 18.5]}>
+              <mesh position={[0, 0.35, 0]}>
+                <cylinderGeometry args={[2.8, 3.4, 0.7, 24]} />
+                <meshStandardMaterial color={colors.mound} roughness={0.85} />
+              </mesh>
+              {showSaiLabels && (
+                <LandmarkLabel position={[0, 1.85, 0]} label="Safa" tone="gold" />
+              )}
+            </group>
+
+            {/* Marwa Mound (-Z end) */}
+            <group position={[0, 0, -18.5]}>
+              <mesh position={[0, 0.35, 0]}>
+                <cylinderGeometry args={[2.8, 3.4, 0.7, 24]} />
+                <meshStandardMaterial
+                  color={checkpoint.scene === 'tahallul' ? '#D4A017' : colors.mound}
+                  roughness={0.85}
+                />
+              </mesh>
+              {showSaiLabels && (
+                <LandmarkLabel position={[0, 1.85, 0]} label="Marwa" tone="gold" />
+              )}
+            </group>
+
+            {/* Two Glowing Green Light Arches (Milain al-Akhdarain) at z = +5.5 & z = -5.5 */}
+            {[5.5, -5.5].map((zPos) => (
+              <group key={zPos} position={[0, 0, zPos]}>
+                <mesh position={[-3.7, 2.35, 0]}>
+                  <boxGeometry args={[0.26, 4.7, 0.26]} />
+                  <meshStandardMaterial
+                    color="#10B981"
+                    emissive="#10B981"
+                    emissiveIntensity={isNight ? 0.9 : 0.45}
+                  />
+                </mesh>
+                <mesh position={[3.7, 2.35, 0]}>
+                  <boxGeometry args={[0.26, 4.7, 0.26]} />
+                  <meshStandardMaterial
+                    color="#10B981"
+                    emissive="#10B981"
+                    emissiveIntensity={isNight ? 0.9 : 0.45}
+                  />
+                </mesh>
+                <mesh position={[0, 4.65, 0]}>
+                  <boxGeometry args={[7.7, 0.28, 0.32]} />
+                  <meshStandardMaterial
+                    color="#10B981"
+                    emissive="#10B981"
+                    emissiveIntensity={isNight ? 1.15 : 0.6}
+                  />
+                </mesh>
+              </group>
+            ))}
+
+            {/* Soft glowing emerald floor strip between the two Green Light Arches */}
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, 0]}>
+              <planeGeometry args={[7.1, 11.0]} />
+              <meshBasicMaterial color="#10B981" transparent opacity={isNight ? 0.2 : 0.14} />
+            </mesh>
+
+            {showSaiLabels && (
+              <LandmarkLabel
+                position={[0, 5.4, 0]}
+                label={t('Green Lights (Milain)', 'Lampu Hijau')}
+                tone="emerald"
+              />
+            )}
+          </group>
 
       {/* ================= ACTIVE PATH RIBBONS ================= */}
       <mesh geometry={tawafTube} position={[0, -1.61, 0]}>
@@ -1078,7 +1110,7 @@ export function Practice3DScene({
     isBusMoving: false,
     isMoving: false,
     inGreenLights: false,
-    pilgrimPos: new THREE.Vector3(-62.0, 0, 47.5),
+    pilgrimPos: new THREE.Vector3(-76.0, 0, 60.0),
     pilgrimYaw: 0,
   });
 
@@ -1127,7 +1159,7 @@ export function Practice3DScene({
     <div className="relative h-full w-full overflow-hidden">
       <Canvas
         dpr={[1, 1.75]}
-        camera={{ fov: 50, near: 0.1, far: 200, position: [-65.5, 3.0, 50.0] }}
+        camera={{ fov: 50, near: 0.1, far: 260, position: [-79.5, 3.0, 62.5] }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
         onCreated={handleCreated}
       >
