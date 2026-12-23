@@ -38,7 +38,6 @@ export function DuaCard({
     display.body?.trim() ||
     display.translation?.trim() ||
     display.personalNotes?.trim() ||
-    display.transliteration?.trim() ||
     '';
   const isSeeded = !dua.isCustom;
   const isCompleted = dua.isCompleted;
@@ -238,15 +237,15 @@ function DuaReadingBlock({
       {arabic && (
         <ArabicText
           as="p"
-          className="line-clamp-3 overflow-hidden text-right text-fg"
-          style={{ fontSize: 'calc(23px * var(--arabic-scale))', lineHeight: 2 }}
+          className="line-clamp-2 overflow-hidden text-right text-fg/85"
+          style={{ fontSize: 'calc(18px * var(--arabic-scale))', lineHeight: 1.75 }}
         >
           {arabic}
         </ArabicText>
       )}
 
       {bodyText && (
-        <p className="line-clamp-4 whitespace-pre-line text-base font-medium leading-relaxed text-fg sm:text-[17px]">
+        <p className="line-clamp-5 whitespace-pre-line text-base font-medium leading-relaxed text-fg sm:text-[17px]">
           {bodyText}
         </p>
       )}

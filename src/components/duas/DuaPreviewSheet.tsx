@@ -104,21 +104,21 @@ export function DuaPreviewSheet({
           <TextSizeButton compact showArabic={Boolean(display.arabic)} />
         </div>
 
-        {/* Main reading container: Arabic first, then large Dua text/body right below */}
+        {/* Main reading container: compact Arabic on top, large Dua text/body right below */}
         <div className="space-y-4 rounded-2xl border border-line bg-bg p-4 sm:p-5">
           {display.arabic && (
             <ArabicText
               as="p"
-              className="text-right text-fg"
-              style={{ fontSize: 'calc(28px * var(--arabic-scale))', lineHeight: 2.15 }}
+              className="text-right text-fg/90"
+              style={{ fontSize: 'calc(20px * var(--arabic-scale))', lineHeight: 1.85 }}
             >
               {display.arabic}
             </ArabicText>
           )}
 
-          {display.transliteration && (
-            <p className="text-base italic leading-relaxed text-fg/80">
-              {display.transliteration}
+          {showSeparateBody && (
+            <p className="whitespace-pre-line text-lg font-medium leading-relaxed text-fg sm:text-xl">
+              {mainBody}
             </p>
           )}
 
@@ -128,13 +128,7 @@ export function DuaPreviewSheet({
             </p>
           )}
 
-          {showSeparateBody && (
-            <p className="whitespace-pre-line text-lg font-medium leading-relaxed text-fg sm:text-xl">
-              {mainBody}
-            </p>
-          )}
-
-          {!display.arabic && !translation && !showSeparateBody && !display.transliteration && (
+          {!display.arabic && !translation && !showSeparateBody && (
             <p className="text-sm italic text-muted">
               {t('No dua text added yet. Tap Edit to write it.', 'Tiada teks doa lagi. Ketik Sunting untuk menulisnya.')}
             </p>

@@ -282,12 +282,15 @@ function DuaEditorBody({
         </div>
 
         {arabicLocked ? (
-          <div className="rounded-xl border border-line bg-bg px-4 py-3">
-            <ArabicText className="!text-right">
+          <div className="rounded-xl border border-line bg-bg px-3.5 py-2.5">
+            <ArabicText
+              className="!text-right"
+              style={{ fontSize: 'calc(19px * var(--arabic-scale))', lineHeight: 1.8 }}
+            >
               {draft.arabic ?? draft.originalArabicBackup}
             </ArabicText>
-            <p className="mt-2 flex items-center gap-1.5 border-t border-line pt-2 text-xs text-muted">
-              <LockKeyhole aria-hidden="true" size={13} className="shrink-0 text-accent" />
+            <p className="mt-1.5 flex items-center gap-1.5 border-t border-line pt-1.5 text-[11px] text-muted">
+              <LockKeyhole aria-hidden="true" size={12} className="shrink-0 text-accent" />
               {t(
                 'Original verified Arabic is locked. Unlock only if you need to correct it.',
                 'Teks Arab asal dikunci. Buka kunci hanya jika perlu membuat pembetulan.',
@@ -299,15 +302,16 @@ function DuaEditorBody({
             id="dua-arabic"
             dir="rtl"
             lang="ar"
-            rows={4}
+            rows={2}
             value={draft.arabic ?? ''}
             onChange={(e) => patch({ arabic: e.target.value || undefined })}
+            placeholder={t('Optional Arabic text…', 'Teks Arab (pilihan)…')}
             style={{
               fontFamily: "'Amiri', 'Scheherazade New', 'Times New Roman', serif",
-              fontSize: 'calc(24px * var(--arabic-scale))',
-              lineHeight: 2.1,
+              fontSize: 'calc(18px * var(--arabic-scale))',
+              lineHeight: 1.7,
             }}
-            className="w-full resize-y rounded-xl border border-line bg-bg px-3.5 py-2.5 text-right text-fg focus:border-accent focus:outline-none"
+            className="w-full resize-y rounded-xl border border-line bg-bg px-3 py-2 text-right text-fg placeholder:text-left placeholder:text-sm placeholder:text-muted/60 focus:border-accent focus:outline-none"
           />
         )}
 
@@ -353,28 +357,6 @@ function DuaEditorBody({
         )}
       </div>
 
-      <Field label={t('Transliteration', 'Sebutan Rumi')} htmlFor="dua-translit">
-        <textarea
-          id="dua-translit"
-          rows={2}
-          value={draft.transliteration ?? ''}
-          onChange={(e) => patch({ transliteration: e.target.value || undefined })}
-          placeholder={t('Optional romanised reading', 'Bacaan rumi (pilihan)')}
-          className={`${inputClass} resize-y`}
-        />
-      </Field>
-
-      <Field label={t('Translation', 'Maksud / Terjemahan')} htmlFor="dua-translation">
-        <textarea
-          id="dua-translation"
-          rows={3}
-          value={draft.translation ?? ''}
-          onChange={(e) => patch({ translation: e.target.value || undefined })}
-          placeholder={t('Meaning in Malay or English', 'Maksud dalam Bahasa Melayu atau Inggeris')}
-          className={`${inputClass} resize-y`}
-        />
-      </Field>
-
       <Field
         label={t('Dua text / body', 'Teks doa / hajat')}
         htmlFor="dua-body"
@@ -385,13 +367,26 @@ function DuaEditorBody({
       >
         <textarea
           id="dua-body"
-          rows={4}
+          rows={10}
           value={draft.body ?? ''}
           onChange={(e) => patch({ body: e.target.value || undefined })}
           placeholder={t('Write your dua here…', 'Tulis doa anda di sini…')}
-          className={`${inputClass} resize-y`}
+          className="min-h-[220px] w-full resize-y rounded-xl border border-line bg-bg px-4 py-3 text-base leading-relaxed text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none"
         />
       </Field>
+
+      {(isSeeded || Boolean(draft.translation)) && (
+        <Field label={t('Translation', 'Maksud / Terjemahan')} htmlFor="dua-translation">
+          <textarea
+            id="dua-translation"
+            rows={3}
+            value={draft.translation ?? ''}
+            onChange={(e) => patch({ translation: e.target.value || undefined })}
+            placeholder={t('Meaning in Malay or English', 'Maksud dalam Bahasa Melayu atau Inggeris')}
+            className={`${inputClass} resize-y`}
+          />
+        </Field>
+      )}
 
       <Field label={t('Personal notes', 'Nota peribadi')} htmlFor="dua-notes">
         <textarea

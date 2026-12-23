@@ -82,6 +82,10 @@ export default function DuaVaultPage() {
   const [kirimBanner, setKirimBanner] = useState<string | null>(null);
   const resetTimer = useRef<number | null>(null);
 
+  const closePreview = useCallback(() => setPreviewDuaId(null), []);
+  const closeEditor = useCallback(() => setEditor(null), []);
+  const closeBulk = useCallback(() => setBulkOpen(false), []);
+
   const announceNewKirim = useCallback(
     (count: number, senders: string[]) => {
       if (count <= 0) return;
@@ -635,7 +639,7 @@ export default function DuaVaultPage() {
 
       <DuaPreviewSheet
         dua={previewDua}
-        onClose={() => setPreviewDuaId(null)}
+        onClose={closePreview}
         onEdit={(d) => setEditor({ initial: d })}
         onToggleCompleted={handleToggleCompleted}
       />
@@ -643,9 +647,9 @@ export default function DuaVaultPage() {
         open={editor !== null}
         initial={editor?.initial ?? null}
         sortOrder={nextSortOrder}
-        onClose={() => setEditor(null)}
+        onClose={closeEditor}
       />
-      <BulkPasteSheet open={bulkOpen} onClose={() => setBulkOpen(false)} />
+      <BulkPasteSheet open={bulkOpen} onClose={closeBulk} />
     </div>
   );
 }
