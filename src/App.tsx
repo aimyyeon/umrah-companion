@@ -10,6 +10,7 @@ import { RitualLayout } from './components/ritual/RitualLayout';
 import { EmergencyDrawerProvider } from './context/EmergencyDrawerContext';
 import verifiedDuaSeeds from './data/verifiedDuas.json';
 import { seedVerifiedDuas } from './db/seed';
+import { seedSolatSunat } from './db/solatSunatRepository';
 import { useT } from './lib/i18n';
 import { isKirimServiceConfigured } from './lib/kirimConfig';
 import { syncKirimInbox } from './lib/kirimInbox';
@@ -19,6 +20,7 @@ import RawdahPage from './pages/RawdahPage';
 import RitualPage from './pages/RitualPage';
 import RulesPage from './pages/RulesPage';
 import SeerahPage from './pages/SeerahPage';
+import SolatSunatPage from './pages/SolatSunatPage';
 
 const PracticePage = lazy(() => import('./pages/PracticePage'));
 
@@ -39,6 +41,9 @@ export default function App() {
     if (isKirimRoute) return;
     void seedVerifiedDuas(verifiedDuaSeeds).catch((error) => {
       console.error('[seed] verified duas failed:', error);
+    });
+    void seedSolatSunat().catch((error) => {
+      console.error('[seed] solat sunat failed:', error);
     });
     if (isKirimServiceConfigured()) {
       void syncKirimInbox().catch(() => {
@@ -92,6 +97,7 @@ export default function App() {
             <Route path="/" element={<Navigate to="/ritual" replace />} />
             <Route path="/ritual" element={<RitualLayout />}>
               <Route index element={<RitualPage />} />
+              <Route path="solat-sunat" element={<SolatSunatPage />} />
               <Route path="rawdah" element={<RawdahPage />} />
             </Route>
             <Route path="/duas" element={<DuaVaultPage />} />

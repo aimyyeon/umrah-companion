@@ -1,8 +1,20 @@
 import { db } from './dexieDb';
 import { ALL_LOCATIONS, hasDuaContent, isDuaCategory, LOCATION_LABELS } from '../lib/duaConstants';
+import {
+  isSolatPriorityFlag,
+  isSolatStagePin,
+  isSolatWhenFlag,
+  isSolatWhereFlag,
+} from '../lib/solatSunatConstants';
 import { KIRIM_PROFILE_META_KEY } from '../lib/kirimInbox';
 import { SEED_META_KEY, SEED_VERSION } from './seed';
-import type { LocationPin, SalamRequest, UnifiedDuaItem } from '../types/umrah';
+import { SOLAT_SEED_META_KEY, SOLAT_SEED_VERSION } from './solatSunatRepository';
+import type {
+  LocationPin,
+  SalamRequest,
+  SolatSunatItem,
+  UnifiedDuaItem,
+} from '../types/umrah';
 
 export const BACKUP_FORMAT = 'umrah-companion-backup';
 export const BACKUP_VERSION = 1;
@@ -15,12 +27,14 @@ export interface BackupPayload {
   settingsNote?: string;
   duas: UnifiedDuaItem[];
   salamRequests: SalamRequest[];
+  solatSunat?: SolatSunatItem[];
   kirimProfileJson?: string;
 }
 
 export interface BackupCounts {
   duas: number;
   salamRequests: number;
+  solatSunat: number;
 }
 
 export class BackupValidationError extends Error {}
@@ -40,6 +54,7 @@ export function buildBackupPayload(
   duas: UnifiedDuaItem[],
   salamRequests: SalamRequest[],
   kirimProfileJson?: string,
+  solatSunat?: SolatSunatItem[],
 ): BackupPayload {
   const payload: BackupPayload = {
     format: BACKUP_FORMAT,
@@ -49,21 +64,23 @@ export function buildBackupPayload(
     duas,
     salamRequests,
   };
+  if (solatSunat) payload.solatSunat = solatSunat;
   if (kirimProfileJson) payload.kirimProfileJson = kirimProfileJson;
   return payload;
 }
 
 /**
- * Downloads the entire vault (duas + salam requests + optional Kirim Doa inbox identity)
+ * Downloads the entire vault (duas + salam requests + solat sunat + optional Kirim Doa inbox identity)
  * as `my-umrah-duas-YYYY-MM-DD.json`.
  */
 export async function exportBackupFile(): Promise<string> {
-  const [duas, salamRequests, profileRow] = await Promise.all([
+  const [duas, salamRequests, solatSunat, profileRow] = await Promise.all([
     db.duas.orderBy('sortOrder').toArray(),
     db.salamRequests.orderBy('createdAt').toArray(),
+    db.solatSunat.orderBy('sortOrder').toArray(),
     db.meta.get(KIRIM_PROFILE_META_KEY),
   ]);
-  const payload = buildBackupPayload(duas, salamRequests, profileRow?.value);
+  const payload = buildBackupPayload(duas, salamRequests, profileRow?.value, solatSunat);
   const filename = `my-umrah-duas-${dateStamp()}.json`;
 
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -107,6 +124,7 @@ function finiteNumber(v: unknown, fallback: number): number {
 export function parseBackup(text: string): {
   duas: UnifiedDuaItem[];
   salamRequests: SalamRequest[];
+  solatSunat?: SolatSunatItem[];
   kirimProfileJson?: string;
 } {
   let parsed: unknown;
@@ -215,8 +233,81 @@ export function parseBackup(text: string): {
     return request;
   });
 
+  let solatSunat: SolatSunatItem[] | undefined;
+  if (Array.isArray(parsed.solatSunat)) {
+    const solatSeen = new Set<string>();
+    solatSunat = parsed.solatSunat.map((raw, index) => {
+      if (!isRecord(raw)) {
+        throw new BackupValidationError(`Solat Sunat #${index + 1} is not an object.`);
+      }
+      const id = optionalString(raw.id);
+      if (!id) throw new BackupValidationError(`Solat Sunat #${index + 1} is missing its id.`);
+      if (solatSeen.has(id)) {
+        throw new BackupValidationError(`Duplicate Solat Sunat id in backup: ${id}`);
+      }
+      solatSeen.add(id);
+
+      const whenFlag = isSolatWhenFlag(raw.whenFlag) ? raw.whenFlag : 'anytime';
+      const priority = isSolatPriorityFlag(raw.priority) ? raw.priority : 'travel_personal';
+      const whereFlags = Array.isArray(raw.whereFlags)
+        ? Array.from(new Set(raw.whereFlags.filter(isSolatWhereFlag)))
+        : [];
+      const pinnedStages = Array.isArray(raw.pinnedStages)
+        ? Array.from(new Set(raw.pinnedStages.filter(isSolatStagePin)))
+        : [];
+
+      const item: SolatSunatItem = {
+        id,
+        title: typeof raw.title === 'string' ? raw.title : '',
+        rakaat: typeof raw.rakaat === 'string' && raw.rakaat.trim() ? raw.rakaat : "2 raka'at",
+        priority,
+        whenFlag,
+        whereFlags: whereFlags.length > 0 ? whereFlags : ['anywhere'],
+        pinnedStages,
+        isCustom: raw.isCustom !== false,
+        isCompleted: raw.isCompleted === true,
+        sortOrder: finiteNumber(raw.sortOrder, index),
+        createdAt: finiteNumber(raw.createdAt, now),
+        updatedAt: finiteNumber(raw.updatedAt, now),
+      };
+
+      const titleMs = optionalString(raw.titleMs);
+      if (titleMs !== undefined) item.titleMs = titleMs;
+      const rakaatMs = optionalString(raw.rakaatMs);
+      if (rakaatMs !== undefined) item.rakaatMs = rakaatMs;
+      const whenNote = optionalString(raw.whenNote);
+      if (whenNote !== undefined) item.whenNote = whenNote;
+      const whenNoteMs = optionalString(raw.whenNoteMs);
+      if (whenNoteMs !== undefined) item.whenNoteMs = whenNoteMs;
+      const whereNote = optionalString(raw.whereNote);
+      if (whereNote !== undefined) item.whereNote = whereNote;
+      const whereNoteMs = optionalString(raw.whereNoteMs);
+      if (whereNoteMs !== undefined) item.whereNoteMs = whereNoteMs;
+      const niatArabic = optionalString(raw.niatArabic);
+      if (niatArabic !== undefined) item.niatArabic = niatArabic;
+      const niatTransliteration = optionalString(raw.niatTransliteration);
+      if (niatTransliteration !== undefined) item.niatTransliteration = niatTransliteration;
+      const niatMeaning = optionalString(raw.niatMeaning);
+      if (niatMeaning !== undefined) item.niatMeaning = niatMeaning;
+      const niatMeaningMs = optionalString(raw.niatMeaningMs);
+      if (niatMeaningMs !== undefined) item.niatMeaningMs = niatMeaningMs;
+      const recommendedSurahs = optionalString(raw.recommendedSurahs);
+      if (recommendedSurahs !== undefined) item.recommendedSurahs = recommendedSurahs;
+      const recommendedSurahsMs = optionalString(raw.recommendedSurahsMs);
+      if (recommendedSurahsMs !== undefined) item.recommendedSurahsMs = recommendedSurahsMs;
+      const notes = optionalString(raw.notes);
+      if (notes !== undefined) item.notes = notes;
+      const notesMs = optionalString(raw.notesMs);
+      if (notesMs !== undefined) item.notesMs = notesMs;
+      const sourceCitation = optionalString(raw.sourceCitation);
+      if (sourceCitation !== undefined) item.sourceCitation = sourceCitation;
+
+      return item;
+    });
+  }
+
   const kirimProfileJson = optionalString(parsed.kirimProfileJson);
-  return { duas, salamRequests, kirimProfileJson };
+  return { duas, salamRequests, solatSunat, kirimProfileJson };
 }
 
 /**
@@ -224,13 +315,18 @@ export function parseBackup(text: string): {
  * single IndexedDB transaction. Nothing is touched if parsing fails.
  */
 export async function importBackupText(text: string): Promise<BackupCounts> {
-  const { duas, salamRequests, kirimProfileJson } = parseBackup(text);
+  const { duas, salamRequests, solatSunat, kirimProfileJson } = parseBackup(text);
 
-  await db.transaction('rw', db.duas, db.salamRequests, db.meta, async () => {
+  await db.transaction('rw', db.duas, db.salamRequests, db.solatSunat, db.meta, async () => {
     await db.duas.clear();
     await db.salamRequests.clear();
     if (duas.length > 0) await db.duas.bulkAdd(duas);
     if (salamRequests.length > 0) await db.salamRequests.bulkAdd(salamRequests);
+    if (solatSunat !== undefined) {
+      await db.solatSunat.clear();
+      if (solatSunat.length > 0) await db.solatSunat.bulkAdd(solatSunat);
+      await db.meta.put({ key: SOLAT_SEED_META_KEY, value: SOLAT_SEED_VERSION });
+    }
     if (kirimProfileJson) {
       await db.meta.put({ key: KIRIM_PROFILE_META_KEY, value: kirimProfileJson });
     }
@@ -240,18 +336,24 @@ export async function importBackupText(text: string): Promise<BackupCounts> {
     await db.meta.put({ key: SEED_META_KEY, value: SEED_VERSION });
   });
 
-  return { duas: duas.length, salamRequests: salamRequests.length };
+  return {
+    duas: duas.length,
+    salamRequests: salamRequests.length,
+    solatSunat: solatSunat?.length ?? 0,
+  };
 }
 
 /** Diagnostics for the backup panel: counts that will be exported. */
 export async function getVaultCounts(): Promise<BackupCounts & { withContent: number }> {
-  const [duas, salamCount] = await Promise.all([
+  const [duas, salamCount, solatCount] = await Promise.all([
     db.duas.toArray(),
     db.salamRequests.count(),
+    db.solatSunat.count(),
   ]);
   return {
     duas: duas.length,
     salamRequests: salamCount,
+    solatSunat: solatCount,
     withContent: duas.filter(hasDuaContent).length,
   };
 }

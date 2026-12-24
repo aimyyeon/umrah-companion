@@ -21,12 +21,14 @@ interface PendingImport {
   text: string;
   duas: number;
   salamRequests: number;
+  solatSunat: number;
 }
 
 export function BackupPanel() {
   const { t } = useT();
   const duas = useLiveQuery(() => db.duas.orderBy('sortOrder').toArray(), []);
   const salamRequests = useLiveQuery(() => db.salamRequests.orderBy('createdAt').toArray(), []);
+  const solatCount = useLiveQuery(() => db.solatSunat.count(), []) ?? 0;
   const duaCount = duas?.length ?? 0;
   const salamCount = salamRequests?.length ?? 0;
 
@@ -60,8 +62,8 @@ export function BackupPanel() {
       setMessage({
         kind: 'ok',
         text: t(
-          `Exported ${filename} (${duaCount} duas, ${salamCount} salam requests).`,
-          `Berjaya dieksport ${filename} (${duaCount} doa, ${salamCount} kiriman salam).`,
+          `Exported ${filename} (${duaCount} duas, ${salamCount} salam, ${solatCount} solat sunat).`,
+          `Berjaya dieksport ${filename} (${duaCount} doa, ${salamCount} salam, ${solatCount} solat sunat).`,
         ),
       });
     } catch (error) {
@@ -87,6 +89,7 @@ export function BackupPanel() {
         text,
         duas: parsed.duas.length,
         salamRequests: parsed.salamRequests.length,
+        solatSunat: parsed.solatSunat?.length ?? 0,
       });
     } catch (error) {
       if (error instanceof BackupValidationError) {
@@ -110,8 +113,8 @@ export function BackupPanel() {
       setMessage({
         kind: 'ok',
         text: t(
-          `Imported ${counts.duas} duas and ${counts.salamRequests} salam requests. This device now matches the backup.`,
-          `Berjaya mengimport ${counts.duas} doa dan ${counts.salamRequests} kiriman salam. Data peranti kini sepadan dengan sandaran.`,
+          `Imported ${counts.duas} duas, ${counts.salamRequests} salam requests${counts.solatSunat > 0 ? `, and ${counts.solatSunat} solat sunat` : ''}. This device now matches the backup.`,
+          `Berjaya mengimport ${counts.duas} doa, ${counts.salamRequests} kiriman salam${counts.solatSunat > 0 ? `, dan ${counts.solatSunat} solat sunat` : ''}. Data peranti kini sepadan dengan sandaran.`,
         ),
       });
     } catch (error) {
@@ -167,8 +170,8 @@ export function BackupPanel() {
           <h2 className="text-sm font-bold">{t('Backup & restore', 'Sandaran & pulih')}</h2>
           <p className="mt-0.5 text-xs text-muted">
             {t(
-              `${duaCount} ${duaCount === 1 ? 'dua' : 'duas'} · ${salamCount} salam ${salamCount === 1 ? 'request' : 'requests'} on this device`,
-              `${duaCount} doa · ${salamCount} kiriman salam pada peranti ini`,
+              `${duaCount} ${duaCount === 1 ? 'dua' : 'duas'} · ${salamCount} salam · ${solatCount} solat sunat`,
+              `${duaCount} doa · ${salamCount} salam · ${solatCount} solat sunat`,
             )}
           </p>
         </div>
@@ -222,8 +225,8 @@ export function BackupPanel() {
                 <p className="font-bold break-all">{pending.filename}</p>
                 <p>
                   {t(
-                    `Contains ${pending.duas} ${pending.duas === 1 ? 'dua' : 'duas'} and ${pending.salamRequests} salam ${pending.salamRequests === 1 ? 'request' : 'requests'}. Importing will replace everything currently on this device.`,
-                    `Mengandungi ${pending.duas} doa dan ${pending.salamRequests} kiriman salam. Mengimport akan menggantikan semua data sedia ada di peranti ini.`,
+                    `Contains ${pending.duas} ${pending.duas === 1 ? 'dua' : 'duas'}, ${pending.salamRequests} salam ${pending.salamRequests === 1 ? 'request' : 'requests'}${pending.solatSunat > 0 ? `, and ${pending.solatSunat} solat sunat` : ''}. Importing will replace everything currently on this device.`,
+                    `Mengandungi ${pending.duas} doa, ${pending.salamRequests} kiriman salam${pending.solatSunat > 0 ? `, dan ${pending.solatSunat} solat sunat` : ''}. Mengimport akan menggantikan semua data sedia ada di peranti ini.`,
                   )}
                 </p>
               </div>

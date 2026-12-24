@@ -6,6 +6,7 @@ import { SalamPanel } from '../components/duas/SalamPanel';
 import { AutoSaveInput } from '../components/ritual/AutoSaveInput';
 import { ChecklistRow } from '../components/ritual/ChecklistRow';
 import { PinnedDuas } from '../components/ritual/PinnedDuas';
+import { PinnedSolatSunat } from '../components/ritual/PinnedSolatSunat';
 import { GuardrailNote, PageHeader } from '../components/ui';
 import { useEmergencyDrawer } from '../context/EmergencyDrawerContext';
 import { useSettings } from '../context/SettingsContext';
@@ -277,6 +278,8 @@ export default function RawdahPage() {
               />
             </div>
           </section>
+
+          <PinnedSolatSunat stage="rawdah" />
 
           {/* Step 2: Instant Pinned Rawdah Duas */}
           <div>

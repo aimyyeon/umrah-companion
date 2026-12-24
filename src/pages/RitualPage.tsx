@@ -6,6 +6,7 @@ import { useSettings } from '../context/SettingsContext';
 import { GuardrailNote, PageHeader, ProfileToggle } from '../components/ui';
 import { StageStepper } from '../components/ritual/StageStepper';
 import { PinnedDuas } from '../components/ritual/PinnedDuas';
+import { PinnedSolatSunat } from '../components/ritual/PinnedSolatSunat';
 import { MiqatStage } from '../components/ritual/stages/MiqatStage';
 import { HaramEntryStage } from '../components/ritual/stages/HaramEntryStage';
 import { TawafStage, TawafTapBar } from '../components/ritual/stages/TawafStage';
@@ -140,6 +141,7 @@ export default function RitualPage() {
               {stage === 'miqat' && (
                 <>
                   <MiqatStage record={record} profile={profile} />
+                  <PinnedSolatSunat stage="miqat" />
                   <PinnedDuas
                     title={t('Duas at the Miqat', 'Doa & lafaz di Miqat')}
                     hint={t(
@@ -155,6 +157,7 @@ export default function RitualPage() {
               {stage === 'haram_entry' && (
                 <>
                   <HaramEntryStage />
+                  <PinnedSolatSunat stage="haram_entry" />
                   <PinnedDuas
                     title={t('At the first sight of the Kaaba', 'Doa masuk masjid & melihat Kaabah')}
                     hint={t(
@@ -172,6 +175,7 @@ export default function RitualPage() {
               {stage === 'post_tawaf' && (
                 <>
                   <PostTawafStage />
+                  <PinnedSolatSunat stage="post_tawaf" />
                   <PinnedDuas
                     title={t('Multazam & Zamzam duas', 'Doa Multazam & Zamzam')}
                     hint={t(
@@ -201,6 +205,7 @@ export default function RitualPage() {
               {stage === 'tawaf_wada' && (
                 <>
                   <TawafWadaStage />
+                  <PinnedSolatSunat stage="tawaf_wada" />
                   <PinnedDuas
                     title={t("Duas for Tawaf Wada'", "Doa untuk Tawaf Wada'")}
                     hint={t("Duas pinned to Tawaf Wada'.", "Doa yang dipin untuk Tawaf Wada'.")}

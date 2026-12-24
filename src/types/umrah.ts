@@ -122,3 +122,60 @@ export interface RitualProgressState {
   usedNiatBersyarat: boolean;
   lastUpdated: number;
 }
+
+export type SolatWhenFlag =
+  | 'before_travel'
+  | 'at_miqat'
+  | 'entering_mosque'
+  | 'after_tawaf'
+  | 'after_wudu'
+  | 'around_fardhu'
+  | 'morning_duha'
+  | 'night_tahajjud'
+  | 'before_leaving_makkah'
+  | 'anytime';
+
+export type SolatWhereFlag =
+  | 'home_hotel'
+  | 'miqat'
+  | 'masjidil_haram'
+  | 'maqam_ibrahim'
+  | 'hijr_ismail'
+  | 'masjid_nabawi'
+  | 'rawdah'
+  | 'masjid_quba'
+  | 'anywhere';
+
+export type SolatPriorityFlag = 'ritual_key' | 'daily_haramain' | 'travel_personal';
+
+export type SolatStagePin = 'miqat' | 'haram_entry' | 'post_tawaf' | 'tawaf_wada' | 'rawdah';
+
+export interface SolatSunatItem {
+  id: string;
+  title: string;
+  titleMs?: string;
+  rakaat: string; // e.g., "2 raka'at", "2–12 raka'at"
+  rakaatMs?: string;
+  priority: SolatPriorityFlag;
+  whenFlag: SolatWhenFlag;
+  whenNote?: string; // Specific timing detail / reminder
+  whenNoteMs?: string;
+  whereFlags: SolatWhereFlag[];
+  whereNote?: string; // Specific spot detail (e.g. Gate / floor / behind Maqam Ibrahim)
+  whereNoteMs?: string;
+  pinnedStages: SolatStagePin[]; // Surfaces automatically as a flag inside these Umrah / Rawdah stages
+  niatArabic?: string;
+  niatTransliteration?: string;
+  niatMeaning?: string;
+  niatMeaningMs?: string;
+  recommendedSurahs?: string;
+  recommendedSurahsMs?: string;
+  notes?: string;
+  notesMs?: string;
+  sourceCitation?: string;
+  isCustom: boolean;
+  isCompleted: boolean;
+  sortOrder: number;
+  createdAt: number;
+  updatedAt: number;
+}
