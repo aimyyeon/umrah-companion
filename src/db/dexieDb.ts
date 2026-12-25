@@ -3,6 +3,7 @@ import type {
   RitualProgressState,
   SalamRequest,
   SolatSunatItem,
+  SouvenirItem,
   UnifiedDuaItem,
 } from '../types/umrah';
 
@@ -99,6 +100,7 @@ export class UmrahDatabase extends Dexie {
   taxiCards!: Table<TaxiCard, string>;
   emergencyContacts!: Table<EmergencyContact, string>;
   solatSunat!: Table<SolatSunatItem, string>;
+  souvenirs!: Table<SouvenirItem, string>;
   meta!: Table<AppMeta, string>;
 
   constructor() {
@@ -137,6 +139,21 @@ export class UmrahDatabase extends Dexie {
       emergencyContacts: 'id, sortOrder, createdAt',
       solatSunat:
         'id, whenFlag, priority, sortOrder, isCompleted, isCustom, updatedAt, *whereFlags, *pinnedStages',
+      meta: 'key',
+    });
+
+    this.version(4).stores({
+      duas: 'id, category, sortOrder, isCompleted, isCustom, updatedAt, *pinnedLocations',
+      salamRequests: 'id, isConveyed, createdAt',
+      ritualState: 'id',
+      travelDocs: 'id, kind, createdAt',
+      logisticsItems: 'id, category, sortOrder, isChecked, createdAt',
+      seerahRead: 'id, readAt',
+      taxiCards: 'id, sortOrder, updatedAt',
+      emergencyContacts: 'id, sortOrder, createdAt',
+      solatSunat:
+        'id, whenFlag, priority, sortOrder, isCompleted, isCustom, updatedAt, *whereFlags, *pinnedStages',
+      souvenirs: 'id, kind, city, status, createdAt, updatedAt',
       meta: 'key',
     });
   }

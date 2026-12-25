@@ -21,6 +21,7 @@ import RitualPage from './pages/RitualPage';
 import RulesPage from './pages/RulesPage';
 import SeerahPage from './pages/SeerahPage';
 import SolatSunatPage from './pages/SolatSunatPage';
+import SouvenirsPage from './pages/SouvenirsPage';
 
 const PracticePage = lazy(() => import('./pages/PracticePage'));
 
@@ -101,6 +102,7 @@ export default function App() {
               <Route path="rawdah" element={<RawdahPage />} />
             </Route>
             <Route path="/duas" element={<DuaVaultPage />} />
+            <Route path="/souvenirs" element={<SouvenirsPage />} />
             <Route path="/rules" element={<RulesPage />} />
             <Route path="/history" element={<SeerahPage />} />
             <Route path="/kirim" element={<KirimDoaPage />} />

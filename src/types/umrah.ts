@@ -179,3 +179,28 @@ export interface SolatSunatItem {
   createdAt: number;
   updatedAt: number;
 }
+
+export type SouvenirKind = 'requested' | 'gift' | 'self';
+
+export type SouvenirCity = 'makkah' | 'madinah' | 'taif' | 'jeddah' | 'any';
+
+export type SouvenirStatus = 'to_buy' | 'bought' | 'packed' | 'handed_over';
+
+export type SouvenirPaymentStatus = 'unpaid' | 'paid' | 'treat';
+
+export interface SouvenirItem {
+  id: string;
+  name: string;
+  kind: SouvenirKind;
+  personName?: string; // Requester (for 'requested') or recipient (for 'gift')
+  quantity: number;
+  unit?: string; // e.g. 'pcs', 'kg', 'box', 'bottle'
+  city: SouvenirCity;
+  shopHint?: string; // Optional shop or landmark hint, e.g. "Clock Tower", "Ladang Kurma"
+  priceSar?: number; // Optional estimated or actual total cost in SAR
+  paymentStatus?: SouvenirPaymentStatus; // For 'requested': unpaid / paid / treat
+  status: SouvenirStatus;
+  note?: string;
+  createdAt: number;
+  updatedAt: number;
+}

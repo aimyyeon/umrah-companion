@@ -6,6 +6,12 @@ import {
   isSolatWhenFlag,
   isSolatWhereFlag,
 } from '../lib/solatSunatConstants';
+import {
+  isSouvenirCity,
+  isSouvenirKind,
+  isSouvenirPaymentStatus,
+  isSouvenirStatus,
+} from '../lib/souvenirConstants';
 import { KIRIM_PROFILE_META_KEY } from '../lib/kirimInbox';
 import { SEED_META_KEY, SEED_VERSION } from './seed';
 import { SOLAT_SEED_META_KEY, SOLAT_SEED_VERSION } from './solatSunatRepository';
@@ -13,6 +19,7 @@ import type {
   LocationPin,
   SalamRequest,
   SolatSunatItem,
+  SouvenirItem,
   UnifiedDuaItem,
 } from '../types/umrah';
 
@@ -28,6 +35,7 @@ export interface BackupPayload {
   duas: UnifiedDuaItem[];
   salamRequests: SalamRequest[];
   solatSunat?: SolatSunatItem[];
+  souvenirs?: SouvenirItem[];
   kirimProfileJson?: string;
 }
 
@@ -35,6 +43,7 @@ export interface BackupCounts {
   duas: number;
   salamRequests: number;
   solatSunat: number;
+  souvenirs: number;
 }
 
 export class BackupValidationError extends Error {}
@@ -55,6 +64,7 @@ export function buildBackupPayload(
   salamRequests: SalamRequest[],
   kirimProfileJson?: string,
   solatSunat?: SolatSunatItem[],
+  souvenirs?: SouvenirItem[],
 ): BackupPayload {
   const payload: BackupPayload = {
     format: BACKUP_FORMAT,
@@ -65,22 +75,24 @@ export function buildBackupPayload(
     salamRequests,
   };
   if (solatSunat) payload.solatSunat = solatSunat;
+  if (souvenirs) payload.souvenirs = souvenirs;
   if (kirimProfileJson) payload.kirimProfileJson = kirimProfileJson;
   return payload;
 }
 
 /**
- * Downloads the entire vault (duas + salam requests + solat sunat + optional Kirim Doa inbox identity)
+ * Downloads the entire vault (duas + salam requests + solat sunat + souvenirs + optional Kirim Doa inbox identity)
  * as `my-umrah-duas-YYYY-MM-DD.json`.
  */
 export async function exportBackupFile(): Promise<string> {
-  const [duas, salamRequests, solatSunat, profileRow] = await Promise.all([
+  const [duas, salamRequests, solatSunat, souvenirs, profileRow] = await Promise.all([
     db.duas.orderBy('sortOrder').toArray(),
     db.salamRequests.orderBy('createdAt').toArray(),
     db.solatSunat.orderBy('sortOrder').toArray(),
+    db.souvenirs.orderBy('createdAt').toArray(),
     db.meta.get(KIRIM_PROFILE_META_KEY),
   ]);
-  const payload = buildBackupPayload(duas, salamRequests, profileRow?.value, solatSunat);
+  const payload = buildBackupPayload(duas, salamRequests, profileRow?.value, solatSunat, souvenirs);
   const filename = `my-umrah-duas-${dateStamp()}.json`;
 
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -125,6 +137,7 @@ export function parseBackup(text: string): {
   duas: UnifiedDuaItem[];
   salamRequests: SalamRequest[];
   solatSunat?: SolatSunatItem[];
+  souvenirs?: SouvenirItem[];
   kirimProfileJson?: string;
 } {
   let parsed: unknown;
@@ -306,8 +319,60 @@ export function parseBackup(text: string): {
     });
   }
 
+  let souvenirs: SouvenirItem[] | undefined;
+  if (Array.isArray(parsed.souvenirs)) {
+    const souvenirSeen = new Set<string>();
+    souvenirs = parsed.souvenirs.map((raw, index) => {
+      if (!isRecord(raw)) {
+        throw new BackupValidationError(`Souvenir #${index + 1} is not an object.`);
+      }
+      const id = optionalString(raw.id);
+      if (!id) throw new BackupValidationError(`Souvenir #${index + 1} is missing its id.`);
+      if (souvenirSeen.has(id)) {
+        throw new BackupValidationError(`Duplicate souvenir id in backup: ${id}`);
+      }
+      souvenirSeen.add(id);
+
+      const name = typeof raw.name === 'string' ? raw.name.trim() : '';
+      if (!name) throw new BackupValidationError(`Souvenir #${index + 1} is missing its name.`);
+
+      const kind = isSouvenirKind(raw.kind) ? raw.kind : 'self';
+      const city = isSouvenirCity(raw.city) ? raw.city : 'any';
+      const status = isSouvenirStatus(raw.status) ? raw.status : 'to_buy';
+      const quantity = Math.max(1, Math.floor(finiteNumber(raw.quantity, 1)));
+
+      const item: SouvenirItem = {
+        id,
+        name,
+        kind,
+        quantity,
+        city,
+        status: kind === 'self' && status === 'handed_over' ? 'packed' : status,
+        createdAt: finiteNumber(raw.createdAt, now),
+        updatedAt: finiteNumber(raw.updatedAt, now),
+      };
+
+      const personName = optionalString(raw.personName);
+      if (personName !== undefined && kind !== 'self') item.personName = personName;
+      const unit = optionalString(raw.unit);
+      if (unit !== undefined) item.unit = unit;
+      const shopHint = optionalString(raw.shopHint);
+      if (shopHint !== undefined) item.shopHint = shopHint;
+      if (typeof raw.priceSar === 'number' && Number.isFinite(raw.priceSar) && raw.priceSar >= 0) {
+        item.priceSar = Math.round(raw.priceSar * 100) / 100;
+      }
+      if (kind === 'requested' && isSouvenirPaymentStatus(raw.paymentStatus)) {
+        item.paymentStatus = raw.paymentStatus;
+      }
+      const note = optionalString(raw.note);
+      if (note !== undefined) item.note = note;
+
+      return item;
+    });
+  }
+
   const kirimProfileJson = optionalString(parsed.kirimProfileJson);
-  return { duas, salamRequests, solatSunat, kirimProfileJson };
+  return { duas, salamRequests, solatSunat, souvenirs, kirimProfileJson };
 }
 
 /**
@@ -315,45 +380,56 @@ export function parseBackup(text: string): {
  * single IndexedDB transaction. Nothing is touched if parsing fails.
  */
 export async function importBackupText(text: string): Promise<BackupCounts> {
-  const { duas, salamRequests, solatSunat, kirimProfileJson } = parseBackup(text);
+  const { duas, salamRequests, solatSunat, souvenirs, kirimProfileJson } = parseBackup(text);
 
-  await db.transaction('rw', db.duas, db.salamRequests, db.solatSunat, db.meta, async () => {
-    await db.duas.clear();
-    await db.salamRequests.clear();
-    if (duas.length > 0) await db.duas.bulkAdd(duas);
-    if (salamRequests.length > 0) await db.salamRequests.bulkAdd(salamRequests);
-    if (solatSunat !== undefined) {
-      await db.solatSunat.clear();
-      if (solatSunat.length > 0) await db.solatSunat.bulkAdd(solatSunat);
-      await db.meta.put({ key: SOLAT_SEED_META_KEY, value: SOLAT_SEED_VERSION });
-    }
-    if (kirimProfileJson) {
-      await db.meta.put({ key: KIRIM_PROFILE_META_KEY, value: kirimProfileJson });
-    }
-    // A restored backup is authoritative: mark the current seed version as
-    // done so verified entries the backup intentionally lacks are not re-added.
-    // A future app update that bumps SEED_VERSION can still add new entries.
-    await db.meta.put({ key: SEED_META_KEY, value: SEED_VERSION });
-  });
+  await db.transaction(
+    'rw',
+    [db.duas, db.salamRequests, db.solatSunat, db.souvenirs, db.meta],
+    async () => {
+      await db.duas.clear();
+      await db.salamRequests.clear();
+      if (duas.length > 0) await db.duas.bulkAdd(duas);
+      if (salamRequests.length > 0) await db.salamRequests.bulkAdd(salamRequests);
+      if (solatSunat !== undefined) {
+        await db.solatSunat.clear();
+        if (solatSunat.length > 0) await db.solatSunat.bulkAdd(solatSunat);
+        await db.meta.put({ key: SOLAT_SEED_META_KEY, value: SOLAT_SEED_VERSION });
+      }
+      if (souvenirs !== undefined) {
+        await db.souvenirs.clear();
+        if (souvenirs.length > 0) await db.souvenirs.bulkAdd(souvenirs);
+      }
+      if (kirimProfileJson) {
+        await db.meta.put({ key: KIRIM_PROFILE_META_KEY, value: kirimProfileJson });
+      }
+      // A restored backup is authoritative: mark the current seed version as
+      // done so verified entries the backup intentionally lacks are not re-added.
+      // A future app update that bumps SEED_VERSION can still add new entries.
+      await db.meta.put({ key: SEED_META_KEY, value: SEED_VERSION });
+    },
+  );
 
   return {
     duas: duas.length,
     salamRequests: salamRequests.length,
     solatSunat: solatSunat?.length ?? 0,
+    souvenirs: souvenirs?.length ?? 0,
   };
 }
 
 /** Diagnostics for the backup panel: counts that will be exported. */
 export async function getVaultCounts(): Promise<BackupCounts & { withContent: number }> {
-  const [duas, salamCount, solatCount] = await Promise.all([
+  const [duas, salamCount, solatCount, souvenirCount] = await Promise.all([
     db.duas.toArray(),
     db.salamRequests.count(),
     db.solatSunat.count(),
+    db.souvenirs.count(),
   ]);
   return {
     duas: duas.length,
     salamRequests: salamCount,
     solatSunat: solatCount,
+    souvenirs: souvenirCount,
     withContent: duas.filter(hasDuaContent).length,
   };
 }
