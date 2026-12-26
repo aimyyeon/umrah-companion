@@ -9,7 +9,9 @@
     "category": "verified_sunnah",
     "pinnedLocations": ["miqat"],
     "isSunnahSpecific": true,
-    "sourceCitation": "Lembaga Tabung Haji — Nota Kursus Asas Haji Minggu 10",
+    "sourceCitation": "Lembaga Tabung Haji — Nota Kursus Asas Haji Minggu 10 & Pejabat Mufti WP — Bayan Li al-Haj Siri 2",
+    "sourceUrl": "https://assets.tabunghaji.gov.my/uploads/Nota_M10_1447_H_FULL_small_1586907ca5.pdf",
+    "placementReason": "Placed at the Miqat stage (before crossing the Miqat boundary) because Niat Ihram is Rukun Umrah #1 and intending at the Miqat is Wajib Umrah #1 in Mazhab Syafi'i. Wearing ihram clothes alone does not begin Ihram until this intention is made.",
     "sortOrder": 0
   },
   {
@@ -23,6 +25,8 @@
     "pinnedLocations": ["miqat"],
     "isSunnahSpecific": true,
     "sourceCitation": "Pejabat Mufti WP — Irsyad Hukum Haji & Korban Siri 32",
+    "sourceUrl": "https://www.muftiwp.gov.my/ms/artikel/irsyad-al-hadith/4194-irsyad-al-fatwa-haji-dan-korban-siri-ke-32-niat-bersyarat-ketika-mengerjakan-ibadah-umrah",
+    "placementReason": "Placed right after Niat Ihram at the Miqat because the conditional clause (Isytirat) must be attached directly when entering Ihram at the Miqat to take legal effect (Irsyad Hukum Siri 32).",
     "sortOrder": 1
   },
   {
@@ -65,6 +69,36 @@
     "sortOrder": 4
   },
   {
+    "id": "dua-tawaf-niat",
+    "title": "Niat Tawaf Umrah (Intention for Tawaf)",
+    "arabic": "اللَّهُمَّ إِنِّي أُرِيدُ طَوَافَ بَيْتِكَ الْحَرَامِ سَبْعَةَ أَشْوَاطٍ طَوَافَ الْعُمْرَةِ، فَيَسِّرْهُ لِي وَتَقَبَّلْهُ مِنِّي لِلَّهِ تَعَالَى",
+    "transliteration": "Allahumma inni uridu tawafa baytikal-harami sab'ata ashwatin tawafal-'umrati, fa-yassirhu li wa taqabbalhu minni lillahi ta'ala.",
+    "translation": "O Allah, indeed I intend to perform Tawaf of Your Sacred House for seven circuits as Tawaf of Umrah; make it easy for me and accept it from me for Allah the Exalted. (Short heart intention: \"I intend to perform Tawaf of Umrah, seven circuits, for Allah Ta'ala.\")",
+    "body": "Intend in your heart (and verbalize softly if helpful) while aligned with the Hajar Aswad green light marker before stepping into Circuit 1. In Mazhab Syafi'i, Tawaf Umrah is already covered by Niat Ihram Umrah from the Miqat, so a separate verbal lafaz is Sunnah — while keeping a pure intention (qasad) solely for Tawaf is a condition of validity (Al-Kafi #1628).",
+    "category": "verified_sunnah",
+    "pinnedLocations": ["tawaf"],
+    "isSunnahSpecific": false,
+    "sourceCitation": "Lembaga Tabung Haji (Nota Kursus Asas Haji) & Pejabat Mufti WP — Bayan Li al-Haj Siri 2 & Al-Kafi #1628",
+    "sourceUrl": "https://www.tabunghaji.gov.my/ms/haji/bimbingan/nota-modul-kursus-asas-haji-kah",
+    "placementReason": "Placed at the start of Tawaf (aligned with the Hajar Aswad start line before Circuit 1) because Tawaf must begin at Hajar Aswad with a pure qasad solely for worship (Al-Kafi #1628). Renewing Niat Tawaf Umrah here is Sunnah in Mazhab Syafi'i and satisfies the majority scholarly view (khuruj min al-khilaf).",
+    "sortOrder": 5
+  },
+  {
+    "id": "dua-tawaf-wada-niat",
+    "title": "Niat Tawaf Wada' (Farewell Tawaf Intention — Syarat Sah)",
+    "arabic": "اللَّهُمَّ إِنِّي أُرِيدُ طَوَافَ بَيْتِكَ الْحَرَامِ سَبْعَةَ أَشْوَاطٍ طَوَافَ الْوَدَاعِ، فَيَسِّرْهُ لِي وَتَقَبَّلْهُ مِنِّي لِلَّهِ تَعَالَى",
+    "transliteration": "Allahumma inni uridu tawafa baytikal-harami sab'ata ashwatin tawafal-wada'i, fa-yassirhu li wa taqabbalhu minni lillahi ta'ala.",
+    "translation": "O Allah, indeed I intend to perform Tawaf of Your Sacred House for seven circuits as Tawaf Wada' (Farewell Tawaf); make it easy for me and accept it from me for Allah the Exalted. (Short heart intention: \"I intend to perform Tawaf Wada', seven circuits, for Allah Ta'ala.\")",
+    "body": "Intend in your heart at the Hajar Aswad green light marker before starting Circuit 1 of your farewell Tawaf (performed in normal clothes without Ihram, before departing Mecca beyond 2 marhalah including Taif, Madinah, or Jeddah). Verbalizing the lafaz is Sunnah to help focus the heart.",
+    "category": "verified_sunnah",
+    "pinnedLocations": ["tawaf_wada"],
+    "isSunnahSpecific": false,
+    "sourceCitation": "Lembaga Tabung Haji — Nota Kursus Asas Haji Minggu 10 & Pejabat Mufti WP — Al-Kafi #1789",
+    "sourceUrl": "https://assets.tabunghaji.gov.my/uploads/Nota_M10_1447_H_FULL_small_1586907ca5.pdf",
+    "placementReason": "Placed at the very start of Tawaf Wada' (at the Hajar Aswad start line before Circuit 1) because Tawaf Wada' is an independent obligatory worship done AFTER exiting Ihram — it is NOT covered by your earlier Niat Ihram Umrah. In Mazhab Syafi'i, intending Tawaf Wada' in the heart is a Syarat Sah (condition of validity) to distinguish it from a voluntary Sunnah Tawaf.",
+    "sortOrder": 6
+  },
+  {
     "id": "dua-tawaf-istilam",
     "title": "Istilam at Hajar Aswad (Start of Each Circuit)",
     "arabic": "بِسْمِ اللَّهِ وَاللَّهُ أَكْبَرُ",
@@ -75,7 +109,7 @@
     "pinnedLocations": ["tawaf", "tawaf_wada"],
     "isSunnahSpecific": true,
     "sourceCitation": "Sahih al-Bukhari #1613 & Lembaga Tabung Haji",
-    "sortOrder": 5
+    "sortOrder": 7
   },
   {
     "id": "dua-tawaf-rabbana-atina",
@@ -88,7 +122,7 @@
     "pinnedLocations": ["tawaf", "tawaf_wada"],
     "isSunnahSpecific": true,
     "sourceCitation": "Surah al-Baqarah 2:201 · Sunan Abi Dawud #1892 (Hasan)",
-    "sortOrder": 6
+    "sortOrder": 8
   },
   {
     "id": "dua-tawaf-baqiyat-zikr",
@@ -101,7 +135,7 @@
     "pinnedLocations": ["tawaf", "safa_marwa", "tawaf_wada"],
     "isSunnahSpecific": false,
     "sourceCitation": "Sahih Muslim #2137 & #2695",
-    "sortOrder": 7
+    "sortOrder": 9
   },
   {
     "id": "dua-tawaf-istighfar",
@@ -114,7 +148,7 @@
     "pinnedLocations": ["tawaf", "multazam"],
     "isSunnahSpecific": false,
     "sourceCitation": "Sunan Abi Dawud #1516 & Jami' at-Tirmidhi #3434 (Sahih)",
-    "sortOrder": 8
+    "sortOrder": 10
   },
   {
     "id": "dua-tawaf-parents",
@@ -127,7 +161,7 @@
     "pinnedLocations": ["tawaf", "multazam", "rawdah"],
     "isSunnahSpecific": false,
     "sourceCitation": "Surah al-Isra' 17:24",
-    "sortOrder": 9
+    "sortOrder": 11
   },
   {
     "id": "dua-tawaf-steadfast-heart",
@@ -140,7 +174,7 @@
     "pinnedLocations": ["tawaf", "rawdah"],
     "isSunnahSpecific": false,
     "sourceCitation": "Jami' at-Tirmidhi #2140 & #3522 (Sahih)",
-    "sortOrder": 10
+    "sortOrder": 12
   },
   {
     "id": "dua-multazam-afiyah",
@@ -153,7 +187,7 @@
     "pinnedLocations": ["multazam", "rawdah"],
     "isSunnahSpecific": false,
     "sourceCitation": "Sunan Abi Dawud #5074 & Sunan Ibn Majah #3871 (Sahih)",
-    "sortOrder": 11
+    "sortOrder": 13
   },
   {
     "id": "dua-zamzam-drinking",
@@ -166,7 +200,22 @@
     "pinnedLocations": ["zamzam"],
     "isSunnahSpecific": false,
     "sourceCitation": "Athar of Ibn Abbas RA · Pejabat Mufti WP & Tabung Haji",
-    "sortOrder": 12
+    "sortOrder": 14
+  },
+  {
+    "id": "dua-sai-niat",
+    "title": "Niat Sa'ie Umrah (Intention for Sa'ie)",
+    "arabic": "اللَّهُمَّ إِنِّي أُرِيدُ أَنْ أَسْعَى بَيْنَ الصَّفَا وَالْمَرْوَةِ سَبْعَةَ أَشْوَاطٍ سَعْيَ الْعُمْرَةِ لِلَّهِ تَعَالَى",
+    "transliteration": "Allahumma inni uridu an as'a baynas-Safa wal-Marwati sab'ata ashwatin sa'yal-'umrati lillahi ta'ala.",
+    "translation": "O Allah, indeed I intend to perform Sa'ie between Safa and Marwa for seven laps as Sa'ie of Umrah for Allah the Exalted. (Short heart intention: \"I intend to perform Sa'ie of Umrah, seven laps from Safa to Marwa, for Allah Ta'ala.\")",
+    "body": "Intend in your heart (and verbalize softly if helpful) at Bukit Safa before starting Lap 1 (Safa → Marwa), after completing a valid Tawaf. In Mazhab Syafi'i, Sa'ie Umrah is already covered by Niat Ihram Umrah from the Miqat, so a separate verbal lafaz is Sunnah (recommended) rather than a condition of validity — helping anchor focus and prevent doubt (was-was).",
+    "category": "verified_sunnah",
+    "pinnedLocations": ["safa_marwa"],
+    "isSunnahSpecific": false,
+    "sourceCitation": "Lembaga Tabung Haji (Nota Kursus Asas Haji) & Pejabat Mufti WP — Bayan Li al-Haj Siri 2",
+    "sourceUrl": "https://www.muftiwp.gov.my/ms/artikel/bayan-li-al-haj/724-bayan-li-al-haj-siri-2-pengertian-haji-dan-umrah-serta-perbezaannya",
+    "placementReason": "Placed at the start of Sa'ie at Bukit Safa (Lap 1, strictly after valid Tawaf and before walking toward Marwa) because Sa'ie is a Rukun that must begin at Safa in sequential order (Tertib). Setting a clear heart intention here alongside the Sunnah recitation ('Abda'u bima bada'allahu bih') strengthens focus and removes doubt.",
+    "sortOrder": 15
   },
   {
     "id": "dua-sai-approaching-safa",
@@ -179,7 +228,7 @@
     "pinnedLocations": ["safa_marwa"],
     "isSunnahSpecific": true,
     "sourceCitation": "Surah al-Baqarah 2:158 · Sahih Muslim #1218",
-    "sortOrder": 13
+    "sortOrder": 16
   },
   {
     "id": "dua-sai-top-safa-marwa",
@@ -192,7 +241,7 @@
     "pinnedLocations": ["safa_marwa"],
     "isSunnahSpecific": true,
     "sourceCitation": "Sahih Muslim #1218 (Hadith of Jabir ibn Abdullah RA)",
-    "sortOrder": 14
+    "sortOrder": 17
   },
   {
     "id": "dua-sai-green-lights",
@@ -205,7 +254,7 @@
     "pinnedLocations": ["safa_marwa"],
     "isSunnahSpecific": false,
     "sourceCitation": "Athar of Ibn Mas'ud & Ibn Umar RA · Tabung Haji Guide",
-    "sortOrder": 15
+    "sortOrder": 18
   },
   {
     "id": "dua-end-marwa-acceptance",
@@ -218,7 +267,7 @@
     "pinnedLocations": ["end_of_marwa"],
     "isSunnahSpecific": false,
     "sourceCitation": "Surah al-Baqarah 2:127–128",
-    "sortOrder": 16
+    "sortOrder": 19
   },
   {
     "id": "dua-tawaf-wada-farewell",
@@ -230,8 +279,9 @@
     "category": "verified_sunnah",
     "pinnedLocations": ["tawaf_wada"],
     "isSunnahSpecific": false,
-    "sourceCitation": "Lembaga Tabung Haji — Panduan Tawaf Wada'",
-    "sortOrder": 17
+    "sourceCitation": "Lembaga Tabung Haji — Panduan Tawaf Wada' & Pejabat Mufti WP — Bayan Li al-Haj Siri 37",
+    "sourceUrl": "https://muftiwp.gov.my/en/artikel/bayan-li-al-haj/2747-bayan-li-al-haj-series-37-what-is-permissible-after-tawaf-wada",
+    "sortOrder": 20
   },
   {
     "id": "dua-rawdah-salawat-ibrahimiyyah",
@@ -244,7 +294,7 @@
     "pinnedLocations": ["rawdah"],
     "isSunnahSpecific": true,
     "sourceCitation": "Sahih al-Bukhari #3370 & Sahih Muslim #406",
-    "sortOrder": 18
+    "sortOrder": 21
   },
   {
     "id": "dua-rawdah-huda-tuqa",
@@ -257,7 +307,7 @@
     "pinnedLocations": ["rawdah", "tawaf"],
     "isSunnahSpecific": false,
     "sourceCitation": "Sahih Muslim #2721 (Hadith of Ibn Mas'ud RA)",
-    "sortOrder": 19
+    "sortOrder": 22
   },
   {
     "id": "dua-taif-complete",
@@ -270,7 +320,7 @@
     "pinnedLocations": ["taif"],
     "isSunnahSpecific": false,
     "sourceCitation": "Sirah Ibn Hisham & al-Tabarani (al-Mu'jam al-Kabir) — cherished Seerah supplication",
-    "sortOrder": 20
+    "sortOrder": 23
   },
   {
     "id": "dua-zikr-subhanallah-heavy-scales",
@@ -283,7 +333,7 @@
     "pinnedLocations": ["tawaf", "safa_marwa", "rawdah", "taif"],
     "isSunnahSpecific": false,
     "sourceCitation": "Sahih al-Bukhari #6406 & Sahih Muslim #2694",
-    "sortOrder": 21
+    "sortOrder": 24
   },
   {
     "id": "dua-sayyidul-istighfar",
@@ -296,7 +346,7 @@
     "pinnedLocations": ["tawaf", "multazam", "rawdah"],
     "isSunnahSpecific": false,
     "sourceCitation": "Sahih al-Bukhari #6306",
-    "sortOrder": 22
+    "sortOrder": 25
   },
   {
     "id": "dua-yunus-relief",
@@ -309,7 +359,7 @@
     "pinnedLocations": ["tawaf", "safa_marwa", "rawdah", "taif"],
     "isSunnahSpecific": false,
     "sourceCitation": "Surah al-Anbiya' 21:87 · Jami' at-Tirmidhi #3505 (Sahih)",
-    "sortOrder": 23
+    "sortOrder": 26
   },
   {
     "id": "dua-quran-family-coolness",
@@ -322,6 +372,6 @@
     "pinnedLocations": ["tawaf", "multazam", "safa_marwa", "rawdah"],
     "isSunnahSpecific": false,
     "sourceCitation": "Surah al-Furqan 25:74",
-    "sortOrder": 24
+    "sortOrder": 27
   }
 ]

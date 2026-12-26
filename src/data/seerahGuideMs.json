@@ -66,7 +66,7 @@
       "Sahih al-Bukhari #3364 (Kitab Kisah Para Nabi — riwayat lengkap Ibn 'Abbas RA)",
       "Ibn Kathir — Qisas al-Anbiya' & al-Bidayah wa al-Nihayah"
     ],
-    "relatedDuaIds": ["dua-sai-approaching-safa", "dua-zamzam-drinking", "dua-end-marwa-acceptance"]
+    "relatedDuaIds": ["dua-sai-niat", "dua-sai-approaching-safa", "dua-zamzam-drinking", "dua-end-marwa-acceptance"]
   },
   {
     "id": "mecca-jabal-al-noor",
@@ -410,8 +410,8 @@
       "Al-Quran — Surah al-Ahqaf 46:29–31 (Sekumpulan jin mendengar al-Quran di Nakhlah)",
       "Pejabat Mufti Wilayah Persekutuan — Al-Kafi #1789 (Hukum Tawaf Wada' Musafir ke Taif)"
     ],
-    "relatedDuaIds": ["dua-miqat-niat-umrah", "dua-miqat-talbiyah", "dua-tawaf-wada-farewell"],
-    "relatedRuleIds": ["tawaf-wada-taif", "wajib-miqat"]
+    "relatedDuaIds": ["dua-miqat-niat-umrah", "dua-miqat-talbiyah", "dua-tawaf-wada-niat", "dua-tawaf-wada-farewell"],
+    "relatedRuleIds": ["tawaf-wada-niat", "tawaf-wada-taif", "wajib-miqat"]
   },
   {
     "id": "mecca-jabal-thawr",
@@ -830,6 +830,6 @@
       "Ibn Hisham — al-Sirah al-Nabawiyyah (Jil. 2, hlm. 412 — Kemaafan umum & azan Bilal RA)",
       "Safiur-Rahman al-Mubarakpuri — al-Rahiq al-Makhtum"
     ],
-    "relatedDuaIds": ["dua-first-sight-kaaba", "dua-tawaf-rabbana-atina"]
+    "relatedDuaIds": ["dua-first-sight-kaaba", "dua-tawaf-niat", "dua-tawaf-rabbana-atina"]
   }
 ]

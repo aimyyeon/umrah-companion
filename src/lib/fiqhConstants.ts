@@ -51,7 +51,7 @@ export const FRAMEWORK_SECTIONS: { id: FrameworkSectionId; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'rukun', label: '5 Pillars (Rukun)' },
   { id: 'wajib', label: '2 Obligations (Wajib)' },
-  { id: 'tawaf', label: 'Tawaf Validity' },
+  { id: 'tawaf', label: "Tawaf & Sa'ie" },
   { id: 'tawaf_wada', label: "Farewell Tawaf" },
   { id: 'women_specific', label: 'Women' },
 ];
@@ -629,7 +629,10 @@ export function ruleMatchesFrameworkSection(
     case 'wajib':
       return rule.level === 'WAJIB' && rule.stage !== 'tawaf_wada';
     case 'tawaf':
-      return rule.stage === 'tawaf' && rule.level === 'SYARAT_SAH';
+      return (
+        (rule.stage === 'tawaf' && rule.level === 'SYARAT_SAH') ||
+        (rule.stage === 'sai' && rule.level !== 'RUKUN')
+      );
     case 'tawaf_wada':
       return rule.stage === 'tawaf_wada';
     case 'women_specific':

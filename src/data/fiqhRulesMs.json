@@ -4,11 +4,11 @@
     "penaltyIfViolated": "Umrah belum bermula / tidak sah tanpa Niat Ihram."
   },
   "rukun-tawaf": {
-    "details": "Setiap pusingan mesti bermula dan berakhir sejajar dengan sudut Hajar Aswad, dengan Kaabah sentiasa di sebelah kiri (bahu kiri sejajar), sepenuhnya di luar dinding Kaabah, Syazarwan dan Hijr Ismail, di dalam Masjidil Haram, dalam keadaan suci daripada hadas dan najis serta menutup aurat. Tiada bacaan wajib khusus pusingan 1–7 — baca al-Quran, zikir dan doa dengan tenang.",
+    "details": "Setiap pusingan mesti bermula dan berakhir sejajar dengan sudut Hajar Aswad, dengan Kaabah sentiasa di sebelah kiri (bahu kiri sejajar), sepenuhnya di luar dinding Kaabah, Syazarwan dan Hijr Ismail, di dalam Masjidil Haram, dalam keadaan suci daripada hadas dan najis serta menutup aurat. Sebelum Pusingan 1 di garisan Hajar Aswad, kekalkan qasad semata-mata untuk Tawaf — memperbaharui Niat Tawaf Umrah ('Allahumma inni uridu tawafa baytikal-harami sab'ata ashwatin tawafal-'umrati...') adalah sunat dalam Mazhab Syafi'i (sudah tercakup dalam Niat Ihram Umrah) dan keluar daripada khilaf jumhur ulama. Tiada bacaan wajib khusus pusingan 1–7 — baca al-Quran, zikir dan doa dengan tenang.",
     "penaltyIfViolated": "Umrah tidak sah sehingga 7 pusingan sah disempurnakan."
   },
   "rukun-sai": {
-    "details": "Sa'ie mesti dilakukan selepas Tawaf yang sah. Pusingan 1 bermula di Safa dan berakhir di Marwa; Pusingan 2 dari Marwa ke Safa; dan Pusingan 7 berakhir di Marwa. Setiap pusingan mesti merangkumi jarak penuh antara kaki Bukit Safa dan Marwa. Berwuduk adalah sunat semasa Sa'ie, bukan syarat sah — maka batal wuduk tidak membatalkan Sa'ie.",
+    "details": "Sa'ie mesti dilakukan selepas Tawaf yang sah. Pusingan 1 bermula di Safa dan berakhir di Marwa; Pusingan 2 dari Marwa ke Safa; dan Pusingan 7 berakhir di Marwa. Setiap pusingan mesti merangkumi jarak penuh antara kaki Bukit Safa dan Marwa. Di Bukit Safa sebelum melangkah Pusingan 1, mantapkan qasad untuk Sa'ie Umrah — melafazkan Niat Sa'ie ('Allahumma inni uridu an as'a baynas-Safa wal-Marwati sab'ata ashwatin sa'yal-'umrati lillahi ta'ala') adalah sunat dalam Mazhab Syafi'i (sudah tercakup dalam Niat Ihram Umrah) bagi mengelakkan was-was. Berwuduk adalah sunat semasa Sa'ie, bukan syarat sah — maka batal wuduk tidak membatalkan Sa'ie.",
     "penaltyIfViolated": "Umrah tidak sah sehingga 7 pusingan Sa'ie selesai selepas Tawaf sah."
   },
   "rukun-tahallul": {
@@ -27,6 +27,14 @@
     "details": "Melanggar larangan Ihram tidak membatalkan Umrah (kecuali persetubuhan sebelum Tahallul yang mempunyai hukum khusus), tetapi mewajibkan Dam/Fidyah bergantung sama ada perbuatan itu kategori Itlaf (merosakkan — dikenakan fidyah walaupun terlupa) atau Taroffuh (keselesaan/perhiasan — dimaafkan jika benar-benar terlupa atau jahil sebaik dihentikan serta-merta).",
     "penaltyIfViolated": "Dam / Fidyah bergantung pada kategori Itlaf atau Taroffuh."
   },
+  "tawaf-niat": {
+    "details": "Tempat & Masa: Niatkan di garisan lampu hijau Hajar Aswad sebelum melangkah Pusingan 1.\nMengapa diletakkan di sini: Dalam Mazhab Syafi'i, Tawaf Umrah sudah tercakup di dalam Niat Ihram Umrah di Miqat — maka lafaz Niat Tawaf berasingan adalah sunat (bukan syarat sah). Namun, mengekalkan qasad semata-mata untuk ibadah Tawaf (bukan berjalan untuk mengejar orang atau semata-mata merakam) ADALAH syarat sah (Al-Kafi #1628), dan memperbaharui Niat Tawaf Umrah di Hajar Aswad menetapkan hati serta keluar daripada khilaf jumhur ulama (khuruj min al-khilaf).\nLafaz (Tabung Haji): \"Allahumma inni uridu tawafa baytikal-harami sab'ata ashwatin tawafal-'umrati, fa-yassirhu li wa taqabbalhu minni lillahi ta'ala\" (atau di hati: \"Sahaja aku tawaf umrah 7 pusingan kerana Allah Taala\").",
+    "penaltyIfViolated": "Pusingan yang dilakukan dengan tujuan selain Tawaf (cth. mengejar seseorang) tidak dikira."
+  },
+  "sai-niat": {
+    "details": "Tempat & Masa: Niatkan di Bukit Safa sejurus sebelum melangkah Pusingan 1 (Safa → Marwa), selepas menyempurnakan Tawaf yang sah.\nMengapa diletakkan di sini: Kerana Sa'ie ialah Rukun Umrah ke-3 yang wajib dimulakan di Bukit Safa selepas Tawaf sah (Tertib), Bukit Safa adalah titik permulaan syarak yang tepat. Dalam Mazhab Syafi'i, Sa'ie Umrah sudah tercakup dalam Niat Ihram Umrah di Miqat, maka lafaz berasingan adalah sunat (dianjurkan) dan bukan syarat sah — bagi memantapkan fokus seiring bacaan sunnah ('Innas-Safa wal-Marwata... abda'u bima bada'allahu bih', Sahih Muslim #1218) dan menolak was-was.\nLafaz (Tabung Haji): \"Allahumma inni uridu an as'a baynas-Safa wal-Marwati sab'ata ashwatin sa'yal-'umrati lillahi ta'ala\" (atau di hati: \"Sahaja aku Sa'ie Umrah 7 kali dari Safa ke Marwa kerana Allah Taala\").",
+    "penaltyIfViolated": ""
+  },
   "tawaf-purity-najis": {
     "details": "Menurut Pejabat Mufti WP (Al-Kafi #1541), membawa beg atau uncang berisi kasut semasa Tawaf adalah sah dan dibolehkan dengan syarat kasut dan beg tersebut bersih daripada najis. Semak tapak kasut sebelum dimasukkan ke dalam beg. Jika batal wuduk di tengah Tawaf, jeda segera, ambil wuduk semula dan sambung dari tempat berhenti (atau Hajar Aswad).",
     "penaltyIfViolated": "Pusingan Tawaf tanpa kesucian tidak sah."
@@ -38,6 +46,10 @@
   "tawaf-alignment-hijr": {
     "details": "Dalam Mazhab Syafi'i, seluruh tubuh dan anggota mesti kekal di luar binaan condong Kaabah (Syazarwan) dan tembok separa bulat Hijr Ismail (yang merupakan sebahagian Kaabah). Elakkan menyentuh dinding Kaabah atau memalingkan dada ke arah Kaabah untuk bergambar semasa berjalan (Al-Kafi #1628). Menurut Irsyad Hukum Siri 79, bagi umrah lampau yang dilakukan tanpa mengetahui hukum ini, ia dimaafkan mengikut keluasan pandangan ulama.",
     "penaltyIfViolated": "Pusingan terjejas perlu diulang jika dilakukan dengan sengaja."
+  },
+  "tawaf-wada-niat": {
+    "details": "Tempat & Masa: Niatkan di dalam hati tepat di garisan lampu hijau Hajar Aswad sebelum melangkah Pusingan 1 Tawaf Wada'.\nMengapa diletakkan di sini: Berbeza dengan Tawaf Umrah, Tawaf Wada' ialah ibadat wajib berasingan yang dilakukan SELEPAS keluar daripada Ihram — ia TIDAK tercakup dalam Niat Ihram Umrah di Miqat. Oleh itu, menurut Lembaga Tabung Haji (Nota Kursus Asas Haji Minggu 10) dan Mazhab Syafi'i, berniat Tawaf Wada' di dalam hati sebelum memulakan Pusingan 1 adalah Syarat Sah bagi membezakannya daripada Tawaf Sunat (melafazkannya perlahan adalah sunat).\nLafaz (Tabung Haji): \"Allahumma inni uridu tawafa baytikal-harami sab'ata ashwatin tawafal-wada'i, fa-yassirhu li wa taqabbalhu minni lillahi ta'ala\" (atau di hati: \"Sahaja aku Tawaf Wada' 7 pusingan kerana Allah Taala\").",
+    "penaltyIfViolated": "Pusingan tanpa niat Tawaf Wada' tidak dikira sebagai Tawaf Wada' (perlu diulang dengan niat yang betul sebelum keluar dari Makkah)."
   },
   "tawaf-wada-taif": {
     "details": "Menurut Pejabat Mufti WP (Al-Kafi #1789) dan Muzakarah Haji Kebangsaan, keluar dari Makkah ke Taif, Madinah atau Jeddah melepasi jarak safar 2 marhalah (~81–91 km). Oleh itu, Tawaf Wada' (7 pusingan dengan pakaian biasa tanpa Ihram) adalah Wajib sebelum bertolak kecuali golongan uzur seperti wanita haid/nifas atau kecemasan berat.",

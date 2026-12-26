@@ -2,12 +2,14 @@
   "dua-miqat-niat-umrah": {
     "title": "Niat Ihram Umrah (Biasa)",
     "translation": "Sahaja aku mengerjakan umrah dan aku berihram dengannya kerana Allah Taala.",
-    "body": "Niatkan di dalam hati (dan boleh dilafazkan) ketika atau sebelum melintasi sempadan Miqat. Sebaik berniat, 13 Larangan Ihram mula berkuat kuasa."
+    "body": "Niatkan di dalam hati (dan boleh dilafazkan) ketika atau sebelum melintasi sempadan Miqat. Sebaik berniat, 13 Larangan Ihram mula berkuat kuasa.",
+    "placementReason": "Diletakkan pada tahap Miqat (sebelum melintasi sempadan Miqat) kerana Niat Ihram ialah Rukun Umrah pertama dan berniat di Miqat ialah Wajib Umrah pertama dalam Mazhab Syafi'i. Memakai pakaian ihram semata-mata belum memulakan Ihram tanpa niat ini."
   },
   "dua-miqat-niat-bersyarat": {
     "title": "Niat Bersyarat (Isytirat — Lafaz Syarat)",
     "translation": "Ya Allah, tempat tahallulku (keluar daripada ihram) adalah di mana sahaja Engkau menahan atau menghalangiku.",
-    "body": "Sambung sejurus selepas Niat Umrah bagi wanita yang bimbang haid dengan jadual pulang ketat atau uzur berat (Hadis Duba'ah binti al-Zubair RA). Jangan tergesa-gesa bertahallul jika masih ada ruang masa untuk suci sebelum penerbangan pulang."
+    "body": "Sambung sejurus selepas Niat Umrah bagi wanita yang bimbang haid dengan jadual pulang ketat atau uzur berat (Hadis Duba'ah binti al-Zubair RA). Jangan tergesa-gesa bertahallul jika masih ada ruang masa untuk suci sebelum penerbangan pulang.",
+    "placementReason": "Diletakkan sejurus selepas Niat Ihram di Miqat kerana syarat Isytirat mesti disambungkan terus ketika mula memasuki Ihram di Miqat agar berkuat kuasa di sisi syarak (Irsyad Hukum Siri 32)."
   },
   "dua-miqat-talbiyah": {
     "title": "Talbiyah",
@@ -23,6 +25,18 @@
     "title": "Doa Melihat Kaabah Kali Pertama",
     "translation": "Ya Allah, tambahkanlah kemuliaan, keagungan, kehormatan dan kehebatan rumah ini; dan tambahkanlah kemuliaan, kehormatan, keagungan dan kebaikan kepada sesiapa yang memuliakannya dalam kalangan mereka yang menunaikan Haji atau Umrah.",
     "body": "Berhenti seketika di tempat selamat (tidak menghalang laluan) sebaik melihat Kaabah, angkat tangan, baca doa ini dan panjatkan hajat dari lubuk hati."
+  },
+  "dua-tawaf-niat": {
+    "title": "Niat Tawaf Umrah",
+    "translation": "Ya Allah, sesungguhnya aku hendak tawaf di Baitullah al-Haram tujuh pusingan sebagai tawaf umrah, maka permudahkanlah ia bagiku dan terimalah daripadaku kerana Allah Taala. (Ringkas di dalam hati: \"Sahaja aku tawaf umrah tujuh pusingan kerana Allah Taala.\")",
+    "body": "Niatkan di dalam hati (dan sunat dilafazkan perlahan jika membantu) ketika sejajar dengan lampu hijau Hajar Aswad sebelum melangkah Pusingan 1. Dalam Mazhab Syafi'i, Tawaf Umrah sudah tercakup dalam Niat Ihram Umrah di Miqat, maka lafaz berasingan adalah sunat — manakala qasad semata-mata untuk Tawaf ialah syarat sah (Al-Kafi #1628).",
+    "placementReason": "Diletakkan tepat pada permulaan Tawaf (sejajar garisan Hajar Aswad sebelum melangkah Pusingan 1) kerana Tawaf wajib bermula di Hajar Aswad dengan qasad semata-mata untuk beribadah (Al-Kafi #1628). Memperbaharui Niat Tawaf Umrah di sini adalah sunat dalam Mazhab Syafi'i serta keluar daripada khilaf jumhur ulama (khuruj min al-khilaf)."
+  },
+  "dua-tawaf-wada-niat": {
+    "title": "Niat Tawaf Wada' (Syarat Sah)",
+    "translation": "Ya Allah, sesungguhnya aku hendak tawaf di Baitullah al-Haram tujuh pusingan sebagai Tawaf Wada' (selamat tinggal), maka permudahkanlah ia bagiku dan terimalah daripadaku kerana Allah Taala. (Ringkas di dalam hati: \"Sahaja aku Tawaf Wada' tujuh pusingan kerana Allah Taala.\")",
+    "body": "Niatkan di dalam hati di garisan lampu hijau Hajar Aswad sebelum memulakan Pusingan 1 Tawaf Wada' (dilakukan dengan pakaian biasa tanpa Ihram sebelum bertolak dari Makkah melebihi 2 marhalah termasuk ke Taif, Madinah atau Jeddah). Melafazkannya secara lisan adalah sunat bagi membantu menetapkan hati.",
+    "placementReason": "Diletakkan pada awal Tawaf Wada' (di garisan Hajar Aswad sebelum Pusingan 1) kerana Tawaf Wada' ialah ibadat wajib berasingan yang dilaksanakan SELEPAS keluar daripada Ihram — ia TIDAK tercakup dalam Niat Ihram Umrah terdahulu. Dalam Mazhab Syafi'i, berniat Tawaf Wada' di dalam hati adalah Syarat Sah bagi membezakannya daripada Tawaf Sunat."
   },
   "dua-tawaf-istilam": {
     "title": "Istilam di Hajar Aswad (Permulaan Setiap Pusingan)",
@@ -63,6 +77,12 @@
     "title": "Doa Ketika Minum Air Zamzam",
     "translation": "Ya Allah, sesungguhnya aku memohon kepada-Mu ilmu yang bermanfaat, rezeki yang luas, dan kesembuhan daripada segala penyakit.",
     "body": "Hadap kiblat jika berkesempatan, baca Bismillah, minum dengan tiga tegukan tenang, puji Allah dan niatkan hajat yang ikhlas — 'Air Zamzam itu mengikut niat orang yang meminumnya' (Ibn Majah)."
+  },
+  "dua-sai-niat": {
+    "title": "Niat Sa'ie Umrah",
+    "translation": "Ya Allah, sesungguhnya aku hendak mengerjakan Sa'ie antara Safa dan Marwa tujuh kali sebagai Sa'ie Umrah kerana Allah Taala. (Ringkas di dalam hati: \"Sahaja aku Sa'ie Umrah tujuh kali dari Safa ke Marwa kerana Allah Taala.\")",
+    "body": "Niatkan di dalam hati (dan sunat dilafazkan perlahan jika membantu) di Bukit Safa sebelum memulakan Pusingan 1 (Safa → Marwa) selepas selesai Tawaf yang sah. Dalam Mazhab Syafi'i, Sa'ie Umrah sudah tercakup dalam Niat Ihram Umrah di Miqat, maka lafaz berasingan adalah sunat (dianjurkan) dan bukan syarat sah — bagi memantapkan tumpuan hati dan mengelakkan was-was.",
+    "placementReason": "Diletakkan tepat pada permulaan Sa'ie di Bukit Safa (Pusingan 1, selepas Tawaf sah dan sebelum melangkah ke Marwa) kerana Sa'ie ialah Rukun yang wajib dimulakan di Safa mengikut turutan (Tertib). Memantapkan qasad di sini seiring bacaan sunnah ('Abda'u bima bada'allahu bih') menenangkan hati dan menolak keraguan."
   },
   "dua-sai-approaching-safa": {
     "title": "Menghampiri Bukit Safa (Pusingan 1 Sahaja)",

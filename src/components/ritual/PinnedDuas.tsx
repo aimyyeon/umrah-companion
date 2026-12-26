@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { LockKeyhole, Pencil, Plus } from 'lucide-react';
+import { ExternalLink, Info, LockKeyhole, Pencil, Plus } from 'lucide-react';
 import { db } from '../../db/dexieDb';
 import {
   ALL_CATEGORIES,
@@ -239,10 +239,37 @@ function RitualDuaCard({
         </p>
       )}
 
-      {isSeeded && display.sourceCitation && (
-        <p className="mt-2 text-[11px] leading-relaxed text-muted">
-          {t('Source:', 'Sumber:')} {display.sourceCitation}
-        </p>
+      {isSeeded && display.placementReason && (
+        <div className="mt-2 flex items-start gap-1.5 rounded-lg border border-line/80 bg-surface px-2.5 py-2 text-xs leading-relaxed text-fg/90">
+          <Info aria-hidden="true" size={13} className="mt-0.5 shrink-0 text-accent" />
+          <p>
+            <span className="font-semibold text-fg">
+              {t('Why placed here:', 'Mengapa diletakkan di sini:')}
+            </span>{' '}
+            {display.placementReason}
+          </p>
+        </div>
+      )}
+
+      {isSeeded && (display.sourceCitation || display.sourceUrl) && (
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] leading-relaxed text-muted">
+          {display.sourceCitation && (
+            <span>
+              {t('Source:', 'Sumber:')} {display.sourceCitation}
+            </span>
+          )}
+          {display.sourceUrl && (
+            <a
+              href={display.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-semibold text-accent underline underline-offset-2 hover:opacity-80"
+            >
+              {t('Official reference', 'Rujukan rasmi')}
+              <ExternalLink aria-hidden="true" size={11} />
+            </a>
+          )}
+        </div>
       )}
     </article>
   );

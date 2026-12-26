@@ -3,6 +3,7 @@ import { Pause, Play } from 'lucide-react';
 import { mutateRitual } from '../../../db/ritualRepository';
 import { useT } from '../../../lib/i18n';
 import { AutoSaveInput } from '../AutoSaveInput';
+import { NiyyahCard } from '../NiyyahCard';
 import { PinnedDuas, type PinnedDuasVariant } from '../PinnedDuas';
 import { TapCounterBar } from '../TapCounterBar';
 import type { LocationPin } from '../../../types/umrah';
@@ -143,6 +144,17 @@ export function TawafStage({ record, profile }: StageProps) {
         )}
       </section>
 
+      {/* Niyyah for Tawaf Umrah — expanded before/on Circuit 1, 1-tap expandable on later circuits */}
+      <NiyyahCard
+        duaId="dua-tawaf-niat"
+        statusBadge="SUNNAH · QASAD"
+        statusBadgeMs="SUNAT · QASAD"
+        statusTone="recommended"
+        whereCue="At Hajar Aswad · Before Circuit 1"
+        whereCueMs="Di Hajar Aswad · Sebelum Pusingan 1"
+        defaultExpanded={!completed && lap === 1}
+      />
+
       {/* Stage cues */}
       <section className="rounded-2xl border border-line bg-surface p-4">
         <p className="text-xs font-bold uppercase tracking-wider text-muted">
@@ -156,11 +168,11 @@ export function TawafStage({ record, profile }: StageProps) {
             />
             <span>
               <span className="font-semibold">
-                {t('Starting point (Hajar Aswad):', 'Permulaan (Hajar Aswad):')}
+                {t('Before Circuit 1 (Hajar Aswad):', 'Sebelum Pusingan 1 (Hajar Aswad):')}
               </span>{' '}
               {t(
-                'Istilam cue — “Bismillahi Allahu Akbar”.',
-                'Isyarat Istilam — “Bismillahi Allahu Akbar”.',
+                'Make Niat Tawaf Umrah (above) aligned with the green light marker, then Istilam — “Bismillahi Allahu Akbar”.',
+                'Niatkan Tawaf Umrah (di atas) sejajar lampu hijau Hajar Aswad, kemudian Istilam — “Bismillahi Allahu Akbar”.',
               )}
             </span>
           </li>

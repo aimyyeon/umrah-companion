@@ -1,4 +1,4 @@
-import { Check, LockKeyhole, MapPin, Pencil } from 'lucide-react';
+import { Check, ExternalLink, Info, LockKeyhole, MapPin, Pencil } from 'lucide-react';
 import { ArabicText } from '../ArabicText';
 import { Sheet } from '../Sheet';
 import { TextSizeButton } from '../TextSizeButton';
@@ -147,10 +147,37 @@ export function DuaPreviewSheet({
           </div>
         )}
 
-        {isSeeded && display.sourceCitation && (
-          <p className="text-xs leading-relaxed text-muted">
-            {t('Source:', 'Sumber:')} {display.sourceCitation}
-          </p>
+        {isSeeded && display.placementReason && (
+          <div className="flex items-start gap-2 rounded-xl border border-line bg-bg/80 px-3.5 py-2.5 text-xs leading-relaxed text-fg/90">
+            <Info aria-hidden="true" size={14} className="mt-0.5 shrink-0 text-accent" />
+            <p>
+              <span className="font-semibold text-fg">
+                {t('Why placed here:', 'Mengapa diletakkan di sini:')}
+              </span>{' '}
+              {display.placementReason}
+            </p>
+          </div>
+        )}
+
+        {isSeeded && (display.sourceCitation || display.sourceUrl) && (
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs leading-relaxed text-muted">
+            {display.sourceCitation && (
+              <span>
+                {t('Source:', 'Sumber:')} {display.sourceCitation}
+              </span>
+            )}
+            {display.sourceUrl && (
+              <a
+                href={display.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-semibold text-accent underline underline-offset-2 hover:opacity-80"
+              >
+                {t('Official reference', 'Rujukan rasmi')}
+                <ExternalLink aria-hidden="true" size={12} />
+              </a>
+            )}
+          </div>
         )}
       </div>
     </Sheet>

@@ -215,6 +215,10 @@ export function parseBackup(text: string): {
     if (personalNotes !== undefined) item.personalNotes = personalNotes;
     const sourceCitation = optionalString(raw.sourceCitation);
     if (sourceCitation !== undefined) item.sourceCitation = sourceCitation;
+    const sourceUrl = optionalString(raw.sourceUrl);
+    if (sourceUrl !== undefined) item.sourceUrl = sourceUrl;
+    const placementReason = optionalString(raw.placementReason);
+    if (placementReason !== undefined) item.placementReason = placementReason;
     if (typeof raw.isSunnahSpecific === 'boolean') item.isSunnahSpecific = raw.isSunnahSpecific;
 
     return item;

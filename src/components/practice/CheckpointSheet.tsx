@@ -7,8 +7,10 @@ import {
   ChevronDown,
   ChevronUp,
   Droplets,
+  ExternalLink,
   FastForward,
   Heart,
+  Info,
   Maximize2,
   Minimize2,
   RotateCcw,
@@ -37,6 +39,7 @@ interface DuaMsOverride {
   title?: string;
   translation?: string;
   body?: string;
+  placementReason?: string;
 }
 
 interface RuleMsOverride {
@@ -52,6 +55,8 @@ interface RawDuaRecord {
   translation?: string;
   body?: string;
   sourceCitation?: string;
+  sourceUrl?: string;
+  placementReason?: string;
 }
 
 const VERIFIED_DUAS_BY_ID = new Map<string, RawDuaRecord>(
@@ -166,6 +171,8 @@ export function CheckpointSheet({
         translation: ms?.translation ?? base.translation,
         body: ms?.body ?? base.body,
         sourceCitation: base.sourceCitation,
+        sourceUrl: base.sourceUrl,
+        placementReason: ms?.placementReason ?? base.placementReason,
       };
     });
   }, [checkpoint.duaIds, checkpoint.optionalFemaleDuaId, profile, session.usedNiatBersyaratInPractice, lang]);
@@ -191,6 +198,7 @@ export function CheckpointSheet({
         details: ms?.details ?? base.details,
         penalty: ms?.penaltyIfViolated ?? base.penaltyIfViolated,
         sourceCitation: base.sourceCitation,
+        sourceUrl: base.sourceUrl,
         level: base.level,
       };
     });
@@ -413,8 +421,36 @@ export function CheckpointSheet({
                 {dua.translation}
               </p>
             )}
-            {!dua.missing && dua.sourceCitation && (
-              <p className="text-[11px] font-medium text-muted/80">{dua.sourceCitation}</p>
+            {!dua.missing && dua.placementReason && (
+              <div className="flex items-start gap-1.5 rounded-xl border border-line/80 bg-surface px-3 py-2 text-xs leading-relaxed text-fg/90">
+                <Info aria-hidden="true" size={13} className="mt-0.5 shrink-0 text-accent" />
+                <p>
+                  <span className="font-bold text-fg">
+                    {t('Why placed here:', 'Mengapa diletakkan di sini:')}
+                  </span>{' '}
+                  {dua.placementReason}
+                </p>
+              </div>
+            )}
+            {!dua.missing && (dua.sourceCitation || dua.sourceUrl) && (
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium text-muted/90">
+                {dua.sourceCitation && (
+                  <span>
+                    {t('Source:', 'Sumber:')} {dua.sourceCitation}
+                  </span>
+                )}
+                {dua.sourceUrl && (
+                  <a
+                    href={dua.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-semibold text-accent underline underline-offset-2 hover:opacity-80"
+                  >
+                    {t('Official reference', 'Rujukan rasmi')}
+                    <ExternalLink aria-hidden="true" size={11} />
+                  </a>
+                )}
+              </div>
             )}
           </article>
         ))}
@@ -568,7 +604,20 @@ export function CheckpointSheet({
                         {rule.penalty && (
                           <p className="text-[11px] font-medium text-danger">{rule.penalty}</p>
                         )}
-                        <p className="text-[10px] text-muted/80">{rule.sourceCitation}</p>
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-muted/85">
+                          <span>{rule.sourceCitation}</span>
+                          {rule.sourceUrl && (
+                            <a
+                              href={rule.sourceUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 font-semibold text-accent underline underline-offset-2 hover:opacity-80"
+                            >
+                              {t('Official reference', 'Rujukan rasmi')}
+                              <ExternalLink aria-hidden="true" size={10} />
+                            </a>
+                          )}
+                        </div>
                       </>
                     )}
                   </div>

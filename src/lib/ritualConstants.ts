@@ -50,7 +50,7 @@ export const STAGE_META: Record<RitualStage, StageMeta> = {
     title: 'Tawaf (7 Circuits)',
     shortTitle: 'Tawaf',
     nextLabel: 'Post-Tawaf',
-    subtitle: 'Count each circuit from Hajar Aswad. Pause safely if wudu breaks.',
+    subtitle: 'Set your Niat Tawaf at Hajar Aswad and count each circuit. Pause safely if wudu breaks.',
     locations: ['tawaf'],
   },
   post_tawaf: {
@@ -66,7 +66,7 @@ export const STAGE_META: Record<RitualStage, StageMeta> = {
     title: "Sa'ie (7 Laps: Safa \u2194 Marwa)",
     shortTitle: "Sa'ie",
     nextLabel: 'End of Marwa & Tahallul',
-    subtitle: 'Odd laps go Safa \u2192 Marwa; even laps go Marwa \u2192 Safa. Count each lap at the far end.',
+    subtitle: "Set your Niat Sa'ie at Safa. Odd laps go Safa \u2192 Marwa; even laps go Marwa \u2192 Safa.",
     locations: ['safa_marwa'],
   },
   tahallul: {
@@ -82,7 +82,7 @@ export const STAGE_META: Record<RitualStage, StageMeta> = {
     title: "Tawaf Wada'",
     shortTitle: "Wada'",
     nextLabel: '',
-    subtitle: 'Final stage before leaving Mecca for Taif, Madinah, or Jeddah.',
+    subtitle: "Make Niat Tawaf Wada' (Syarat Sah) and complete 7 farewell circuits before leaving Mecca for Taif, Madinah, or Jeddah.",
     locations: ['tawaf_wada'],
   },
 };
@@ -109,7 +109,7 @@ export const STAGE_META_MS: Record<RitualStage, StageMeta> = {
     title: 'Tawaf (7 Pusingan)',
     shortTitle: 'Tawaf',
     nextLabel: 'Selepas Tawaf',
-    subtitle: 'Kira setiap pusingan dari Hajar Aswad. Jeda dengan selamat jika batal wuduk.',
+    subtitle: 'Niatkan Tawaf di Hajar Aswad dan kira setiap pusingan. Jeda dengan selamat jika batal wuduk.',
     locations: ['tawaf'],
   },
   post_tawaf: {
@@ -125,7 +125,7 @@ export const STAGE_META_MS: Record<RitualStage, StageMeta> = {
     title: "Sa'ie (7 Kali: Safa \u2194 Marwa)",
     shortTitle: "Sa'ie",
     nextLabel: 'Hujung Marwa & Tahallul',
-    subtitle: 'Pusingan ganjil Safa \u2192 Marwa; pusingan genap Marwa \u2192 Safa.',
+    subtitle: "Niatkan Sa'ie di Bukit Safa. Pusingan ganjil Safa \u2192 Marwa; pusingan genap Marwa \u2192 Safa.",
     locations: ['safa_marwa'],
   },
   tahallul: {
@@ -141,7 +141,7 @@ export const STAGE_META_MS: Record<RitualStage, StageMeta> = {
     title: "Tawaf Wada'",
     shortTitle: "Wada'",
     nextLabel: '',
-    subtitle: 'Tahap akhir sebelum meninggalkan Makkah menuju Taif, Madinah atau Jeddah.',
+    subtitle: "Niatkan Tawaf Wada' (Syarat Sah) dan sempurnakan 7 pusingan sebelum keluar Makkah ke Taif, Madinah atau Jeddah.",
     locations: ['tawaf_wada'],
   },
 };

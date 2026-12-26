@@ -156,12 +156,13 @@ interface DuaMsOverlay {
   title?: string;
   translation?: string;
   body?: string;
+  placementReason?: string;
 }
 
 const VERIFIED_DUAS_MS_MAP = verifiedDuasMs as Record<string, DuaMsOverlay>;
 
 /**
- * Returns display-localized title/translation/body for seeded verified duas
+ * Returns display-localized title/translation/body/placementReason for seeded verified duas
  * when Bahasa Melayu is active. Arabic & transliteration are never touched,
  * and user-created custom duas always show the exact text the user typed.
  */
@@ -174,6 +175,7 @@ export function localizeDuaForDisplay(dua: UnifiedDuaItem, lang: Language): Unif
     title: overlay.title ?? dua.title,
     translation: overlay.translation ?? dua.translation,
     body: overlay.body ?? dua.body,
+    placementReason: overlay.placementReason ?? dua.placementReason,
   };
 }
 
@@ -220,6 +222,8 @@ export function matchesDuaQuery(item: UnifiedDuaItem, query: string): boolean {
     item.personalNotes,
     item.requesterName,
     item.sourceCitation,
+    item.placementReason,
+    ms?.placementReason,
     ...item.pinnedLocations.map((p) => LOCATION_LABELS[p]),
     ...item.pinnedLocations.map((p) => LOCATION_LABELS_MS[p]),
     CATEGORY_LABELS[item.category],

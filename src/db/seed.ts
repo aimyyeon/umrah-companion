@@ -1,8 +1,8 @@
 import { db } from './dexieDb';
 import type { UnifiedDuaItem } from '../types/umrah';
 
-/** Bump when vetted entries are added to verifiedDuas.json. */
-export const SEED_VERSION = '2';
+/** Bump when vetted entries or metadata are added to verifiedDuas.json. */
+export const SEED_VERSION = '3';
 
 export const SEED_META_KEY = 'verifiedDuas.seedVersion';
 
@@ -27,12 +27,12 @@ function asSeeds(raw: unknown): VerifiedDuaSeed[] {
  *
  * - Idempotent: tracked by a version key in the `meta` table and wrapped in a
  *   single read-write transaction.
- * - Never overwrites an existing row with the same id, so a user's edits to a
- *   seeded dua survive re-seeding after an app update.
+ * - Never overwrites user-edited fields (arabic, translation, body, personalNotes,
+ *   pinnedLocations, isCompleted) on existing rows, while backfilling new vetted
+ *   metadata (`sourceCitation`, `sourceUrl`, `placementReason`, `sortOrder`) on
+ *   seeded non-custom rows when `SEED_VERSION` bumps.
  * - `originalArabicBackup` is captured once so "Restore original" can always
  *   recover the vetted Arabic text.
- *
- * The bundled JSON is intentionally empty until Phase 5 manual content entry.
  */
 export async function seedVerifiedDuas(rawSeeds?: unknown): Promise<void> {
   const seeds = asSeeds(rawSeeds);
@@ -46,7 +46,17 @@ export async function seedVerifiedDuas(rawSeeds?: unknown): Promise<void> {
       const seed = seeds[i];
       if (!seed || typeof seed.id !== 'string' || !seed.id) continue;
       const existing = await db.duas.get(seed.id);
-      if (existing) continue;
+      if (existing) {
+        if (!existing.isCustom) {
+          await db.duas.update(seed.id, {
+            sourceCitation: seed.sourceCitation ?? existing.sourceCitation,
+            sourceUrl: seed.sourceUrl ?? existing.sourceUrl,
+            placementReason: seed.placementReason ?? existing.placementReason,
+            sortOrder: typeof seed.sortOrder === 'number' ? seed.sortOrder : i,
+          });
+        }
+        continue;
+      }
 
       const item: UnifiedDuaItem = {
         ...seed,

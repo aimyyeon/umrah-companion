@@ -1,6 +1,7 @@
 import { RotateCcw } from 'lucide-react';
 import { mutateRitual } from '../../../db/ritualRepository';
 import { useT } from '../../../lib/i18n';
+import { NiyyahCard } from '../NiyyahCard';
 import { PinnedDuas } from '../PinnedDuas';
 import { TapCounterBar } from '../TapCounterBar';
 import type { LocationPin } from '../../../types/umrah';
@@ -110,6 +111,17 @@ export function SaiStage({ record }: StageProps) {
           })}
         </ol>
       </section>
+
+      {/* Niyyah for Sa'ie Umrah — expanded on Lap 1 at Safa, 1-tap expandable on Laps 2..7 */}
+      <NiyyahCard
+        duaId="dua-sai-niat"
+        statusBadge="SUNNAH · QASAD"
+        statusBadgeMs="SUNAT · QASAD"
+        statusTone="recommended"
+        whereCue="At Bukit Safa · Before Lap 1"
+        whereCueMs="Di Bukit Safa · Sebelum Pusingan 1"
+        defaultExpanded={!completed && lap === 1}
+      />
 
       {completed ? (
         <section

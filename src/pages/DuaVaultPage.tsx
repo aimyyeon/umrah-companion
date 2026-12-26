@@ -606,8 +606,8 @@ export default function DuaVaultPage() {
             {ritualDuaCount > 0 ? (
               lang === 'ms' ? (
                 <>
-                  {ritualDuaCount} doa &amp; zikir ibadah (Miqat, Tawaf, Zamzam, Sa&rsquo;ie, Tawaf
-                  Wada&rsquo; &amp; Raudhah) dipaparkan terus di dalam{' '}
+                  {ritualDuaCount} doa, lafaz niat &amp; zikir ibadah (Miqat, Tawaf, Zamzam,
+                  Sa&rsquo;ie, Tawaf Wada&rsquo; &amp; Raudhah) dipaparkan terus di dalam{' '}
                   <Link
                     to="/ritual"
                     className="font-semibold text-accent underline underline-offset-2"
@@ -618,8 +618,9 @@ export default function DuaVaultPage() {
                 </>
               ) : (
                 <>
-                  {ritualDuaCount} recommended ritual duas &amp; zikr (Miqat, Tawaf, Zamzam,
-                  Sa&rsquo;ie, Tawaf Wada&rsquo; &amp; Rawdah) are shown directly inside the{' '}
+                  {ritualDuaCount} recommended ritual niyyahs, duas &amp; zikr (Miqat, Tawaf,
+                  Zamzam, Sa&rsquo;ie, Tawaf Wada&rsquo; &amp; Rawdah) are shown directly inside
+                  the{' '}
                   <Link
                     to="/ritual"
                     className="font-semibold text-accent underline underline-offset-2"

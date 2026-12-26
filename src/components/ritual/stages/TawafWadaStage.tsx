@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { ExternalLink, RotateCcw } from 'lucide-react';
 import { resetRitualProgress } from '../../../db/ritualRepository';
 import { useT } from '../../../lib/i18n';
+import { NiyyahCard } from '../NiyyahCard';
 
 /** Stage 7 — Tawaf Wada' (final stage before leaving Mecca). */
 export function TawafWadaStage() {
@@ -73,13 +74,35 @@ export function TawafWadaStage() {
             </>
           )}
         </p>
-        <p className="mt-2 rounded-xl bg-surface-2 px-3 py-2 text-xs leading-relaxed text-muted">
-          {t(
-            "Shafi'i ruling: Tawaf Wada' is Wajib before leaving Mecca for a journey beyond 2 marhalah (~81–89 km), including Taif, Madinah and Jeddah, unless exempted (e.g. menstruating women). Source: Pejabat Mufti WP — Al-Kafi #1789.",
-            "Hukum Mazhab Syafi'i: Tawaf Wada' adalah Wajib sebelum keluar dari Makkah sejauh melebihi 2 marhalah (~81–91 km), termasuk ke Taif, Madinah dan Jeddah, kecuali golongan uzur seperti wanita haid. Sumber: Pejabat Mufti WP — Al-Kafi #1789.",
-          )}
-        </p>
+        <div className="mt-2 rounded-xl bg-surface-2 px-3 py-2 text-xs leading-relaxed text-muted">
+          <p>
+            {t(
+              "Shafi'i ruling: Tawaf Wada' is Wajib before leaving Mecca for a journey beyond 2 marhalah (~81–89 km), including Taif, Madinah and Jeddah, unless exempted (e.g. menstruating women). Source: Pejabat Mufti WP — Al-Kafi #1789.",
+              "Hukum Mazhab Syafi'i: Tawaf Wada' adalah Wajib sebelum keluar dari Makkah sejauh melebihi 2 marhalah (~81–91 km), termasuk ke Taif, Madinah dan Jeddah, kecuali golongan uzur seperti wanita haid. Sumber: Pejabat Mufti WP — Al-Kafi #1789.",
+            )}
+          </p>
+          <a
+            href="https://www.muftiwp.gov.my/ms/artikel/al-kafi-li-al-fatawi/4756-al-kafi-1789-hukum-tawaf-wada-musafir-ke-taif"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-1 inline-flex items-center gap-1 font-semibold text-accent underline underline-offset-2 hover:opacity-80"
+          >
+            {t('Pejabat Mufti WP — Al-Kafi #1789', 'Pejabat Mufti WP — Al-Kafi #1789')}
+            <ExternalLink aria-hidden="true" size={11} />
+          </a>
+        </div>
       </section>
+
+      {/* Niyyah for Tawaf Wada' — Syarat Sah in Mazhab Syafi'i */}
+      <NiyyahCard
+        duaId="dua-tawaf-wada-niat"
+        statusBadge="SYARAT SAH"
+        statusBadgeMs="SYARAT SAH"
+        statusTone="required"
+        whereCue="At Hajar Aswad · Before Circuit 1"
+        whereCueMs="Di Hajar Aswad · Sebelum Pusingan 1"
+        defaultExpanded={true}
+      />
 
       <section className="rounded-2xl border border-line bg-surface p-4">
         <h3 className="text-sm font-bold">

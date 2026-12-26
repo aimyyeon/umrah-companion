@@ -24,7 +24,7 @@ const SECTION_MS: Record<FrameworkSectionId, string> = {
   all: 'Semua',
   rukun: '5 Rukun',
   wajib: '2 Wajib',
-  tawaf: 'Syarat Sah Tawaf',
+  tawaf: "Tawaf & Sa'ie",
   tawaf_wada: "Tawaf Wada'",
   women_specific: 'Wanita',
 };

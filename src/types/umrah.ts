@@ -46,6 +46,8 @@ export interface UnifiedDuaItem {
   isCustom: boolean; // true if user-created, false if seeded from verifiedDuas.json
   isSunnahSpecific?: boolean; // Distinguishes fixed Sunnah formulas from general recommended duas
   sourceCitation?: string; // Malaysian Mufti WP / TH citation for verified duas
+  sourceUrl?: string; // Official muftiwp.gov.my or tabunghaji.gov.my URL
+  placementReason?: string; // Explains why this niyyah/dua is placed at this specific ritual moment
   sortOrder: number; // Order within location/category views (for drag & drop)
   isCompleted: boolean;
   createdAt: number;

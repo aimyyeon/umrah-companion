@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Info, LockKeyhole, LockKeyholeOpen, RotateCcw, Trash2 } from 'lucide-react';
+import { ExternalLink, Info, LockKeyhole, LockKeyholeOpen, RotateCcw, Trash2 } from 'lucide-react';
 import { Sheet } from '../Sheet';
 import { ArabicText } from '../ArabicText';
 import {
@@ -9,6 +9,7 @@ import {
   getLocationLabel,
   hasDuaContent,
   isPersonalCategory,
+  localizeDuaForDisplay,
 } from '../../lib/duaConstants';
 import { useT } from '../../lib/i18n';
 import { uid } from '../../lib/id';
@@ -140,6 +141,7 @@ function DuaEditorBody({
   };
 
   const isSeeded = !draft.isCustom;
+  const localizedDraft = localizeDuaForDisplay(draft, lang);
   const hasOriginal =
     isSeeded &&
     typeof draft.originalArabicBackup === 'string' &&
@@ -433,11 +435,38 @@ function DuaEditorBody({
         </div>
       </fieldset>
 
-      {isSeeded && draft.sourceCitation && (
-        <p className="rounded-xl border border-line bg-bg px-3.5 py-2.5 text-xs leading-relaxed text-muted">
-          <span className="font-semibold text-fg">{t('Source:', 'Sumber:')}</span>{' '}
-          {draft.sourceCitation}
-        </p>
+      {isSeeded && localizedDraft.placementReason && (
+        <div className="flex items-start gap-2 rounded-xl border border-line bg-bg px-3.5 py-2.5 text-xs leading-relaxed text-fg/90">
+          <Info aria-hidden="true" size={14} className="mt-0.5 shrink-0 text-accent" />
+          <p>
+            <span className="font-semibold text-fg">
+              {t('Why placed here:', 'Mengapa diletakkan di sini:')}
+            </span>{' '}
+            {localizedDraft.placementReason}
+          </p>
+        </div>
+      )}
+
+      {isSeeded && (draft.sourceCitation || draft.sourceUrl) && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-bg px-3.5 py-2.5 text-xs leading-relaxed text-muted">
+          {draft.sourceCitation && (
+            <span>
+              <span className="font-semibold text-fg">{t('Source:', 'Sumber:')}</span>{' '}
+              {draft.sourceCitation}
+            </span>
+          )}
+          {draft.sourceUrl && (
+            <a
+              href={draft.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-semibold text-accent underline underline-offset-2 hover:opacity-80"
+            >
+              {t('Official reference', 'Rujukan rasmi')}
+              <ExternalLink aria-hidden="true" size={12} />
+            </a>
+          )}
+        </div>
       )}
 
       {/* Actions + autosave status */}
