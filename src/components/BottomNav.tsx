@@ -12,9 +12,9 @@ interface NavItem {
 const ITEMS: NavItem[] = [
   { to: '/ritual', labelEn: 'Ritual', labelMs: 'Ibadah', icon: Footprints },
   { to: '/duas', labelEn: 'My Duas', labelMs: 'Doa Saya', icon: Heart },
-  { to: '/souvenirs', labelEn: 'Souvenirs', labelMs: 'Oleh-oleh', icon: ShoppingBag },
   { to: '/rules', labelEn: 'Rules', labelMs: 'Hukum', icon: ScrollText },
   { to: '/history', labelEn: 'Seerah', labelMs: 'Sirah', icon: Landmark },
+  { to: '/souvenirs', labelEn: 'Souvenirs', labelMs: 'Oleh-oleh', icon: ShoppingBag },
 ];
 
 /**

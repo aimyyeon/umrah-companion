@@ -102,9 +102,9 @@ export default function App() {
               <Route path="rawdah" element={<RawdahPage />} />
             </Route>
             <Route path="/duas" element={<DuaVaultPage />} />
-            <Route path="/souvenirs" element={<SouvenirsPage />} />
             <Route path="/rules" element={<RulesPage />} />
             <Route path="/history" element={<SeerahPage />} />
+            <Route path="/souvenirs" element={<SouvenirsPage />} />
             <Route path="/kirim" element={<KirimDoaPage />} />
             <Route path="/kirim/:boxId" element={<KirimDoaPage />} />
             <Route path="*" element={<Navigate to="/ritual" replace />} />
