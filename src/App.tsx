@@ -14,6 +14,7 @@ import { seedSolatSunat } from './db/solatSunatRepository';
 import { useT } from './lib/i18n';
 import { isKirimServiceConfigured } from './lib/kirimConfig';
 import { syncKirimInbox } from './lib/kirimInbox';
+import { installVaultSyncHooks, syncVaultNow } from './lib/vaultSync';
 import DuaVaultPage from './pages/DuaVaultPage';
 import KirimDoaPage from './pages/KirimDoaPage';
 import RawdahPage from './pages/RawdahPage';
@@ -40,17 +41,58 @@ export default function App() {
 
   useEffect(() => {
     if (isKirimRoute) return;
-    void seedVerifiedDuas(verifiedDuaSeeds).catch((error) => {
-      console.error('[seed] verified duas failed:', error);
-    });
-    void seedSolatSunat().catch((error) => {
-      console.error('[seed] solat sunat failed:', error);
-    });
-    if (isKirimServiceConfigured()) {
-      void syncKirimInbox().catch(() => {
-        // Offline or unreachable — stays completely silent
-      });
-    }
+    let active = true;
+
+    const init = async () => {
+      await Promise.all([
+        seedVerifiedDuas(verifiedDuaSeeds).catch((error) => {
+          console.error('[seed] verified duas failed:', error);
+        }),
+        seedSolatSunat().catch((error) => {
+          console.error('[seed] solat sunat failed:', error);
+        }),
+      ]);
+      if (!active) return;
+
+      installVaultSyncHooks();
+
+      if (isKirimServiceConfigured()) {
+        await syncVaultNow({ silent: true }).catch(() => {
+          // Offline or not yet enabled — stays silent
+        });
+        void syncKirimInbox().catch(() => {
+          // Offline or unreachable — stays completely silent
+        });
+      }
+    };
+
+    void init();
+
+    const triggerBackgroundSync = () => {
+      if (!active || !isKirimServiceConfigured()) return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      void syncVaultNow({ silent: true }).catch(() => {});
+    };
+
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') triggerBackgroundSync();
+    };
+
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === 'visible') triggerBackgroundSync();
+    }, 60_000);
+
+    window.addEventListener('focus', triggerBackgroundSync);
+    window.addEventListener('online', triggerBackgroundSync);
+    document.addEventListener('visibilitychange', onVisible);
+
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+      window.removeEventListener('focus', triggerBackgroundSync);
+      window.removeEventListener('online', triggerBackgroundSync);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [isKirimRoute]);
 
   useEffect(() => {

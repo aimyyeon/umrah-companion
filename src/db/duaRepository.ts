@@ -1,5 +1,6 @@
 import { db } from './dexieDb';
 import { uid } from '../lib/id';
+import { recordSyncTombstone } from '../lib/vaultSync';
 import type { SalamRequest, UnifiedDuaItem } from '../types/umrah';
 
 /* ------------------------------------------------------------------ */
@@ -19,6 +20,7 @@ export async function saveDua(item: UnifiedDuaItem): Promise<void> {
 
 export async function deleteDua(id: string): Promise<void> {
   await db.duas.delete(id);
+  await recordSyncTombstone('duas', id);
 }
 
 export async function setDuaCompleted(id: string, isCompleted: boolean): Promise<void> {
@@ -74,9 +76,10 @@ export async function addSalamRequest(senderName: string, note?: string): Promis
 }
 
 export async function setSalamConveyed(id: string, isConveyed: boolean): Promise<void> {
-  await db.salamRequests.update(id, { isConveyed });
+  await db.salamRequests.update(id, { isConveyed, updatedAt: Date.now() });
 }
 
 export async function deleteSalamRequest(id: string): Promise<void> {
   await db.salamRequests.delete(id);
+  await recordSyncTombstone('salamRequests', id);
 }

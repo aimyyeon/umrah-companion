@@ -1,5 +1,6 @@
 import { db } from '../db/dexieDb';
 import { getKirimApiUrl } from './kirimConfig';
+import { scheduleVaultSyncPush } from './vaultSync';
 import type { SalamRequest, UnifiedDuaItem } from '../types/umrah';
 
 export const KIRIM_PROFILE_META_KEY = 'kirim.profile.v2';
@@ -92,6 +93,7 @@ export async function updatePilgrimName(pilgrimName: string): Promise<KirimProfi
   const current = await getOrCreateKirimProfile();
   const next: KirimProfile = { ...current, pilgrimName: pilgrimName.trim() };
   await db.meta.put({ key: KIRIM_PROFILE_META_KEY, value: JSON.stringify(next) });
+  scheduleVaultSyncPush();
   return next;
 }
 

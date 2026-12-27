@@ -1,5 +1,6 @@
 import { db } from './dexieDb';
 import { uid } from '../lib/id';
+import { recordSyncTombstone } from '../lib/vaultSync';
 import type {
   SouvenirCity,
   SouvenirItem,
@@ -81,4 +82,5 @@ export async function setSouvenirPaymentStatus(
 
 export async function deleteSouvenir(id: string): Promise<void> {
   await db.souvenirs.delete(id);
+  await recordSyncTombstone('souvenirs', id);
 }

@@ -1,10 +1,12 @@
-# Kirim Doa Backend Setup (Free Cloudflare Worker + KV — 2 Minutes Once)
+# Kirim Doa & Private Vault Sync Backend Setup (Free Cloudflare Worker + KV — 2 Minutes Once)
 
-This single tiny Cloudflare Worker powers **Kirim Doa** for **everyone** using the app (you, your mother, your family — each phone automatically gets its own completely separate private link & inbox, with zero logins and zero setup on their phones).
+This single tiny Cloudflare Worker powers both **Kirim Doa** and **Private Encrypted Vault Sync** (syncing between Safari and Home Screen PWA, or across devices) for **everyone** using the app — with zero logins and zero per-user setup.
 
 ## Why Cloudflare Workers + KV?
-- **Free forever** (100,000 requests/day, no credit card needed, never pauses on inactivity).
-- **Strictly private:** Anyone with a friend's share link can **only submit (`POST`)** a dua. Nobody can read anyone else's dua — only the phone that created that link holds the private token needed to read (`GET`) its own inbox.
+- **Free forever** (100,000 reads/day, 1,000 writes/day, no credit card needed, never pauses on inactivity).
+- **Strictly private:**
+  - **Kirim Doa:** Anyone with a friend's share link can **only submit (`POST`)** a dua. Only the pilgrim's phone holds the private token needed to read (`GET`) its own inbox.
+  - **Vault Sync:** All duas, salam requests, solat sunat, and souvenirs are **end-to-end encrypted (`AES-GCM-256`)** on the phone using your private Sync Code before uploading. Cloudflare KV only sees opaque encrypted bytes.
 - **No environment variables needed:** Just 1 KV namespace binding (`KIRIM_KV`).
 
 ---

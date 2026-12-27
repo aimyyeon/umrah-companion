@@ -1,5 +1,6 @@
 import solatSunatSeeds from '../data/solatSunatSeeds.json';
 import { db } from './dexieDb';
+import { recordSyncTombstone } from '../lib/vaultSync';
 import type { SolatSunatItem } from '../types/umrah';
 
 export const SOLAT_SEED_VERSION = '1';
@@ -60,6 +61,7 @@ export async function saveSolatSunat(item: SolatSunatItem): Promise<void> {
 
 export async function deleteSolatSunat(id: string): Promise<void> {
   await db.solatSunat.delete(id);
+  await recordSyncTombstone('solatSunat', id);
 }
 
 export async function setSolatCompleted(id: string, isCompleted: boolean): Promise<void> {

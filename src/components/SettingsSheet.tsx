@@ -411,8 +411,8 @@ export function SettingsSheet({ open, onClose }: SettingsSheetProps) {
                   <p className="text-xs leading-relaxed text-muted">
                     {installMessage ??
                       t(
-                        'On iPhone/iPad: tap Share → Add to Home Screen. On Android/desktop: use the browser menu or the install icon in the address bar.',
-                        'Di iPhone/iPad: ketik Kongsi → Tambah ke Skrin Utama. Di Android/komputer: guna menu pelayar atau ikon pasang di bar alamat.',
+                        'On iPhone/iPad: tap Share → Add to Home Screen. Note: iOS keeps Safari and Home Screen storage separate — use Sync & backup in My Duas to sync them automatically.',
+                        'Di iPhone/iPad: ketik Kongsi → Tambah ke Skrin Utama. Nota: iOS mengasingkan storan Safari dan Skrin Utama — guna Segerak & sandaran di Doa Saya untuk menyegerakkannya secara automatik.',
                       )}
                   </p>
                 )}

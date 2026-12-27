@@ -600,7 +600,7 @@ export default function DuaVaultPage() {
             </>
           )}
 
-          <BackupPanel />
+          <BackupPanel defaultOpen={!isLoading && all.length === 0} />
 
           <p className="rounded-2xl border border-dashed border-line px-4 py-3 text-xs leading-relaxed text-muted">
             {ritualDuaCount > 0 ? (

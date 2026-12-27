@@ -12,6 +12,9 @@
  *  - GET  /inbox/:boxId      -> OWNER-ONLY (requires `Authorization: Bearer <ownerSecret>` matching boxId).
  *  - POST /inbox/:boxId/ack  -> OWNER-ONLY (deletes delivered items once safely saved offline on the phone).
  *
+ *  - GET  /sync/:syncId      -> OWNER-ONLY encrypted vault sync pull (zero plaintext on server).
+ *  - PUT  /sync/:syncId      -> OWNER-ONLY encrypted vault sync push (end-to-end AES-GCM encrypted).
+ *
  * Required Cloudflare Worker binding:
  *  - KV Namespace binding named: KIRIM_KV
  *  - No environment variables or secrets required!
@@ -19,14 +22,17 @@
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
   'Access-Control-Max-Age': '86400',
 };
 
 const BOX_ID_RE = /^[A-Za-z0-9_-]{12,64}$/;
+const SYNC_ID_RE = /^[A-Za-z0-9_-]{16,64}$/;
 const MAX_PENDING_PER_INBOX = 500;
 const ITEM_TTL_SECONDS = 60 * 60 * 24 * 90; // 90 days
+const SYNC_TTL_SECONDS = 60 * 60 * 24 * 365; // 1 year (refreshed on each sync write)
+const MAX_SYNC_CIPHERTEXT_CHARS = 2_000_000; // ~1.5 MB plaintext vault cap
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -53,6 +59,12 @@ async function deriveBoxId(ownerSecret) {
   return bytesToBase64Url(hash).slice(0, 16);
 }
 
+async function deriveSyncId(authToken) {
+  const input = new TextEncoder().encode(`umrah-vault-id-v1:${authToken}`);
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', input));
+  return bytesToBase64Url(hash).slice(0, 22);
+}
+
 function constantTimeEqual(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) {
     return false;
@@ -73,6 +85,15 @@ async function verifyOwner(request, boxId) {
   return constantTimeEqual(expectedBoxId, boxId);
 }
 
+async function verifySyncOwner(request, syncId) {
+  const auth = request.headers.get('Authorization') || '';
+  if (!auth.startsWith('Bearer ')) return false;
+  const token = auth.slice(7).trim();
+  if (token.length < 16 || token.length > 256) return false;
+  const expectedSyncId = await deriveSyncId(token);
+  return constantTimeEqual(expectedSyncId, syncId);
+}
+
 function makeItemId() {
   const bytes = new Uint8Array(9);
   crypto.getRandomValues(bytes);
@@ -88,7 +109,74 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === '/health' || url.pathname === '/') {
-      return json({ ok: true, service: 'umrah-kirim-doa', version: 2 });
+      return json({ ok: true, service: 'umrah-kirim-doa', version: 2, sync: true });
+    }
+
+    // Encrypted Vault Sync: GET / PUT / POST /sync/:syncId
+    const syncMatch = url.pathname.match(/^\/sync\/([A-Za-z0-9_-]{16,64})$/);
+    if (syncMatch) {
+      const syncId = syncMatch[1];
+      if (!SYNC_ID_RE.test(syncId)) {
+        return json({ error: 'Invalid sync ID' }, 400);
+      }
+      if (!env || !env.KIRIM_KV) {
+        return json({ error: 'Storage binding KIRIM_KV is not configured' }, 500);
+      }
+
+      const authorized = await verifySyncOwner(request, syncId);
+      if (!authorized) {
+        return json({ error: 'Forbidden' }, 403);
+      }
+
+      const kvKey = `sync:${syncId}`;
+
+      if (request.method === 'GET') {
+        const record = await env.KIRIM_KV.get(kvKey, 'json');
+        if (!record || typeof record.ciphertext !== 'string' || typeof record.iv !== 'string') {
+          return json({ ok: true, exists: false });
+        }
+        return json({
+          ok: true,
+          exists: true,
+          v: record.v || 1,
+          iv: record.iv,
+          ciphertext: record.ciphertext,
+          updatedAt: record.updatedAt || 0,
+          revision: record.revision || '',
+        });
+      }
+
+      if (request.method === 'PUT' || request.method === 'POST') {
+        let body;
+        try {
+          body = await request.json();
+        } catch {
+          return json({ error: 'Invalid JSON body' }, 400);
+        }
+
+        const v = body?.v;
+        const iv = typeof body?.iv === 'string' ? body.iv.trim() : '';
+        const ciphertext = typeof body?.ciphertext === 'string' ? body.ciphertext.trim() : '';
+
+        if (v !== 1 || iv.length < 8 || iv.length > 64 || !ciphertext) {
+          return json({ error: 'Invalid encrypted sync payload' }, 400);
+        }
+        if (ciphertext.length > MAX_SYNC_CIPHERTEXT_CHARS) {
+          return json({ error: 'Sync payload exceeds maximum size' }, 413);
+        }
+
+        const updatedAt = Date.now();
+        const revision = `${updatedAt}_${makeItemId()}`;
+        const record = { v: 1, iv, ciphertext, updatedAt, revision };
+
+        await env.KIRIM_KV.put(kvKey, JSON.stringify(record), {
+          expirationTtl: SYNC_TTL_SECONDS,
+        });
+
+        return json({ ok: true, updatedAt, revision });
+      }
+
+      return json({ error: 'Method not allowed' }, 405);
     }
 
     const match = url.pathname.match(/^\/inbox\/([A-Za-z0-9_-]{12,64})(\/ack)?$/);

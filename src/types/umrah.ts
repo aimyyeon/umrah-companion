@@ -60,6 +60,7 @@ export interface SalamRequest {
   note?: string; // e.g., "Minta doakan kesihatan & zuriat"
   isConveyed: boolean; // Checkbox for completed salam at Maqam Rasulullah SAW
   createdAt: number;
+  updatedAt?: number;
 }
 
 export interface SeerahQuote {

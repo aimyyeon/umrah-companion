@@ -13,6 +13,7 @@ import {
   isSouvenirStatus,
 } from '../lib/souvenirConstants';
 import { KIRIM_PROFILE_META_KEY } from '../lib/kirimInbox';
+import { VAULT_SYNC_TOMBSTONES_KEY } from '../lib/vaultSync';
 import { SEED_META_KEY, SEED_VERSION } from './seed';
 import { SOLAT_SEED_META_KEY, SOLAT_SEED_VERSION } from './solatSunatRepository';
 import type {
@@ -81,10 +82,9 @@ export function buildBackupPayload(
 }
 
 /**
- * Downloads the entire vault (duas + salam requests + solat sunat + souvenirs + optional Kirim Doa inbox identity)
- * as `my-umrah-duas-YYYY-MM-DD.json`.
+ * Builds the serialized JSON string of the entire vault (duas + salam + solat sunat + souvenirs + Kirim Doa profile).
  */
-export async function exportBackupFile(): Promise<string> {
+export async function exportBackupText(): Promise<{ filename: string; text: string }> {
   const [duas, salamRequests, solatSunat, souvenirs, profileRow] = await Promise.all([
     db.duas.orderBy('sortOrder').toArray(),
     db.salamRequests.orderBy('createdAt').toArray(),
@@ -94,8 +94,17 @@ export async function exportBackupFile(): Promise<string> {
   ]);
   const payload = buildBackupPayload(duas, salamRequests, profileRow?.value, solatSunat, souvenirs);
   const filename = `my-umrah-duas-${dateStamp()}.json`;
+  return { filename, text: JSON.stringify(payload, null, 2) };
+}
 
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+/**
+ * Downloads the entire vault (duas + salam requests + solat sunat + souvenirs + optional Kirim Doa inbox identity)
+ * as `my-umrah-duas-YYYY-MM-DD.json`.
+ */
+export async function exportBackupFile(): Promise<string> {
+  const { filename, text } = await exportBackupText();
+
+  const blob = new Blob([text], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   try {
     const a = document.createElement('a');
@@ -245,6 +254,9 @@ export function parseBackup(text: string): {
       isConveyed: raw.isConveyed === true,
       createdAt: finiteNumber(raw.createdAt, now),
     };
+    if (typeof raw.updatedAt === 'number' && Number.isFinite(raw.updatedAt)) {
+      request.updatedAt = raw.updatedAt;
+    }
     const note = optionalString(raw.note);
     if (note !== undefined) request.note = note;
     return request;
@@ -406,6 +418,7 @@ export async function importBackupText(text: string): Promise<BackupCounts> {
       if (kirimProfileJson) {
         await db.meta.put({ key: KIRIM_PROFILE_META_KEY, value: kirimProfileJson });
       }
+      await db.meta.delete(VAULT_SYNC_TOMBSTONES_KEY);
       // A restored backup is authoritative: mark the current seed version as
       // done so verified entries the backup intentionally lacks are not re-added.
       // A future app update that bumps SEED_VERSION can still add new entries.
